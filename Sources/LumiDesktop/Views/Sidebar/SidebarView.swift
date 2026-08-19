@@ -18,6 +18,9 @@ public struct SidebarView: View {
     @State private var searchText: String = ""
     @State private var renamingSession: Session? = nil
     @State private var newTitleText: String = ""
+    @State private var selectedFilterTag: String = "All"
+
+    private let filterTags = ["All", "⭐ Pinned", "📱 Apps", "✍️ Docs", "📊 Data"]
 
     public var body: some View {
         VStack(spacing: 0) {
@@ -28,6 +31,11 @@ public struct SidebarView: View {
             modeAndPersonaBar
                 .padding(.horizontal, 10)
                 .padding(.bottom, 6)
+
+            // Category Filter Pills
+            categoryFilterPills
+                .padding(.horizontal, 10)
+                .padding(.bottom, 4)
 
             Divider().opacity(0.3)
 
@@ -44,18 +52,20 @@ public struct SidebarView: View {
 
                     // Pinned Chats
                     let pinned = filteredSessions.filter { $0.isPinned }
-                    if !pinned.isEmpty {
+                    if !pinned.isEmpty && (selectedFilterTag == "All" || selectedFilterTag == "⭐ Pinned") {
                         sessionSection(title: "Pinned", sessions: pinned)
                     }
 
-                    // Categorized Chats
-                    let unpinned = filteredSessions.filter { !$0.isPinned }
-                    let categories = ["Today", "Yesterday", "Previous 7 Days", "Previous 30 Days", "Older"]
+                    // Categorized Chats (if not filtered to only pinned)
+                    if selectedFilterTag != "⭐ Pinned" {
+                        let unpinned = filteredSessions.filter { !$0.isPinned }
+                        let categories = ["Today", "Yesterday", "Previous 7 Days", "Previous 30 Days", "Older"]
 
-                    ForEach(categories, id: \.self) { category in
-                        let items = unpinned.filter { $0.timeCategory == category }
-                        if !items.isEmpty {
-                            sessionSection(title: category, sessions: items)
+                        ForEach(categories, id: \.self) { category in
+                            let items = unpinned.filter { $0.timeCategory == category }
+                            if !items.isEmpty {
+                                sessionSection(title: category, sessions: items)
+                            }
                         }
                     }
                 }
@@ -76,12 +86,40 @@ public struct SidebarView: View {
     }
 
     private var filteredSessions: [Session] {
-        if searchText.isEmpty {
-            return storage.sessions
-        } else {
-            return storage.sessions.filter {
+        var result = storage.sessions
+        if !searchText.isEmpty {
+            result = result.filter {
                 $0.title.localizedCaseInsensitiveContains(searchText) ||
                 $0.previewSnippet.localizedCaseInsensitiveContains(searchText)
+            }
+        }
+        if selectedFilterTag == "⭐ Pinned" {
+            result = result.filter { $0.isPinned }
+        }
+        return result
+    }
+
+    @ViewBuilder
+    private var categoryFilterPills: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 4) {
+                ForEach(filterTags, id: \.self) { tag in
+                    Button(action: {
+                        withAnimation(LumiTheme.quickSpring) {
+                            selectedFilterTag = tag
+                        }
+                    }) {
+                        Text(tag)
+                            .font(.system(size: 10.5, weight: selectedFilterTag == tag ? .bold : .medium))
+                            .foregroundColor(selectedFilterTag == tag ? LumiTheme.chatGptGreen : LumiTheme.textSecondary(for: colorScheme))
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 3)
+                            .background(
+                                Capsule().fill(selectedFilterTag == tag ? LumiTheme.chatGptGreen.opacity(0.14) : Color.clear)
+                            )
+                    }
+                    .buttonStyle(.plain)
+                }
             }
         }
     }

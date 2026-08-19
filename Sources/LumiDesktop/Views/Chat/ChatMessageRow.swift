@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import AVFoundation
 
 /// World-class ChatGPT message row with hover actions, Canvas popouts, and inline prompt editing.
 public struct ChatMessageRow: View {
@@ -16,6 +17,8 @@ public struct ChatMessageRow: View {
     @State private var feedbackState: Int = 0 // 0 = none, 1 = thumbs up, -1 = thumbs down
     @State private var isEditingInline: Bool = false
     @State private var editedPromptText: String = ""
+    @State private var isSpeaking: Bool = false
+    @State private var speechSynth: AVSpeechSynthesizer? = nil
 
     public var body: some View {
         HStack(alignment: .top, spacing: 14) {
@@ -137,7 +140,7 @@ public struct ChatMessageRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, 18)
-        .padding(.vertical, 12)
+        .padding(.vertical, 8)
         .background(
             message.role == .user
                 ? Color.clear
@@ -149,6 +152,17 @@ public struct ChatMessageRow: View {
     @ViewBuilder
     private var hoverActionBar: some View {
         HStack(spacing: 6) {
+            // Text to Speech Read Aloud
+            if message.role == .assistant {
+                Button(action: toggleSpeech) {
+                    Image(systemName: isSpeaking ? "speaker.wave.3.fill" : "speaker.wave.2")
+                        .font(.system(size: 11))
+                        .foregroundColor(isSpeaking ? LumiTheme.chatGptGreen : LumiTheme.textSecondary(for: colorScheme))
+                }
+                .buttonStyle(.plain)
+                .help("Read response aloud")
+            }
+
             // Copy Message
             Button(action: copyMessageContent) {
                 Image(systemName: isCopied ? "checkmark" : "doc.on.doc")
@@ -311,5 +325,21 @@ public struct ChatMessageRow: View {
             )
         }
         return nil
+    }
+
+    private func toggleSpeech() {
+        if isSpeaking {
+            speechSynth?.stopSpeaking(at: .immediate)
+            isSpeaking = false
+        } else {
+            let synth = AVSpeechSynthesizer()
+            speechSynth = synth
+            let cleanText = message.content.replacingOccurrences(of: "```[a-zA-Z]*\n[\\s\\S]*?```", with: "Code snippet omitted.", options: .regularExpression)
+            let utterance = AVSpeechUtterance(string: cleanText)
+            utterance.rate = 0.52
+            utterance.pitchMultiplier = 1.0
+            synth.speak(utterance)
+            isSpeaking = true
+        }
     }
 }

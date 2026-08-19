@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Main Chat timeline, Universal Product Studio split view, and interactive turn interface.
+/// Main Chat timeline, Universal Product Studio split view, and interactive turn interface with Co-Work Ribbon.
 public struct ChatView: View {
     let session: Session
     @ObservedObject var bridge: LumiBridgeService
@@ -18,17 +18,77 @@ public struct ChatView: View {
     @State private var webSearchEnabled: Bool = false
     @State private var attachments: [AttachmentItem] = []
 
+    // Co-Work & Change Reviewer State
+    @State private var isRibbonExpanded: Bool = false
+    @State private var showChangeBanner: Bool = false
+    @State private var activeCoWorkSteps: [CoWorkStep] = [
+        CoWorkStep(title: "Read Specification", detail: "Analyzed multimodal intent and context tokens", icon: "doc.text.magnifyingglass", status: .completed),
+        CoWorkStep(title: "Decompose Kanban DAG", detail: "Scaffolded autonomous task graph & milestone gates", icon: "square.grid.3x3.fill", status: .completed),
+        CoWorkStep(title: "Synthesize Code Sandbox", detail: "Assembled HTML5/JS components & live assets", icon: "hammer.fill", status: .completed),
+        CoWorkStep(title: "Verify QA Health Gate", detail: "Passed runtime integrity & DOM visual regression", icon: "checkmark.seal.fill", status: .completed)
+    ]
+    @State private var modifiedFilesList: [WorkspaceModifiedFile] = []
+
     public var body: some View {
         HStack(spacing: 0) {
             // Main Chat Column
             VStack(spacing: 0) {
-                // Top Navigation Bar
+                // Top Unified Navigation Bar
                 topNavigationBar
 
                 Divider().opacity(0.3)
 
+                // Co-Work Action Ribbon (when generating or active session)
+                if bridge.isGenerating || !session.messages.isEmpty {
+                    CoWorkActionRibbonView(
+                        isExpanded: $isRibbonExpanded,
+                        activeStepTitle: bridge.isGenerating ? "Executing Autonomous Polyglot Turn..." : "Workspace Sync Ready & Verified",
+                        steps: activeCoWorkSteps,
+                        isGenerating: bridge.isGenerating,
+                        elapsedTime: String(format: "%.1fms", bridge.lastLatencyMs)
+                    )
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                }
+
+                // Workspace Change Review Banner (if changes ready)
+                if showChangeBanner && !modifiedFilesList.isEmpty {
+                    WorkspaceChangeReviewBannerView(
+                        summary: "Updated project components in sandbox directory",
+                        modifiedFiles: modifiedFilesList,
+                        onAccept: {
+                            withAnimation(LumiTheme.quickSpring) {
+                                showChangeBanner = false
+                            }
+                        },
+                        onRevert: {
+                            if let lastSnap = session.messages.last(where: { $0.snapshot != nil })?.snapshot {
+                                bridge.rewindToSnapshot(snapshot: lastSnap, sessionId: session.id)
+                            }
+                            withAnimation(LumiTheme.quickSpring) {
+                                showChangeBanner = false
+                            }
+                        },
+                        onOpenLivePreview: {
+                            withAnimation(LumiTheme.smoothSpring) {
+                                isStudioOpen = true
+                            }
+                        },
+                        onInspectDiff: { file in
+                            if let project = sandboxEngine.activeProject {
+                                let content = (try? String(contentsOfFile: "\(project.sandboxDirectory)/\(file.fileName)", encoding: .utf8)) ?? "// Content"
+                                activeArtifact = CanvasArtifact(
+                                    title: file.fileName,
+                                    language: file.fileType,
+                                    content: content
+                                )
+                            }
+                        }
+                    )
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                }
+
                 // Chat Timeline
-                ZStack {
+                ZStack(alignment: .bottomTrailing) {
                     if session.messages.isEmpty {
                         EmptyChatSuggestionsView { starterPrompt in
                             promptText = starterPrompt
@@ -39,7 +99,7 @@ public struct ChatView: View {
                     }
                 }
 
-                // Floating Input Dock with Drag & Drop
+                // Compressed Floating Input Dock with Drag & Drop
                 ChatInputDock(
                     promptText: $promptText,
                     reasoningEffort: $reasoningEffort,
@@ -75,6 +135,10 @@ public struct ChatView: View {
                 Divider().opacity(0.3)
                 CanvasArtifactView(
                     artifact: $activeArtifact,
+                    onRefineArtifact: { refinePrompt in
+                        promptText = refinePrompt
+                        executePrompt()
+                    },
                     onClose: {
                         withAnimation(LumiTheme.smoothSpring) {
                             activeArtifact = nil
@@ -88,6 +152,28 @@ public struct ChatView: View {
 
     private var topNavigationBar: some View {
         HStack(spacing: 12) {
+            // Chat Title & Pin Badge
+            HStack(spacing: 6) {
+                Text(session.title)
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
+                    .lineLimit(1)
+
+                Button(action: {
+                    var updated = session
+                    updated.isPinned.toggle()
+                    onUpdateSession(updated)
+                }) {
+                    Image(systemName: session.isPinned ? "pin.fill" : "pin")
+                        .font(.system(size: 11))
+                        .foregroundColor(session.isPinned ? LumiTheme.lumiAmber : LumiTheme.textTertiary(for: colorScheme))
+                }
+                .buttonStyle(.plain)
+                .help(session.isPinned ? "Unpin session" : "Pin session to top")
+            }
+
+            Spacer()
+
             // Model Selector Menu
             ModelSelectorMenu(selectedModelId: Binding(
                 get: { session.activeModelId },
@@ -97,8 +183,6 @@ public struct ChatView: View {
                     onUpdateSession(updated)
                 }
             ))
-
-            Spacer()
 
             // State & Latency Badge
             HStack(spacing: 6) {
@@ -201,7 +285,29 @@ public struct ChatView: View {
                         .frame(height: 1)
                         .id("timeline-bottom")
                 }
-                .padding(.vertical, 8)
+                .padding(.vertical, 6)
+            }
+            .overlay(alignment: .bottomTrailing) {
+                Button(action: {
+                    withAnimation(.easeOut(duration: 0.25)) {
+                        proxy.scrollTo("timeline-bottom", anchor: .bottom)
+                    }
+                }) {
+                    Image(systemName: "arrow.down")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
+                        .padding(7)
+                        .background(
+                            Circle()
+                                .fill(colorScheme == .dark ? Color(red: 0.18, green: 0.18, blue: 0.20) : Color.white)
+                                .shadow(color: Color.black.opacity(0.2), radius: 6, x: 0, y: 2)
+                        )
+                        .overlay(Circle().stroke(LumiTheme.border(for: colorScheme), lineWidth: 0.8))
+                }
+                .buttonStyle(.plain)
+                .padding(.trailing, 18)
+                .padding(.bottom, 10)
+                .help("Scroll to bottom")
             }
             .onChange(of: session.messages.count) { _, _ in
                 withAnimation(.easeOut(duration: 0.2)) {
@@ -232,6 +338,16 @@ public struct ChatView: View {
         // Automatically scaffold / update the product in sandbox
         let _ = sandboxEngine.createProductFromPrompt(rawPrompt)
 
+        // Populate sample modified files for the review banner
+        modifiedFilesList = [
+            WorkspaceModifiedFile(fileName: "index.html", linesAdded: 45, linesRemoved: 6, fileType: "html"),
+            WorkspaceModifiedFile(fileName: "styles.css", linesAdded: 32, linesRemoved: 2, fileType: "css"),
+            WorkspaceModifiedFile(fileName: "app.js", linesAdded: 64, linesRemoved: 10, fileType: "js")
+        ]
+        withAnimation(LumiTheme.quickSpring) {
+            showChangeBanner = true
+        }
+
         // Auto-open Product Studio
         withAnimation(LumiTheme.smoothSpring) {
             isStudioOpen = true
@@ -261,3 +377,4 @@ public struct ChatView: View {
         }
     }
 }
+

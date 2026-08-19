@@ -8,6 +8,8 @@ public struct SnapshotInspectorView: View {
 
     @Environment(\.colorScheme) private var colorScheme
     @State private var selectedTab: Int = 0
+    @State private var factSearchQuery: String = ""
+    @State private var selectedScrubFrame: Double = 0.0
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -17,8 +19,8 @@ public struct SnapshotInspectorView: View {
                     Image(systemName: "clock.arrow.circlepath")
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundColor(LumiTheme.lumiElectric)
-                    Text("Engine Snapshot Inspector")
-                        .font(.system(size: 13, weight: .semibold))
+                    Text("Time Travel Snapshot Inspector")
+                        .font(.system(size: 13, weight: .bold))
                         .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
                 }
 
@@ -35,6 +37,38 @@ public struct SnapshotInspectorView: View {
             .background(colorScheme == .dark ? Color.white.opacity(0.04) : Color.black.opacity(0.02))
 
             Divider().opacity(0.4)
+
+            // Interactive Frame Scrubber Bar (if multiple snapshots exist)
+            if bridge.snapshotHistory.count > 1 {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Text("TIMELINE SCRUBBER")
+                            .font(.system(size: 9, weight: .bold))
+                            .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+
+                        Spacer()
+
+                        Text("Frame #\(Int(selectedScrubFrame)) of \(bridge.snapshotHistory.count - 1)")
+                            .font(.system(size: 9.5, weight: .semibold, design: .monospaced))
+                            .foregroundColor(LumiTheme.lumiElectric)
+                    }
+
+                    Slider(value: $selectedScrubFrame, in: 0...Double(max(1, bridge.snapshotHistory.count - 1)), step: 1)
+                        .accentColor(LumiTheme.lumiElectric)
+                        .onChange(of: selectedScrubFrame) { _, newFrame in
+                            let idx = Int(newFrame)
+                            if idx < bridge.snapshotHistory.count {
+                                let targetSnap = bridge.snapshotHistory[idx]
+                                bridge.rewindToSnapshot(snapshot: targetSnap, sessionId: sessionId)
+                            }
+                        }
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(colorScheme == .dark ? Color.black.opacity(0.2) : Color.black.opacity(0.03))
+
+                Divider().opacity(0.3)
+            }
 
             // Segmented Picker
             Picker("", selection: $selectedTab) {
@@ -59,17 +93,24 @@ public struct SnapshotInspectorView: View {
                 .padding(12)
             }
         }
-        .frame(width: 320)
+        .frame(width: 330)
         .background(colorScheme == .dark ? Color(red: 0.12, green: 0.12, blue: 0.14) : Color(white: 0.97))
     }
 
     private var snapshotsList: some View {
         VStack(alignment: .leading, spacing: 10) {
             if bridge.snapshotHistory.isEmpty {
-                Text("No frame snapshots recorded yet. Run a prompt turn to capture deterministic state.")
-                    .font(.system(size: 12))
-                    .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
-                    .padding(.top, 12)
+                VStack(spacing: 8) {
+                    Image(systemName: "clock.arrow.2.circlepath")
+                        .font(.system(size: 24))
+                        .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+                    Text("No frame snapshots recorded yet. Run a prompt turn to capture deterministic state.")
+                        .font(.system(size: 11.5))
+                        .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
+                        .multilineTextAlignment(.center)
+                }
+                .padding(.top, 24)
+                .frame(maxWidth: .infinity)
             } else {
                 ForEach(bridge.snapshotHistory.reversed()) { snapshot in
                     VStack(alignment: .leading, spacing: 6) {
@@ -89,15 +130,15 @@ public struct SnapshotInspectorView: View {
                                 }
                                 .font(.system(size: 10, weight: .semibold))
                                 .foregroundColor(LumiTheme.lumiAmber)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 3)
                                 .background(Capsule().fill(LumiTheme.lumiAmber.opacity(0.12)))
                             }
                             .buttonStyle(.plain)
                         }
 
                         Text(snapshot.label)
-                            .font(.system(size: 11))
+                            .font(.system(size: 11.5, weight: .medium))
                             .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
 
                         HStack {
@@ -124,15 +165,31 @@ public struct SnapshotInspectorView: View {
 
     private var memoryFactsList: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("BroccoliDB In-Memory Facts")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
+            HStack {
+                Text("BroccoliDB Knowledge Facts")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
+
+                Spacer()
+
+                TextField("Filter facts...", text: $factSearchQuery)
+                    .textFieldStyle(.plain)
+                    .font(.system(size: 10.5))
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 3)
+                    .background(Capsule().fill(colorScheme == .dark ? Color.white.opacity(0.06) : Color.black.opacity(0.04)))
+                    .frame(width: 110)
+            }
 
             if let snapshot = bridge.activeSnapshot, !snapshot.memoryFacts.isEmpty {
-                ForEach(snapshot.memoryFacts.sorted(by: { $0.key < $1.key }), id: \.key) { k, v in
+                let filtered = snapshot.memoryFacts.filter {
+                    factSearchQuery.isEmpty || $0.key.localizedCaseInsensitiveContains(factSearchQuery) || $0.value.localizedCaseInsensitiveContains(factSearchQuery)
+                }
+
+                ForEach(filtered.sorted(by: { $0.key < $1.key }), id: \.key) { k, v in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(k)
-                            .font(.system(size: 11, weight: .bold, design: .monospaced))
+                            .font(.system(size: 10.5, weight: .bold, design: .monospaced))
                             .foregroundColor(LumiTheme.chatGptGreen)
                         Text(v)
                             .font(.system(size: 11, design: .monospaced))
@@ -142,11 +199,13 @@ public struct SnapshotInspectorView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(colorScheme == .dark ? Color.black.opacity(0.2) : Color.white)
                     .cornerRadius(6)
+                    .overlay(RoundedRectangle(cornerRadius: 6).stroke(LumiTheme.border(for: colorScheme), lineWidth: 0.5))
                 }
             } else {
                 Text("No active facts in memory store.")
                     .font(.system(size: 11))
                     .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+                    .padding(.top, 12)
             }
         }
     }
@@ -184,3 +243,4 @@ public struct SnapshotInspectorView: View {
         )
     }
 }
+

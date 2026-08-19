@@ -17,7 +17,8 @@ public struct CommandPaletteView: View {
     @State private var query: String = ""
 
     private let commands: [PaletteCommand] = [
-        PaletteCommand(title: "New Chat", subtitle: "Start a fresh conversation transcript", icon: "plus.bubble", actionPrompt: "NEW_CHAT"),
+        PaletteCommand(title: "New Chat", subtitle: "Start a fresh conversation transcript (⌘N)", icon: "plus.bubble", actionPrompt: "NEW_CHAT"),
+        PaletteCommand(title: "Projects Gallery", subtitle: "Browse and launch polyglot projects array (⌘⇧P)", icon: "square.grid.2x2.fill", actionPrompt: "PROJECTS_GALLERY"),
         PaletteCommand(title: "Run System Doctor (/doctor)", subtitle: "Subsystem health and diagnostic audit", icon: "stethoscope", actionPrompt: "/doctor"),
         PaletteCommand(title: "Run Benchmarks (/benchmark)", subtitle: "Engine latency and frames per second", icon: "gauge.with.needle", actionPrompt: "/benchmark"),
         PaletteCommand(title: "Rewind State (/rewind)", subtitle: "Instant $O(1)$ state rollback to previous frame", icon: "arrow.uturn.backward", actionPrompt: "/rewind"),

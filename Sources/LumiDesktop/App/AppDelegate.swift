@@ -28,7 +28,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
 
         if quickBarWindow == nil {
             let panel = NSPanel(
-                contentRect: NSRect(x: 0, y: 0, width: 580, height: 60),
+                contentRect: NSRect(x: 0, y: 0, width: 620, height: 80),
                 styleMask: [.nonactivatingPanel, .fullSizeContentView],
                 backing: .buffered,
                 defer: false

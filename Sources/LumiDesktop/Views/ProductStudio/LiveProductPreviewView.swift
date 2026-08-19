@@ -11,20 +11,33 @@ public struct LiveProductPreviewView: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var isVisualInspectorActive: Bool = false
     @State private var reloadTrigger: UUID = UUID()
+    @State private var zoomScale: Double = 1.0
+    @State private var hoveredElementTag: String? = nil
+    @State private var isUrlCopied: Bool = false
 
     public var body: some View {
         VStack(spacing: 0) {
-            // Stage Toolbar
-            stageToolbar
+            // Master Browser Toolbar
+            browserToolbar
 
             Divider().opacity(0.3)
 
-            // WebView Container with Device Bezels
+            // Visual Point & Edit HUD Banner (if active)
+            if isVisualInspectorActive {
+                pointAndEditHUD
+            }
+
+            // WebView Container with Device Bezels & Zoom
             ZStack {
                 colorScheme == .dark ? Color(red: 0.08, green: 0.08, blue: 0.10) : Color(red: 0.92, green: 0.92, blue: 0.94)
 
                 if let project = sandboxEngine.activeProject {
-                    deviceFrameContainer(for: project)
+                    ScrollView([.horizontal, .vertical]) {
+                        deviceFrameContainer(for: project)
+                            .scaleEffect(zoomScale)
+                            .padding(24)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
                 } else {
                     Text("No active project loaded")
                         .foregroundColor(Color.gray)
@@ -33,18 +46,89 @@ public struct LiveProductPreviewView: View {
         }
     }
 
-    private var stageToolbar: some View {
-        HStack(spacing: 10) {
+    private var browserToolbar: some View {
+        HStack(spacing: 8) {
+            // Nav Controls
+            HStack(spacing: 2) {
+                Button(action: { reloadTrigger = UUID() }) {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+                        .padding(5)
+                }
+                .buttonStyle(.plain)
+
+                Button(action: { reloadTrigger = UUID() }) {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+                        .padding(5)
+                }
+                .buttonStyle(.plain)
+
+                Button(action: { reloadTrigger = UUID() }) {
+                    Image(systemName: "arrow.clockwise")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
+                        .padding(5)
+                }
+                .buttonStyle(.plain)
+                .help("Reload Preview")
+            }
+
+            // SSL URL Address Bar
+            if let project = sandboxEngine.activeProject {
+                HStack(spacing: 6) {
+                    Image(systemName: "lock.fill")
+                        .font(.system(size: 9))
+                        .foregroundColor(Color.green)
+
+                    Text(project.localServerUrl)
+                        .font(.system(size: 11, design: .monospaced))
+                        .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
+
+                    Spacer()
+
+                    Button(action: {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(project.localServerUrl, forType: .string)
+                        withAnimation(LumiTheme.quickSpring) { isUrlCopied = true }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                            withAnimation(LumiTheme.quickSpring) { isUrlCopied = false }
+                        }
+                    }) {
+                        Image(systemName: isUrlCopied ? "checkmark" : "doc.on.doc")
+                            .font(.system(size: 10))
+                            .foregroundColor(isUrlCopied ? LumiTheme.chatGptGreen : LumiTheme.textTertiary(for: colorScheme))
+                    }
+                    .buttonStyle(.plain)
+                    .help("Copy Local URL")
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .fill(colorScheme == .dark ? Color.white.opacity(0.06) : Color.black.opacity(0.04))
+                )
+                .frame(maxWidth: 320)
+            }
+
+            Spacer()
+
             // Device Switcher Pills
             HStack(spacing: 2) {
                 ForEach(DevicePreviewFrame.allCases, id: \.self) { frame in
-                    Button(action: { deviceFrame = frame }) {
+                    Button(action: {
+                        withAnimation(LumiTheme.quickSpring) {
+                            deviceFrame = frame
+                        }
+                    }) {
                         Image(systemName: frame.icon)
                             .font(.system(size: 11))
                             .foregroundColor(deviceFrame == frame ? LumiTheme.chatGptGreen : LumiTheme.textSecondary(for: colorScheme))
-                            .padding(6)
+                            .padding(5)
                             .background(
-                                RoundedRectangle(cornerRadius: 6)
+                                RoundedRectangle(cornerRadius: 5)
                                     .fill(deviceFrame == frame ? LumiTheme.chatGptGreen.opacity(0.15) : Color.clear)
                             )
                     }
@@ -53,26 +137,26 @@ public struct LiveProductPreviewView: View {
                 }
             }
             .padding(2)
-            .background(RoundedRectangle(cornerRadius: 8).fill(colorScheme == .dark ? Color.white.opacity(0.04) : Color.black.opacity(0.03)))
+            .background(RoundedRectangle(cornerRadius: 6).fill(colorScheme == .dark ? Color.white.opacity(0.04) : Color.black.opacity(0.03)))
 
-            // URL Pill
-            if let project = sandboxEngine.activeProject {
-                HStack(spacing: 6) {
-                    Circle()
-                        .fill(Color.green)
-                        .frame(width: 6, height: 6)
-                    Text(project.localServerUrl)
-                        .font(.system(size: 11, design: .monospaced))
-                        .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
-                }
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .background(Capsule().fill(colorScheme == .dark ? Color.white.opacity(0.06) : Color.black.opacity(0.04)))
+            // Zoom Scaler Menu
+            Menu {
+                Button("50%") { zoomScale = 0.5 }
+                Button("75%") { zoomScale = 0.75 }
+                Button("100% (Default)") { zoomScale = 1.0 }
+                Button("125%") { zoomScale = 1.25 }
+            } label: {
+                Text("\(Int(zoomScale * 100))%")
+                    .font(.system(size: 10.5, weight: .medium, design: .monospaced))
+                    .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 3)
+                    .background(RoundedRectangle(cornerRadius: 5).fill(colorScheme == .dark ? Color.white.opacity(0.04) : Color.black.opacity(0.03)))
             }
+            .menuStyle(.borderlessButton)
+            .fixedSize()
 
-            Spacer()
-
-            // Visual Point & Edit Inspector Toggle
+            // Point & Edit Toggle
             Button(action: {
                 withAnimation(LumiTheme.quickSpring) {
                     isVisualInspectorActive.toggle()
@@ -93,46 +177,47 @@ public struct LiveProductPreviewView: View {
             .buttonStyle(.plain)
             .help("Click any element in preview to target it with natural language")
 
-            // Reload Button
-            Button(action: { reloadTrigger = UUID() }) {
-                Image(systemName: "arrow.clockwise")
-                    .font(.system(size: 12))
-                    .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
-                    .padding(5)
-            }
-            .buttonStyle(.plain)
-            .help("Reload Preview")
-
             // Open in External Browser
             if let project = sandboxEngine.activeProject, let url = URL(string: project.localServerUrl) {
                 Button(action: { NSWorkspace.shared.open(url) }) {
                     Image(systemName: "safari")
                         .font(.system(size: 12))
                         .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
-                        .padding(5)
+                        .padding(4)
                 }
                 .buttonStyle(.plain)
                 .help("Open in Safari / Chrome")
             }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .background(colorScheme == .dark ? Color(red: 0.12, green: 0.12, blue: 0.14) : Color(white: 0.98))
+    }
 
-            // Open Project in Finder
-            if let project = sandboxEngine.activeProject {
-                Button(action: {
-                    let url = URL(fileURLWithPath: project.sandboxDirectory)
-                    NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: url.path)
-                }) {
-                    Image(systemName: "folder")
-                        .font(.system(size: 12))
-                        .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
-                        .padding(5)
+    private var pointAndEditHUD: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "cursorarrow.rays")
+                .font(.system(size: 11, weight: .bold))
+                .foregroundColor(LumiTheme.chatGptGreen)
+
+            Text("Visual Point & Edit Mode Active: Click any DOM button, card, or text to prompt AI directly.")
+                .font(.system(size: 11, weight: .medium))
+                .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
+
+            Spacer()
+
+            Button("Done") {
+                withAnimation(LumiTheme.quickSpring) {
+                    isVisualInspectorActive = false
                 }
-                .buttonStyle(.plain)
-                .help("Reveal Sandbox in macOS Finder")
             }
+            .font(.system(size: 10, weight: .bold))
+            .foregroundColor(LumiTheme.chatGptGreen)
+            .buttonStyle(.plain)
         }
         .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .background(colorScheme == .dark ? Color(red: 0.12, green: 0.12, blue: 0.14) : Color(white: 0.98))
+        .padding(.vertical, 6)
+        .background(LumiTheme.chatGptGreen.opacity(0.12))
     }
 
     @ViewBuilder
@@ -143,51 +228,86 @@ public struct LiveProductPreviewView: View {
         case .mobile:
             VStack {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 38, style: .continuous)
+                    // Bezel
+                    RoundedRectangle(cornerRadius: 44, style: .continuous)
                         .fill(Color(red: 0.10, green: 0.10, blue: 0.12))
-                        .frame(width: 375 + 24, height: 680 + 24)
-                        .shadow(color: Color.black.opacity(0.4), radius: 20, x: 0, y: 10)
+                        .frame(width: 375 + 24, height: 720 + 24)
+                        .shadow(color: Color.black.opacity(0.4), radius: 24, x: 0, y: 12)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 44, style: .continuous)
+                                .stroke(Color(white: 0.25), lineWidth: 1.5)
+                        )
 
+                    // Webview
                     WebViewRepresentable(
                         url: url,
                         reloadTrigger: reloadTrigger,
                         isInspectorActive: isVisualInspectorActive,
-                        onElementSelected: onInspectElement,
+                        onElementSelected: { elem in
+                            hoveredElementTag = elem
+                            onInspectElement(elem)
+                        },
                         onError: { sandboxEngine.handleRuntimeError($0) }
                     )
-                    .frame(width: 375, height: 680)
-                    .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+                    .frame(width: 375, height: 720)
+                    .clipShape(RoundedRectangle(cornerRadius: 36, style: .continuous))
+
+                    // Dynamic Island
+                    VStack {
+                        Capsule()
+                            .fill(Color.black)
+                            .frame(width: 96, height: 24)
+                            .overlay(
+                                HStack(spacing: 8) {
+                                    Circle().fill(Color(white: 0.2)).frame(width: 8, height: 8)
+                                    Spacer()
+                                    Circle().fill(Color(white: 0.15)).frame(width: 9, height: 9)
+                                }
+                                .padding(.horizontal, 10)
+                            )
+                            .padding(.top, 18)
+                        Spacer()
+                    }
+                    .frame(width: 375, height: 720)
                 }
             }
-            .padding(16)
 
         case .tablet:
             VStack {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    RoundedRectangle(cornerRadius: 28, style: .continuous)
                         .fill(Color(red: 0.12, green: 0.12, blue: 0.14))
-                        .frame(width: 680 + 20, height: 520 + 20)
-                        .shadow(color: Color.black.opacity(0.3), radius: 16, x: 0, y: 8)
+                        .frame(width: 720 + 24, height: 520 + 24)
+                        .shadow(color: Color.black.opacity(0.35), radius: 20, x: 0, y: 10)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 28, style: .continuous)
+                                .stroke(Color(white: 0.22), lineWidth: 1.2)
+                        )
 
                     WebViewRepresentable(
                         url: url,
                         reloadTrigger: reloadTrigger,
                         isInspectorActive: isVisualInspectorActive,
-                        onElementSelected: onInspectElement,
+                        onElementSelected: { elem in
+                            hoveredElementTag = elem
+                            onInspectElement(elem)
+                        },
                         onError: { sandboxEngine.handleRuntimeError($0) }
                     )
-                    .frame(width: 680, height: 520)
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .frame(width: 720, height: 520)
+                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                 }
             }
-            .padding(16)
 
         default:
             WebViewRepresentable(
                 url: url,
                 reloadTrigger: reloadTrigger,
                 isInspectorActive: isVisualInspectorActive,
-                onElementSelected: onInspectElement,
+                onElementSelected: { elem in
+                    hoveredElementTag = elem
+                    onInspectElement(elem)
+                },
                 onError: { sandboxEngine.handleRuntimeError($0) }
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity)

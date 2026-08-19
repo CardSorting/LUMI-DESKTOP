@@ -22,11 +22,14 @@ public enum LumiTheme {
 
     // Accents
     public static let chatGptGreen = Color(red: 0.063, green: 0.639, blue: 0.498)     // #10A37F
+    public static let claudeCoral = Color(red: 0.85, green: 0.45, blue: 0.35)         // #D97359
+    public static let codexTeal = Color(red: 0.05, green: 0.72, blue: 0.65)           // #0DB8A6
     public static let lumiElectric = Color(red: 0.0, green: 0.824, blue: 0.706)       // #00D2B4
     public static let lumiIndigo = Color(red: 0.388, green: 0.400, blue: 0.945)       // #6366F1
     public static let lumiPurple = Color(red: 0.612, green: 0.153, blue: 0.690)       // #9C27B0
     public static let lumiAmber = Color(red: 0.961, green: 0.620, blue: 0.043)        // #F59E0B
     public static let lumiRuby = Color(red: 0.937, green: 0.267, blue: 0.380)         // #EF4460
+    public static let lumiCyan = Color(red: 0.08, green: 0.65, blue: 0.92)           // #14A6EB
 
     // MARK: - Dynamic Adaptations
     
@@ -108,8 +111,38 @@ public struct GlassPillModifier: ViewModifier {
     }
 }
 
+public struct GlassCardModifier: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+    var cornerRadius: CGFloat = 12
+    var isHovered: Bool = false
+
+    public func body(content: Content) -> some View {
+        content
+            .background(
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .fill(colorScheme == .dark
+                          ? Color(red: 0.14, green: 0.14, blue: 0.16).opacity(isHovered ? 0.95 : 0.80)
+                          : Color.white.opacity(isHovered ? 1.0 : 0.85))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .stroke(
+                        isHovered
+                            ? LumiTheme.chatGptGreen.opacity(0.4)
+                            : LumiTheme.border(for: colorScheme),
+                        lineWidth: isHovered ? 1.0 : 0.6
+                    )
+            )
+            .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.20 : 0.05), radius: isHovered ? 10 : 4, x: 0, y: isHovered ? 4 : 2)
+    }
+}
+
 public extension View {
     func glassPillStyle(isHovered: Bool = false) -> some View {
         self.modifier(GlassPillModifier(isHovered: isHovered))
+    }
+
+    func glassCardStyle(cornerRadius: CGFloat = 12, isHovered: Bool = false) -> some View {
+        self.modifier(GlassCardModifier(cornerRadius: cornerRadius, isHovered: isHovered))
     }
 }

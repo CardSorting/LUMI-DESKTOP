@@ -17,17 +17,17 @@ public struct ReasoningEffortPill: View {
                 Label("High Reasoning (Deep Planning)", systemImage: effort == "high" ? "checkmark" : "sparkles")
             }
         } label: {
-            HStack(spacing: 5) {
+            HStack(spacing: 4) {
                 Image(systemName: "brain.head.profile")
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.system(size: 10, weight: .semibold))
                     .foregroundColor(LumiTheme.lumiIndigo)
 
                 Text(effort.capitalized)
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.system(size: 10.5, weight: .medium))
                     .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
             }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 3)
             .background(
                 Capsule().fill(LumiTheme.lumiIndigo.opacity(0.12))
             )

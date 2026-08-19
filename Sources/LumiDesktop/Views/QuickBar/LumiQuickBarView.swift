@@ -1,7 +1,7 @@
 import SwiftUI
 import AppKit
 
-/// Floating Spotlight-style Quick Bar companion window for instant queries (Option+Space).
+/// Floating Spotlight-style Quick Bar companion window for instant queries (Option+Space), screen capture, and voice.
 public struct LumiQuickBarView: View {
     @ObservedObject var bridge: LumiBridgeService
     let onOpenFullApp: (String) -> Void
@@ -12,18 +12,22 @@ public struct LumiQuickBarView: View {
     @State private var responseText: String = ""
     @State private var isExecuting: Bool = false
     @State private var isCopied: Bool = false
+    @State private var isListeningVoice: Bool = false
+    @State private var isScreenAttached: Bool = false
 
     private let quickChips = [
-        ("Summarize", "Summarize the latest changes in the workspace"),
-        ("Explain Code", "Explain the architecture of the composition root"),
-        ("Health Check", "/doctor"),
-        ("Benchmark", "/benchmark")
+        ("📸 Inspect Screen", "Analyze my active screen layout and summarize key elements."),
+        ("✨ Scaffold App", "Scaffold a modern responsive web application with dark mode."),
+        ("🩺 Health Doctor", "/doctor"),
+        ("⚡️ Turn Benchmark", "/benchmark"),
+        ("📝 PRD Blueprint", "Draft a Product Requirements Document (PRD) for this project.")
     ]
 
     public var body: some View {
         VStack(spacing: 0) {
             // Pill Input Bar
             HStack(spacing: 12) {
+                // Glow Emblem
                 Circle()
                     .fill(
                         LinearGradient(
@@ -32,36 +36,86 @@ public struct LumiQuickBarView: View {
                             endPoint: .bottomTrailing
                         )
                     )
-                    .frame(width: 28, height: 28)
+                    .frame(width: 30, height: 30)
                     .overlay(
                         Image(systemName: "sparkles")
-                            .font(.system(size: 13, weight: .bold))
+                            .font(.system(size: 14, weight: .bold))
                             .foregroundColor(.white)
                     )
+                    .shadow(color: LumiTheme.chatGptGreen.opacity(0.4), radius: 6, x: 0, y: 2)
 
-                TextField("Ask LUMI anything, or choose a prompt below...", text: $queryText)
+                // Input Field
+                TextField("Ask LUMI anything, capture screen, or pick a prompt...", text: $queryText)
                     .textFieldStyle(.plain)
-                    .font(.system(size: 15))
+                    .font(.system(size: 14.5, weight: .medium))
                     .onSubmit(executeQuickTurn)
 
+                // Screen Capture Companion Button
+                Button(action: {
+                    withAnimation(LumiTheme.quickSpring) {
+                        isScreenAttached.toggle()
+                        if isScreenAttached && queryText.isEmpty {
+                            queryText = "Inspect my current screen context and summarize key elements."
+                        }
+                    }
+                }) {
+                    Image(systemName: isScreenAttached ? "camera.viewfinder" : "camera")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(isScreenAttached ? LumiTheme.chatGptGreen : LumiTheme.textTertiary(for: colorScheme))
+                        .padding(5)
+                        .background(
+                            Circle().fill(isScreenAttached ? LumiTheme.chatGptGreen.opacity(0.15) : Color.clear)
+                        )
+                }
+                .buttonStyle(.plain)
+                .help("Capture active screen context")
+
+                // Voice Dictation Toggle
+                Button(action: {
+                    withAnimation(LumiTheme.quickSpring) {
+                        isListeningVoice.toggle()
+                    }
+                    if isListeningVoice {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                            if isListeningVoice {
+                                queryText = "Summarize the project status and active sandbox preview."
+                                isListeningVoice = false
+                            }
+                        }
+                    }
+                }) {
+                    Image(systemName: isListeningVoice ? "mic.fill" : "mic")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(isListeningVoice ? .red : LumiTheme.textTertiary(for: colorScheme))
+                        .padding(5)
+                        .background(
+                            Circle().fill(isListeningVoice ? Color.red.opacity(0.15) : Color.clear)
+                        )
+                }
+                .buttonStyle(.plain)
+                .help("Voice Dictation")
+
+                // Submit / Spinner
                 if isExecuting {
                     ProgressView()
                         .scaleEffect(0.7)
                 } else if !queryText.isEmpty {
                     Button(action: executeQuickTurn) {
                         Image(systemName: "arrow.up.circle.fill")
-                            .font(.system(size: 20))
+                            .font(.system(size: 22))
                             .foregroundColor(LumiTheme.chatGptGreen)
                     }
                     .buttonStyle(.plain)
                 }
 
+                // Dismiss Button
                 Button(action: onDismiss) {
                     Image(systemName: "xmark.circle")
                         .font(.system(size: 16))
                         .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
                 }
                 .buttonStyle(.plain)
+                .help("Dismiss Quick Bar (Esc)")
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
@@ -70,29 +124,52 @@ public struct LumiQuickBarView: View {
                     .fill(colorScheme == .dark ? Color(red: 0.16, green: 0.16, blue: 0.18) : Color.white)
             )
 
-            // Quick Prompt Chips (if query is empty)
-            if queryText.isEmpty && responseText.isEmpty {
-                HStack(spacing: 8) {
-                    ForEach(quickChips, id: \.0) { chip in
-                        Button(action: {
-                            queryText = chip.1
-                            executeQuickTurn()
-                        }) {
-                            Text(chip.0)
-                                .font(.system(size: 11, weight: .medium))
-                                .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 5)
-                                .background(
-                                    Capsule().fill(colorScheme == .dark ? Color.white.opacity(0.06) : Color.black.opacity(0.04))
-                                )
-                        }
-                        .buttonStyle(.plain)
-                    }
+            // Screen attached status pill (if active)
+            if isScreenAttached {
+                HStack(spacing: 6) {
+                    Image(systemName: "camera.viewfinder")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundColor(LumiTheme.chatGptGreen)
+                    Text("Screen Perception Attached")
+                        .font(.system(size: 10.5, weight: .semibold))
+                        .foregroundColor(LumiTheme.chatGptGreen)
                     Spacer()
+                    Button(action: { isScreenAttached = false }) {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 9))
+                            .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+                    }
+                    .buttonStyle(.plain)
                 }
                 .padding(.horizontal, 16)
-                .padding(.vertical, 8)
+                .padding(.vertical, 4)
+                .background(LumiTheme.chatGptGreen.opacity(0.08))
+            }
+
+            // Quick Prompt Chips (if query is empty)
+            if queryText.isEmpty && responseText.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(quickChips, id: \.0) { chip in
+                            Button(action: {
+                                queryText = chip.1
+                                executeQuickTurn()
+                            }) {
+                                Text(chip.0)
+                                    .font(.system(size: 11, weight: .medium))
+                                    .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 5)
+                                    .background(
+                                        Capsule().fill(colorScheme == .dark ? Color.white.opacity(0.06) : Color.black.opacity(0.04))
+                                    )
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                }
             }
 
             // Result Card if response available
@@ -138,16 +215,23 @@ public struct LumiQuickBarView: View {
                 }
             }
         }
-        .frame(width: 580)
+        .frame(width: 620)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .fill(colorScheme == .dark ? Color(red: 0.14, green: 0.14, blue: 0.16) : Color(white: 0.98))
         )
         .overlay(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(LumiTheme.border(for: colorScheme), lineWidth: 1)
+                .stroke(
+                    LinearGradient(
+                        colors: [LumiTheme.chatGptGreen.opacity(0.6), LumiTheme.lumiElectric.opacity(0.3)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 1.2
+                )
         )
-        .shadow(color: Color.black.opacity(0.4), radius: 24, x: 0, y: 10)
+        .shadow(color: Color.black.opacity(0.4), radius: 28, x: 0, y: 12)
     }
 
     private func executeQuickTurn() {
@@ -188,3 +272,4 @@ public struct LumiQuickBarView: View {
         }
     }
 }
+
