@@ -24,7 +24,7 @@ public enum StudioStageTab: String, CaseIterable {
     }
 }
 
-/// Master Universal Product Studio coordinating the Live App Stage, Autonomous Kanban, Database, APIs, and Project Grid Selection.
+/// Master Universal Product Studio coordinating the Live App Stage, Autonomous Kanban, Polyglot Runtime Specs, Database, APIs, and Project Grid.
 public struct UniversalProductStudioView: View {
     @ObservedObject var sandboxEngine: UniversalSandboxEngine
     @ObservedObject var goalService: AutonomousGoalKanbanService
@@ -161,6 +161,26 @@ public struct UniversalProductStudioView: View {
             .help("Click to switch or navigate projects array")
 
             Spacer()
+
+            // Polyglot Tech Stack Spec Pill
+            if let project = sandboxEngine.activeProject {
+                HStack(spacing: 5) {
+                    Circle()
+                        .fill(LumiTheme.chatGptGreen)
+                        .frame(width: 6, height: 6)
+                    Text(project.techStack.primaryFramework)
+                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .foregroundColor(LumiTheme.chatGptGreen)
+                }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(
+                    Capsule().fill(LumiTheme.chatGptGreen.opacity(0.12))
+                )
+                .overlay(
+                    Capsule().stroke(LumiTheme.chatGptGreen.opacity(0.3), lineWidth: 0.8)
+                )
+            }
 
             // Close Studio Split Button
             Button(action: onClose) {

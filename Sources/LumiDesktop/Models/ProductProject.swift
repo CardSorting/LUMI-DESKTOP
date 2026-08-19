@@ -2,8 +2,15 @@ import Foundation
 
 public enum ProductArchetype: String, Codable, CaseIterable {
     case fullStackWeb = "Full-Stack Web & SaaS"
-    case game = "2D/3D Game & Simulation"
-    case apiService = "REST API & Microservice"
+    case reactApp = "React 18 & Next.js App"
+    case vueApp = "Vue 3 & Nuxt App"
+    case pythonDataScience = "Python & Pyodide Data Lab"
+    case localAiMl = "Transformers.js Local AI/ML"
+    case sqliteDatabase = "SQLite WASM Relational DB"
+    case game3d = "Three.js 3D & Physics Simulation"
+    case arcade2d = "2D Arcade Game & Synth Audio"
+    case graphQLApi = "GraphQL & Apollo Microservice"
+    case apiService = "REST API & Webhook Service"
     case dataDashboard = "Data & BI Analytics Dashboard"
     case automationBot = "Automation Bot & Scraper"
     case desktopTool = "Native macOS Desktop App"
@@ -11,12 +18,41 @@ public enum ProductArchetype: String, Codable, CaseIterable {
     public var systemIcon: String {
         switch self {
         case .fullStackWeb: return "globe.desk"
-        case .game: return "gamecontroller.fill"
+        case .reactApp: return "atom"
+        case .vueApp: return "v.circle.fill"
+        case .pythonDataScience: return "terminal.fill"
+        case .localAiMl: return "brain.head.profile"
+        case .sqliteDatabase: return "cylinder.split.1x2.fill"
+        case .game3d: return "cube.transparent.fill"
+        case .arcade2d: return "gamecontroller.fill"
+        case .graphQLApi: return "hexagon.fill"
         case .apiService: return "network"
         case .dataDashboard: return "chart.bar.xaxis"
         case .automationBot: return "bolt.horizontal.fill"
         case .desktopTool: return "macwindow"
         }
+    }
+}
+
+public struct TechStackSpec: Hashable, Codable {
+    public var runtimeLanguage: String // "JavaScript / TypeScript", "Python 3.11 (Pyodide WASM)", "Rust WASM", "SQL"
+    public var primaryFramework: String // "React 18", "Vue 3", "Three.js", "Pyodide", "Transformers.js", "Fastify"
+    public var stylingSystem: String // "Tailwind CSS", "Custom Glassmorphism", "CSS Canvas Shaders"
+    public var databaseEngine: String // "SQLite WASM (In-Memory / Export)", "BroccoliDB", "REST Local Mock"
+    public var wasmModules: [String] // ["pyodide.wasm", "sql-wasm.wasm", "ort-wasm.wasm"]
+
+    public init(
+        runtimeLanguage: String = "JavaScript / TypeScript (ESM)",
+        primaryFramework: String = "React 18 + Tailwind",
+        stylingSystem: String = "Tailwind CSS v3",
+        databaseEngine: String = "SQLite WASM",
+        wasmModules: [String] = []
+    ) {
+        self.runtimeLanguage = runtimeLanguage
+        self.primaryFramework = primaryFramework
+        self.stylingSystem = stylingSystem
+        self.databaseEngine = databaseEngine
+        self.wasmModules = wasmModules
     }
 }
 
@@ -28,7 +64,7 @@ public enum DevicePreviewFrame: String, Codable, CaseIterable {
 
     public var icon: String {
         switch self {
-        case .desktop: return "display"
+        case .desktop: return "macbook"
         case .tablet: return "ipad"
         case .mobile: return "iphone"
         case .fullscreen: return "arrow.up.left.and.arrow.down.right"
@@ -76,6 +112,7 @@ public struct ProductProject: Identifiable, Hashable, Codable {
     public var name: String
     public var slug: String
     public var archetype: ProductArchetype
+    public var techStack: TechStackSpec
     public var sandboxDirectory: String
     public var localServerPort: Int
     public var localServerUrl: String
@@ -93,6 +130,7 @@ public struct ProductProject: Identifiable, Hashable, Codable {
         name: String,
         slug: String,
         archetype: ProductArchetype = .fullStackWeb,
+        techStack: TechStackSpec = TechStackSpec(),
         sandboxDirectory: String = "",
         localServerPort: Int = 39201,
         localServerUrl: String = "http://localhost:39201",
@@ -109,10 +147,11 @@ public struct ProductProject: Identifiable, Hashable, Codable {
         self.name = name
         self.slug = slug
         self.archetype = archetype
-        self.sandboxDirectory = sandboxDirectory.isEmpty ? NSString(string: "~/LumiSandbox/\(slug)").expandingTildeInPath : sandboxDirectory
+        self.techStack = techStack
+        self.sandboxDirectory = sandboxDirectory
         self.localServerPort = localServerPort
         self.localServerUrl = localServerUrl
-        self.lanServerUrl = lanServerUrl.isEmpty ? localServerUrl : lanServerUrl
+        self.lanServerUrl = lanServerUrl
         self.deviceFrame = deviceFrame
         self.endpoints = endpoints
         self.databaseTables = databaseTables

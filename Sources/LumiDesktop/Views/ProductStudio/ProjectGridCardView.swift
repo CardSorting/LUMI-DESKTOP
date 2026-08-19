@@ -1,7 +1,7 @@
 import SwiftUI
 import AppKit
 
-/// Rich project card component designed for the responsive Array Grid project gallery.
+/// Individual Project Card in the Responsive Array Grid with Rich Actions Dock.
 public struct ProjectGridCardView: View {
     let project: ProductProject
     let isActive: Bool
@@ -10,158 +10,175 @@ public struct ProjectGridCardView: View {
 
     @Environment(\.colorScheme) private var colorScheme
     @State private var isHovered: Bool = false
-    @State private var copied: Bool = false
+    @State private var showCopiedAlert: Bool = false
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            // Header Bar: Archetype Icon, Name & Active Badge
-            HStack(alignment: .top, spacing: 10) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 10)
-                        .fill(archetypeColor.opacity(0.18))
-                        .frame(width: 36, height: 36)
-
+        VStack(alignment: .leading, spacing: 10) {
+            // Top Bar: Archetype Icon Pill + Status Glow + Active Badge
+            HStack(spacing: 6) {
+                // Archetype Badge
+                HStack(spacing: 5) {
                     Image(systemName: project.archetype.systemIcon)
-                        .font(.system(size: 16, weight: .bold))
-                        .foregroundColor(archetypeColor)
+                        .font(.system(size: 11, weight: .semibold))
+                    Text(project.archetype.rawValue)
+                        .font(.system(size: 10, weight: .bold))
+                }
+                .foregroundColor(archetypeColor)
+                .padding(.horizontal, 7)
+                .padding(.vertical, 3)
+                .background(Capsule().fill(archetypeColor.opacity(0.12)))
+                .overlay(Capsule().stroke(archetypeColor.opacity(0.3), lineWidth: 0.8))
+
+                Spacer()
+
+                // Active Indicator Badge
+                if isActive {
+                    HStack(spacing: 4) {
+                        Circle().fill(LumiTheme.chatGptGreen).frame(width: 6, height: 6)
+                        Text("ACTIVE")
+                            .font(.system(size: 9, weight: .black))
+                            .foregroundColor(LumiTheme.chatGptGreen)
+                    }
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2.5)
+                    .background(Capsule().fill(LumiTheme.chatGptGreen.opacity(0.15)))
+                } else {
+                    // Port indicator
+                    Text(":\(project.localServerPort)")
+                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+                }
+            }
+
+            // Project Title & Vision
+            VStack(alignment: .leading, spacing: 3) {
+                Text(project.name)
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
+                    .lineLimit(1)
+
+                Text(project.slug)
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+                    .lineLimit(1)
+            }
+
+            // Tech Stack Badge Pill
+            HStack(spacing: 4) {
+                Image(systemName: "cpu")
+                    .font(.system(size: 9))
+                Text(project.techStack.primaryFramework)
+                    .font(.system(size: 10, weight: .medium))
+            }
+            .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2.5)
+            .background(
+                RoundedRectangle(cornerRadius: 4)
+                    .fill(colorScheme == .dark ? Color.white.opacity(0.04) : Color.black.opacity(0.03))
+            )
+
+            // Architecture Metrics Pill Bar
+            HStack(spacing: 12) {
+                HStack(spacing: 4) {
+                    Image(systemName: "network")
+                        .font(.system(size: 9))
+                    Text("\(project.endpoints.count) APIs")
+                        .font(.system(size: 10, weight: .medium))
                 }
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(project.name)
-                        .font(.system(size: 14, weight: .bold))
-                        .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
-                        .lineLimit(1)
-
-                    Text(project.archetype.rawValue)
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
+                HStack(spacing: 4) {
+                    Image(systemName: "tablecells")
+                        .font(.system(size: 9))
+                    Text("\(project.databaseTables.count) Tables")
+                        .font(.system(size: 10, weight: .medium))
                 }
 
                 Spacer()
 
-                if isActive {
-                    HStack(spacing: 4) {
-                        Circle().fill(LumiTheme.chatGptGreen).frame(width: 6, height: 6)
-                        Text("Active")
-                            .font(.system(size: 10, weight: .bold))
-                            .foregroundColor(LumiTheme.chatGptGreen)
-                    }
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(Capsule().fill(LumiTheme.chatGptGreen.opacity(0.12)))
-                    .overlay(Capsule().stroke(LumiTheme.chatGptGreen.opacity(0.3), lineWidth: 0.8))
-                }
+                Text("v\(project.currentVersion).0")
+                    .font(.system(size: 10, weight: .bold, design: .monospaced))
+                    .foregroundColor(LumiTheme.chatGptGreen)
             }
-
-            // Middle Meta: Slug & Server Port
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 6) {
-                    Image(systemName: "folder.fill")
-                        .font(.system(size: 10))
-                        .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
-                    Text(project.slug)
-                        .font(.system(size: 11, design: .monospaced))
-                        .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
-                        .lineLimit(1)
-                }
-
-                HStack(spacing: 6) {
-                    Circle()
-                        .fill(Color.emerald500)
-                        .frame(width: 6, height: 6)
-                    Text("Port \(project.localServerPort)")
-                        .font(.system(size: 11, weight: .medium, design: .monospaced))
-                        .foregroundColor(Color.emerald400)
-
-                    Spacer()
-
-                    Text("\(project.databaseTables.count) Tables · \(project.endpoints.count) APIs")
-                        .font(.system(size: 10))
-                        .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
-                }
-            }
-            .padding(8)
-            .background(
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(colorScheme == .dark ? Color.white.opacity(0.03) : Color.black.opacity(0.02))
-            )
+            .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
 
             Divider().opacity(0.3)
 
-            // Bottom Action Dock
+            // Bottom Actions Dock (Switch, Browser, Finder, Delete)
             HStack(spacing: 6) {
+                // Primary Switch / Launch Button
                 Button(action: onSelect) {
-                    HStack(spacing: 5) {
-                        Image(systemName: isActive ? "checkmark.circle.fill" : "play.fill")
-                            .font(.system(size: 10))
-                        Text(isActive ? "Current" : "Open")
-                            .font(.system(size: 11, weight: .semibold))
+                    HStack(spacing: 4) {
+                        Image(systemName: isActive ? "checkmark.circle.fill" : "bolt.fill")
+                            .font(.system(size: 10, weight: .bold))
+                        Text(isActive ? "Loaded" : "Launch")
+                            .font(.system(size: 11, weight: .bold))
                     }
                     .foregroundColor(isActive ? LumiTheme.chatGptGreen : Color.white)
-                    .padding(.horizontal, 10)
+                    .frame(maxWidth: .infinity)
                     .padding(.vertical, 5)
                     .background(
-                        Capsule().fill(isActive ? LumiTheme.chatGptGreen.opacity(0.15) : LumiTheme.chatGptGreen)
+                        RoundedRectangle(cornerRadius: 6)
+                            .fill(isActive ? LumiTheme.chatGptGreen.opacity(0.15) : LumiTheme.chatGptGreen)
                     )
                 }
                 .buttonStyle(.plain)
 
-                Spacer()
-
-                // Open in Browser
+                // Open in External Browser
                 Button(action: openInBrowser) {
-                    Image(systemName: "safari")
-                        .font(.system(size: 12))
+                    Image(systemName: "globe")
+                        .font(.system(size: 11))
                         .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
-                        .padding(5)
+                        .frame(width: 26, height: 26)
+                        .background(RoundedRectangle(cornerRadius: 6).fill(colorScheme == .dark ? Color.white.opacity(0.06) : Color.black.opacity(0.04)))
                 }
                 .buttonStyle(.plain)
-                .help("Open in Web Browser")
+                .help("Open in Web Browser (http://localhost:\(project.localServerPort))")
 
                 // Open in Finder
                 Button(action: revealInFinder) {
-                    Image(systemName: "arrow.up.forward.app")
-                        .font(.system(size: 12))
+                    Image(systemName: "folder")
+                        .font(.system(size: 11))
                         .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
-                        .padding(5)
+                        .frame(width: 26, height: 26)
+                        .background(RoundedRectangle(cornerRadius: 6).fill(colorScheme == .dark ? Color.white.opacity(0.06) : Color.black.opacity(0.04)))
                 }
                 .buttonStyle(.plain)
-                .help("Reveal in Finder")
+                .help("Reveal in macOS Finder")
 
                 // Copy URL
                 Button(action: copyUrl) {
-                    Image(systemName: copied ? "checkmark" : "doc.on.doc")
+                    Image(systemName: showCopiedAlert ? "checkmark" : "doc.on.doc")
                         .font(.system(size: 11))
-                        .foregroundColor(copied ? LumiTheme.chatGptGreen : LumiTheme.textSecondary(for: colorScheme))
-                        .padding(5)
+                        .foregroundColor(showCopiedAlert ? LumiTheme.chatGptGreen : LumiTheme.textSecondary(for: colorScheme))
+                        .frame(width: 26, height: 26)
+                        .background(RoundedRectangle(cornerRadius: 6).fill(colorScheme == .dark ? Color.white.opacity(0.06) : Color.black.opacity(0.04)))
                 }
                 .buttonStyle(.plain)
-                .help("Copy Local Server URL")
+                .help("Copy Local Port URL")
 
-                // Delete
+                // Delete Button
                 Button(action: onDelete) {
                     Image(systemName: "trash")
                         .font(.system(size: 11))
-                        .foregroundColor(Color.red.opacity(0.7))
-                        .padding(5)
+                        .foregroundColor(Color.red.opacity(0.8))
+                        .frame(width: 26, height: 26)
+                        .background(RoundedRectangle(cornerRadius: 6).fill(Color.red.opacity(0.1)))
                 }
                 .buttonStyle(.plain)
-                .help("Delete Project")
+                .help("Delete and Wipe Project Files")
             }
         }
         .padding(14)
         .background(
-            RoundedRectangle(cornerRadius: 14)
-                .fill(colorScheme == .dark ? Color(red: 0.14, green: 0.14, blue: 0.17) : Color.white)
-                .shadow(color: Color.black.opacity(isHovered ? 0.12 : 0.04), radius: isHovered ? 12 : 4, y: isHovered ? 4 : 2)
+            RoundedRectangle(cornerRadius: 12)
+                .fill(colorScheme == .dark ? Color(red: 0.13, green: 0.13, blue: 0.16) : Color.white)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 14)
-                .stroke(
-                    isActive ? LumiTheme.chatGptGreen.opacity(0.6) : (isHovered ? LumiTheme.chatGptGreen.opacity(0.3) : Color.white.opacity(colorScheme == .dark ? 0.08 : 0.0)),
-                    lineWidth: isActive ? 1.5 : 1.0
-                )
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(isActive ? LumiTheme.chatGptGreen.opacity(0.6) : (isHovered ? Color.white.opacity(0.2) : Color.clear), lineWidth: isActive ? 1.4 : 1.0)
         )
+        .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.3 : 0.05), radius: 6, x: 0, y: 3)
         .scaleEffect(isHovered ? 1.015 : 1.0)
         .animation(LumiTheme.quickSpring, value: isHovered)
         .onHover { hover in
@@ -172,8 +189,15 @@ public struct ProjectGridCardView: View {
     private var archetypeColor: Color {
         switch project.archetype {
         case .fullStackWeb: return Color.blue
-        case .game: return Color.purple
-        case .apiService: return Color.emerald500
+        case .reactApp: return Color.cyan
+        case .vueApp: return Color.green
+        case .pythonDataScience: return Color.indigo
+        case .localAiMl: return Color.purple
+        case .sqliteDatabase: return Color.orange
+        case .game3d: return Color.teal
+        case .arcade2d: return Color.pink
+        case .graphQLApi: return Color.pink
+        case .apiService: return LumiTheme.chatGptGreen
         case .dataDashboard: return Color.orange
         case .automationBot: return Color.cyan
         case .desktopTool: return Color.indigo
@@ -193,14 +217,13 @@ public struct ProjectGridCardView: View {
     private func copyUrl() {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(project.localServerUrl, forType: .string)
-        copied = true
+        withAnimation(LumiTheme.quickSpring) {
+            showCopiedAlert = true
+        }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-            copied = false
+            withAnimation(LumiTheme.quickSpring) {
+                showCopiedAlert = false
+            }
         }
     }
-}
-
-private extension Color {
-    static let emerald500 = Color(red: 16/255, green: 185/255, blue: 129/255)
-    static let emerald400 = Color(red: 52/255, green: 211/255, blue: 153/255)
 }
