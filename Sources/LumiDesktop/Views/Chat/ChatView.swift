@@ -28,6 +28,8 @@ public struct ChatView: View {
         CoWorkStep(title: "Verify QA Health Gate", detail: "Passed runtime integrity & DOM visual regression", icon: "checkmark.seal.fill", status: .completed)
     ]
     @State private var modifiedFilesList: [WorkspaceModifiedFile] = []
+    @State private var showAdvancedModelBrowser: Bool = false
+    @State private var showLiveVoiceModal: Bool = false
 
     public var body: some View {
         HStack(spacing: 0) {
@@ -109,6 +111,9 @@ public struct ChatView: View {
                     onSend: executePrompt,
                     onStop: {
                         bridge.abortGeneration()
+                    },
+                    onOpenLiveVoiceRoom: {
+                        showLiveVoiceModal = true
                     }
                 )
             }
@@ -145,8 +150,22 @@ public struct ChatView: View {
                         }
                     }
                 )
-                .transition(.move(edge: .trailing))
             }
+        }
+        .sheet(isPresented: $showAdvancedModelBrowser) {
+            AdvancedModelBrowserModal(
+                onClose: { showAdvancedModelBrowser = false },
+                onSelectModel: { newModel in
+                    var updated = session
+                    updated.activeModelId = newModel
+                    onUpdateSession(updated)
+                    showAdvancedModelBrowser = false
+                }
+            )
+        }
+        .sheet(isPresented: $showLiveVoiceModal) {
+            LiveVoiceKaraokeRoomView()
+                .frame(width: 580, height: 500)
         }
     }
 
@@ -175,14 +194,19 @@ public struct ChatView: View {
             Spacer()
 
             // Model Selector Menu
-            ModelSelectorMenu(selectedModelId: Binding(
-                get: { session.activeModelId },
-                set: { newModel in
-                    var updated = session
-                    updated.activeModelId = newModel
-                    onUpdateSession(updated)
+            ModelSelectorMenu(
+                selectedModelId: Binding(
+                    get: { session.activeModelId },
+                    set: { newModel in
+                        var updated = session
+                        updated.activeModelId = newModel
+                        onUpdateSession(updated)
+                    }
+                ),
+                onOpenFullBrowser: {
+                    showAdvancedModelBrowser = true
                 }
-            ))
+            )
 
             // State & Latency Badge
             HStack(spacing: 6) {

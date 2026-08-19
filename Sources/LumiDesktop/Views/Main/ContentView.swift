@@ -22,6 +22,8 @@ public struct ContentView: View {
     @State private var showModelCatalog: Bool = false
     @State private var showOnboarding: Bool = false
     @State private var showProjectsGallery: Bool = false
+    @State private var showLiveVoiceRoom: Bool = false
+    @State private var isVoiceSessionActive: Bool = false
 
     public init() {}
 
@@ -40,41 +42,56 @@ public struct ContentView: View {
                 onOpenProjectsGallery: { showProjectsGallery = true }
             )
         } detail: {
-            HStack(spacing: 0) {
-                if let current = currentSession {
-                    ChatView(
-                        session: current,
-                        bridge: bridge,
-                        sandboxEngine: sandboxEngine,
-                        goalService: goalService,
-                        isInspectorOpen: $isInspectorOpen,
-                        isStudioOpen: $isStudioOpen,
-                        activeArtifact: $activeArtifact,
-                        onForkMessage: { messageId in
-                            let forked = storage.forkSession(from: current, at: messageId)
-                            selectedSessionId = forked.id
-                        },
-                        onUpdateSession: { updated in
-                            storage.updateSession(updated)
+            ZStack(alignment: .top) {
+                HStack(spacing: 0) {
+                    if let current = currentSession {
+                        ChatView(
+                            session: current,
+                            bridge: bridge,
+                            sandboxEngine: sandboxEngine,
+                            goalService: goalService,
+                            isInspectorOpen: $isInspectorOpen,
+                            isStudioOpen: $isStudioOpen,
+                            activeArtifact: $activeArtifact,
+                            onForkMessage: { prompt in
+                                createNewChat()
+                                if let newS = storage.sessions.first {
+                                    Task {
+                                        await bridge.sendTurn(prompt: prompt, sessionId: newS.id)
+                                    }
+                                }
+                            },
+                            onUpdateSession: { updated in
+                                storage.updateSession(updated)
+                            }
+                        )
+                    } else {
+                        VStack(spacing: 12) {
+                            Text("Welcome to LUMI Desktop")
+                                .font(.title2)
+                                .fontWeight(.bold)
+                            Button("Create New Conversation", action: createNewChat)
+                                .buttonStyle(.borderedProminent)
                         }
-                    )
-                } else {
-                    Text("Select or create a chat to begin")
-                        .foregroundColor(Color.gray)
+                    }
+
+                    // Side-by-Side Autonomous Kanban Goal Graph (if architect mode open)
+                    if isArchitectMode {
+                        Divider().opacity(0.3)
+                        AutonomousKanbanView(
+                            goalService: goalService
+                        )
+                        .transition(.move(edge: .trailing))
+                    }
                 }
 
-                if isInspectorOpen, let current = currentSession {
-                    Divider().opacity(0.3)
-                    SnapshotInspectorView(
-                        bridge: bridge,
-                        sessionId: current.id,
-                        onClose: {
-                            withAnimation(LumiTheme.smoothSpring) {
-                                isInspectorOpen = false
-                            }
-                        }
+                // Persistent Floating Voice Dynamic Island Pill (when Voice active)
+                if isVoiceSessionActive {
+                    FloatingVoiceIslandPill(
+                        isExpandedToFullRoom: $showLiveVoiceRoom,
+                        isVoiceSessionActive: $isVoiceSessionActive
                     )
-                    .transition(.move(edge: .trailing))
+                    .padding(.top, 10)
                 }
             }
         }
@@ -89,6 +106,8 @@ public struct ContentView: View {
             if !hasCompletedOnboarding {
                 showOnboarding = true
             }
+
+            NpmEngineSyncService.shared.autoCheckOnLaunch()
         }
         // Keyboard Shortcuts
         .overlay {
@@ -101,6 +120,15 @@ public struct ContentView: View {
             Button("") { showSettings.toggle() }
                 .keyboardShortcut(",", modifiers: .command)
                 .opacity(0)
+            Button("") { showModelCatalog.toggle() }
+                .keyboardShortcut("m", modifiers: .command)
+                .opacity(0)
+            Button("") {
+                showLiveVoiceRoom = true
+                isVoiceSessionActive = true
+            }
+            .keyboardShortcut("v", modifiers: [.command, .shift])
+            .opacity(0)
             Button("") { showProjectsGallery.toggle() }
                 .keyboardShortcut("p", modifiers: [.command, .shift])
                 .opacity(0)
@@ -120,7 +148,21 @@ public struct ContentView: View {
             DoctorModalView(onClose: { showDoctor = false })
         }
         .sheet(isPresented: $showModelCatalog) {
-            ModelCatalogModalView(onClose: { showModelCatalog = false })
+            AdvancedModelBrowserModal(
+                onClose: { showModelCatalog = false },
+                onSelectModel: { modelId in
+                    if let current = currentSession {
+                        var updated = current
+                        updated.activeModelId = modelId
+                        storage.updateSession(updated)
+                    }
+                    showModelCatalog = false
+                }
+            )
+        }
+        .sheet(isPresented: $showLiveVoiceRoom) {
+            LiveVoiceKaraokeRoomView()
+                .frame(width: 580, height: 500)
         }
         .sheet(isPresented: $showProjectsGallery) {
             ProjectGridPaginationView(
@@ -139,6 +181,10 @@ public struct ContentView: View {
                         createNewChat()
                     } else if cmd == "PROJECTS_GALLERY" {
                         showProjectsGallery = true
+                    } else if cmd == "VOICE_ROOM" || cmd == "/voice" {
+                        showSettings = true
+                    } else if cmd == "MODELS_CATALOG" || cmd == "/models" {
+                        showModelCatalog = true
                     } else if let curr = currentSession {
                         let id = curr.id
                         Task {

@@ -1,11 +1,32 @@
 # ⚡ LUMI Desktop — Hardened Universal Autonomous Software Foundry
 
-A high-performance, native **macOS Swift & SwiftUI** desktop client engineered for **LUMI-JOY** with **self-contained private engine bundling**, featuring an **Enterprise-Hardened Non-IDE Autonomous Software Production Foundry** powered by an **Apex Headless IDE Tool Suite** and **Autonomous Goal & Kanban Orchestration**, inspired by the modern **ChatGPT macOS desktop experience**, **Lovable**, **Bolt**, and **Raycast**.
+A high-performance, native **macOS Swift & SwiftUI** desktop client engineered for **LUMI-JOY** with **dynamic public NPM engine auto-syncing** (`lumi-joy`), featuring an **Enterprise-Hardened Non-IDE Autonomous Software Production Foundry** powered by an **Apex Headless IDE Tool Suite** and **Autonomous Goal & Kanban Orchestration**, inspired by the modern **ChatGPT macOS desktop experience**, **Lovable**, **Bolt**, and **Raycast**.
 
 [![Swift 6.0](https://img.shields.io/badge/Swift-6.0-FA7343?style=for-the-badge&logo=swift&logoColor=white)](https://swift.org)
+[![NPM Package](https://img.shields.io/badge/npm-lumi--joy-CB3837?style=for-the-badge&logo=npm&logoColor=white)](https://www.npmjs.com/package/lumi-joy)
 [![macOS 14+](https://img.shields.io/badge/macOS-14.0%2B-000000?style=for-the-badge&logo=apple&logoColor=white)](https://apple.com/macos)
 [![Apex Headless IDE](https://img.shields.io/badge/Headless%20IDE-Apex%20Pass%20Suite-00D2B4?style=for-the-badge)](Sources/LumiDesktop/Services/HeadlessIDE/HeadlessLspService.swift)
 [![Autonomous Kanban](https://img.shields.io/badge/Orchestration-Autonomous%20Goal%20%26%20Kanban-10A37F?style=for-the-badge)](Sources/LumiDesktop/Views/ProductStudio/AutonomousKanbanView.swift)
+
+---
+
+## 🎙️ Real-Time Voice Dictation & Google Web Audio "Talk Back"
+
+LUMI Desktop features a state-of-the-art multimodal speech interaction system:
+
+- 🎙️ **Continuous Voice-to-Text Dictation (`⌘⇧V`)**: High-accuracy real-time speech recognition with live pulsating equalizer meters, silence auto-commit, and Web Audio synthesized chimes (D5→A5 start, E5→A4 stop).
+- 🔊 **Google Web Audio Speech Synthesis ("Talk Back")**: The agent reads its responses aloud using Google's Web Audio / Neural speech streaming API. Automatically strips raw code blocks and markdown syntax for natural, humanlike conversational speech.
+- ⚙️ **Customizable Audio Profiles**: Select from curated voices (Google Journey, Google Studio, Google Neural2), adjust silence thresholds, and toggle hands-free audio replies.
+
+---
+
+## 🌐 Autonomous Public NPM Engine & Zero-Bundle Architecture
+
+LUMI Desktop is decoupled from heavy static node binary bundles. It dynamically manages, auto-syncs, and executes the sovereign **`lumi-joy`** package directly from NPM into `~/Library/Application Support/LumiDesktop/engine`:
+
+- 🔄 **Autonomous Background Auto-Sync**: Seamlessly checks the NPM registry on launch and updates without requiring app rebuilds.
+- ⚡ **1-Click Update & Verification**: Instant `/sync-engine` slash command or Settings button with built-in sub-millisecond smoke test audit.
+- 🛠️ **Developer Workspace Override**: 1-click toggle between public NPM releases and the local active TypeScript development workspace (`/Users/bozoegg/Desktop/LUMI-NEW`).
 
 ---
 

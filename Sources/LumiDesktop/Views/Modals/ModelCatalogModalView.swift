@@ -40,7 +40,7 @@ public struct ModelCatalogModalView: View {
                                     .font(.system(size: 14, weight: .semibold))
                                     .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
 
-                                Text(model.provider)
+                                Text(model.provider.displayName)
                                     .font(.system(size: 10, weight: .medium))
                                     .foregroundColor(LumiTheme.chatGptGreen)
                                     .padding(.horizontal, 6)

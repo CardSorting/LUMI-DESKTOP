@@ -17,8 +17,11 @@ public struct ChatMessageRow: View {
     @State private var feedbackState: Int = 0 // 0 = none, 1 = thumbs up, -1 = thumbs down
     @State private var isEditingInline: Bool = false
     @State private var editedPromptText: String = ""
-    @State private var isSpeaking: Bool = false
-    @State private var speechSynth: AVSpeechSynthesizer? = nil
+    @ObservedObject private var speechService = GoogleAudioSpeechService.shared
+
+    private var isCurrentlySpeakingThisMessage: Bool {
+        speechService.isSpeaking && speechService.activeMessageId == message.id
+    }
 
     public var body: some View {
         HStack(alignment: .top, spacing: 14) {
@@ -152,15 +155,27 @@ public struct ChatMessageRow: View {
     @ViewBuilder
     private var hoverActionBar: some View {
         HStack(spacing: 6) {
-            // Text to Speech Read Aloud
+            // Text to Speech Read Aloud (Google Web Audio)
             if message.role == .assistant {
                 Button(action: toggleSpeech) {
-                    Image(systemName: isSpeaking ? "speaker.wave.3.fill" : "speaker.wave.2")
-                        .font(.system(size: 11))
-                        .foregroundColor(isSpeaking ? LumiTheme.chatGptGreen : LumiTheme.textSecondary(for: colorScheme))
+                    HStack(spacing: 3) {
+                        if isCurrentlySpeakingThisMessage {
+                            HStack(spacing: 1.5) {
+                                ForEach(0..<3) { i in
+                                    RoundedRectangle(cornerRadius: 1)
+                                        .fill(LumiTheme.chatGptGreen)
+                                        .frame(width: 2, height: CGFloat(5 + (i % 2 == 0 ? speechService.audioWaveformLevel * 8 : speechService.audioWaveformLevel * 5)))
+                                        .animation(.easeInOut(duration: 0.08), value: speechService.audioWaveformLevel)
+                                }
+                            }
+                        }
+                        Image(systemName: isCurrentlySpeakingThisMessage ? "speaker.wave.3.fill" : "speaker.wave.2")
+                            .font(.system(size: 11))
+                            .foregroundColor(isCurrentlySpeakingThisMessage ? LumiTheme.chatGptGreen : LumiTheme.textSecondary(for: colorScheme))
+                    }
                 }
                 .buttonStyle(.plain)
-                .help("Read response aloud")
+                .help(isCurrentlySpeakingThisMessage ? "Stop speaking" : "Read response aloud (Google Web Audio)")
             }
 
             // Copy Message
@@ -328,18 +343,6 @@ public struct ChatMessageRow: View {
     }
 
     private func toggleSpeech() {
-        if isSpeaking {
-            speechSynth?.stopSpeaking(at: .immediate)
-            isSpeaking = false
-        } else {
-            let synth = AVSpeechSynthesizer()
-            speechSynth = synth
-            let cleanText = message.content.replacingOccurrences(of: "```[a-zA-Z]*\n[\\s\\S]*?```", with: "Code snippet omitted.", options: .regularExpression)
-            let utterance = AVSpeechUtterance(string: cleanText)
-            utterance.rate = 0.52
-            utterance.pitchMultiplier = 1.0
-            synth.speak(utterance)
-            isSpeaking = true
-        }
+        speechService.toggleSpeech(for: message.content, messageId: message.id)
     }
 }

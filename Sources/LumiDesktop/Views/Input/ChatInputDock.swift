@@ -2,7 +2,8 @@ import SwiftUI
 import AppKit
 import UniformTypeIdentifiers
 
-/// World-class ultra-compressed floating input dock (ChatGPT macOS / Claude style) with fluid auto-expansion.
+/// World-class ultra-compressed floating input dock (ChatGPT macOS / Claude style) with fluid auto-expansion,
+/// real-time Voice-to-Text dictation with live waveform equalizers, and Google Web Audio Talk Back toggle.
 public struct ChatInputDock: View {
     @Binding var promptText: String
     @Binding var reasoningEffort: String
@@ -11,13 +12,17 @@ public struct ChatInputDock: View {
     let isGenerating: Bool
     let onSend: () -> Void
     let onStop: () -> Void
+    var onOpenLiveVoiceRoom: (() -> Void)? = nil
 
     @Environment(\.colorScheme) private var colorScheme
     @FocusState private var isFocused: Bool
     @State private var isHovered: Bool = false
     @State private var isDropTargeted: Bool = false
-    @State private var isListeningVoice: Bool = false
     @State private var isScreenCaptured: Bool = false
+
+    @ObservedObject private var speechService = SpeechToTextService.shared
+    @ObservedObject private var speechSynth = GoogleAudioSpeechService.shared
+    @AppStorage("lumi_talk_back_enabled") private var talkBackEnabled: Bool = false
 
     private var isMultiLine: Bool {
         promptText.contains("\n") || promptText.count > 60 || !attachments.isEmpty
@@ -68,7 +73,7 @@ public struct ChatInputDock: View {
                 if isMultiLine {
                     // Multi-line editor
                     ZStack(alignment: .topLeading) {
-                        if promptText.isEmpty && !isListeningVoice {
+                        if promptText.isEmpty && !speechService.isListening {
                             Text("Message LUMI... (Return to send, Shift+Return for newline)")
                                 .font(.system(size: 13))
                                 .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
@@ -94,7 +99,14 @@ public struct ChatInputDock: View {
                         attachmentAndScreenMenu
                         ReasoningEffortPill(effort: $reasoningEffort)
                         webSearchTogglePill
+                        talkBackTogglePill
+
+                        if speechSynth.isSpeaking {
+                            speakingIndicatorPill
+                        }
+
                         Spacer()
+
                         voiceMicButton
                         sendStopButton
                     }
@@ -105,19 +117,27 @@ public struct ChatInputDock: View {
 
                         // Inline text field
                         ZStack(alignment: .leading) {
-                            if promptText.isEmpty && !isListeningVoice {
-                                Text("Ask LUMI anything, drop files, or paste code...")
+                            if promptText.isEmpty && !speechService.isListening {
+                                Text("Ask LUMI anything, speak with voice, or drop files...")
                                     .font(.system(size: 13))
                                     .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
                                     .allowsHitTesting(false)
                             }
 
-                            if isListeningVoice {
-                                HStack(spacing: 5) {
-                                    Circle().fill(Color.red).frame(width: 6, height: 6)
-                                    Text("Listening... (Voice dictation)")
+                            if speechService.isListening {
+                                HStack(spacing: 6) {
+                                    HStack(spacing: 2) {
+                                        ForEach(0..<4) { i in
+                                            RoundedRectangle(cornerRadius: 1)
+                                                .fill(Color.red)
+                                                .frame(width: 2.5, height: CGFloat(8 + (i % 2 == 0 ? speechService.audioLevel * 14 : speechService.audioLevel * 10)))
+                                                .animation(.easeInOut(duration: 0.1), value: speechService.audioLevel)
+                                        }
+                                    }
+                                    Text(speechService.interimTranscript.isEmpty ? "Listening... (Speak to type)" : speechService.interimTranscript)
                                         .font(.system(size: 12, weight: .medium))
-                                        .foregroundColor(LumiTheme.chatGptGreen)
+                                        .foregroundColor(.red.opacity(0.9))
+                                        .lineLimit(1)
                                 }
                             } else {
                                 CustomTextEditor(
@@ -136,6 +156,13 @@ public struct ChatInputDock: View {
                         // Right-aligned tools
                         ReasoningEffortPill(effort: $reasoningEffort)
                         webSearchTogglePill
+                        talkBackTogglePill
+
+                        if speechSynth.isSpeaking {
+                            speakingIndicatorPill
+                        }
+
+                        liveVoiceRoomButton
                         voiceMicButton
                         sendStopButton
                     }
@@ -150,15 +177,17 @@ public struct ChatInputDock: View {
             .overlay(
                 RoundedRectangle(cornerRadius: 13, style: .continuous)
                     .stroke(
-                        isDropTargeted
-                            ? LumiTheme.chatGptGreen
-                            : (isFocused
-                                ? LumiTheme.chatGptGreen.opacity(0.65)
-                                : (isHovered ? LumiTheme.border(for: colorScheme).opacity(0.8) : LumiTheme.border(for: colorScheme))),
-                        lineWidth: isDropTargeted ? 1.5 : (isFocused ? 1.2 : 0.7)
+                        speechService.isListening
+                            ? Color.red.opacity(0.8)
+                            : (isDropTargeted
+                                ? LumiTheme.chatGptGreen
+                                : (isFocused
+                                    ? LumiTheme.chatGptGreen.opacity(0.65)
+                                    : (isHovered ? LumiTheme.border(for: colorScheme).opacity(0.8) : LumiTheme.border(for: colorScheme)))),
+                        lineWidth: speechService.isListening ? 1.6 : (isDropTargeted ? 1.5 : (isFocused ? 1.2 : 0.7))
                     )
             )
-            .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.35 : 0.06), radius: 8, x: 0, y: 2)
+            .shadow(color: speechService.isListening ? Color.red.opacity(0.2) : Color.black.opacity(colorScheme == .dark ? 0.35 : 0.06), radius: speechService.isListening ? 10 : 8, x: 0, y: 2)
             .onHover { isHovered = $0 }
             .onDrop(of: [.fileURL], isTargeted: $isDropTargeted) { providers in
                 handleFileDrop(providers: providers)
@@ -207,18 +236,88 @@ public struct ChatInputDock: View {
         .help(webSearchEnabled ? "Web Search Active" : "Enable Web Search")
     }
 
-    private var voiceMicButton: some View {
-        Button(action: toggleVoiceListening) {
-            Image(systemName: isListeningVoice ? "mic.fill" : "mic")
-                .font(.system(size: 10.5, weight: .medium))
-                .foregroundColor(isListeningVoice ? .red : LumiTheme.textSecondary(for: colorScheme))
+    private var talkBackTogglePill: some View {
+        Button(action: {
+            withAnimation(LumiTheme.quickSpring) {
+                talkBackEnabled.toggle()
+                if !talkBackEnabled && speechSynth.isSpeaking {
+                    speechSynth.stopSpeaking()
+                }
+            }
+        }) {
+            Image(systemName: talkBackEnabled ? "speaker.wave.2.fill" : "speaker.slash")
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundColor(talkBackEnabled ? LumiTheme.chatGptGreen : LumiTheme.textTertiary(for: colorScheme))
                 .frame(width: 22, height: 22)
                 .background(
-                    Circle().fill(isListeningVoice ? Color.red.opacity(0.15) : (colorScheme == .dark ? Color.white.opacity(0.05) : Color.black.opacity(0.03)))
+                    Circle().fill(talkBackEnabled ? LumiTheme.chatGptGreen.opacity(0.15) : (colorScheme == .dark ? Color.white.opacity(0.05) : Color.black.opacity(0.03)))
                 )
         }
         .buttonStyle(.plain)
-        .help("Voice Dictation")
+        .help(talkBackEnabled ? "Talk Back Active (Google Web Audio Voice Responses)" : "Enable Talk Back (Google Voice)")
+    }
+
+    private var speakingIndicatorPill: some View {
+        Button(action: { speechSynth.stopSpeaking() }) {
+            HStack(spacing: 4) {
+                HStack(spacing: 1.5) {
+                    ForEach(0..<3) { i in
+                        RoundedRectangle(cornerRadius: 1)
+                            .fill(LumiTheme.chatGptGreen)
+                            .frame(width: 2, height: CGFloat(6 + (i % 2 == 0 ? speechSynth.audioWaveformLevel * 10 : speechSynth.audioWaveformLevel * 6)))
+                            .animation(.easeInOut(duration: 0.08), value: speechSynth.audioWaveformLevel)
+                    }
+                }
+                Image(systemName: "stop.fill")
+                    .font(.system(size: 7))
+                    .foregroundColor(LumiTheme.chatGptGreen)
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 3)
+            .background(Capsule().fill(LumiTheme.chatGptGreen.opacity(0.15)))
+        }
+        .buttonStyle(.plain)
+        .help("Stop speaking response")
+    }
+
+    private var liveVoiceRoomButton: some View {
+        Button(action: {
+            onOpenLiveVoiceRoom?()
+        }) {
+            Image(systemName: "headphones")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundColor(LumiTheme.chatGptGreen)
+                .frame(width: 22, height: 22)
+                .background(
+                    Circle().fill(LumiTheme.chatGptGreen.opacity(0.15))
+                )
+        }
+        .buttonStyle(.plain)
+        .help("Launch Live Voice & Karaoke Room")
+    }
+
+    private var voiceMicButton: some View {
+        Button(action: toggleVoiceDictation) {
+            HStack(spacing: 3) {
+                if speechService.isListening {
+                    Circle()
+                        .fill(Color.red)
+                        .frame(width: 6, height: 6)
+                        .opacity(0.8)
+                }
+
+                Image(systemName: speechService.isListening ? "mic.fill" : "mic")
+                    .font(.system(size: 10.5, weight: .medium))
+                    .foregroundColor(speechService.isListening ? .white : LumiTheme.textSecondary(for: colorScheme))
+            }
+            .frame(width: speechService.isListening ? 30 : 22, height: 22)
+            .background(
+                Capsule().fill(speechService.isListening ? Color.red : (colorScheme == .dark ? Color.white.opacity(0.05) : Color.black.opacity(0.03)))
+            )
+        }
+        .buttonStyle(.plain)
+        .keyboardShortcut("v", modifiers: [.command, .shift])
+        .help(speechService.isListening ? "Stop Voice Dictation (⌘⇧V)" : "Voice Dictation (⌘⇧V)")
     }
 
     private var sendStopButton: some View {
@@ -257,6 +356,28 @@ public struct ChatInputDock: View {
         }
     }
 
+    private func toggleVoiceDictation() {
+        if speechService.isListening {
+            speechService.stopListening()
+        } else {
+            speechService.requestPermissions { granted in
+                if granted {
+                    speechService.startListening { transcript, isFinal in
+                        if !transcript.isEmpty {
+                            if promptText.isEmpty {
+                                promptText = transcript
+                            } else {
+                                // Append transcript cleanly
+                                let base = promptText.trimmingCharacters(in: .whitespacesAndNewlines)
+                                promptText = "\(base) \(transcript)"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     private func openFilePicker() {
         let openPanel = NSOpenPanel()
         openPanel.allowsMultipleSelection = true
@@ -289,21 +410,6 @@ public struct ChatInputDock: View {
         )
         if !attachments.contains(where: { $0.fileName == screenAttachment.fileName }) {
             attachments.append(screenAttachment)
-        }
-    }
-
-    private func toggleVoiceListening() {
-        withAnimation(LumiTheme.quickSpring) {
-            isListeningVoice.toggle()
-        }
-        if isListeningVoice {
-            // Simulate voice dictation input
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                if isListeningVoice {
-                    promptText = "Summarize the key architectural advantages of this project."
-                    isListeningVoice = false
-                }
-            }
         }
     }
 

@@ -27,11 +27,19 @@ struct LumiDesktopApp: App {
                 }
                 .keyboardShortcut(" ", modifiers: [.command, .option])
 
-                Divider()
-
-                Button("Clear Active Chat") {
-                    // Handled via command palette
+                Button("Sync Engine from NPM") {
+                    Task {
+                        try? await NpmEngineSyncService.shared.syncEngineFromNpm(versionTag: "latest", force: true)
+                    }
                 }
+
+                Button("Check for Engine Updates") {
+                    Task {
+                        await NpmEngineSyncService.shared.checkForUpdates()
+                    }
+                }
+
+                Divider()
 
                 Button("OpenAI Codex OAuth Status") {
                     CodexAuthService.shared.refreshStatus()

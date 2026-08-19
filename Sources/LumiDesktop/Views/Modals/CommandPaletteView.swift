@@ -17,12 +17,15 @@ public struct CommandPaletteView: View {
     @State private var query: String = ""
 
     private let commands: [PaletteCommand] = [
+        PaletteCommand(title: "Live Voice & Karaoke Room (/voice)", subtitle: "Talk with microphone & word-by-word karaoke speech", icon: "waveform.and.mic", actionPrompt: "VOICE_ROOM"),
         PaletteCommand(title: "New Chat", subtitle: "Start a fresh conversation transcript (⌘N)", icon: "plus.bubble", actionPrompt: "NEW_CHAT"),
         PaletteCommand(title: "Projects Gallery", subtitle: "Browse and launch polyglot projects array (⌘⇧P)", icon: "square.grid.2x2.fill", actionPrompt: "PROJECTS_GALLERY"),
+        PaletteCommand(title: "Sync Engine from NPM (/sync-engine)", subtitle: "Update lumi-joy to latest from registry", icon: "icloud.and.arrow.down.fill", actionPrompt: "/sync-engine"),
+        PaletteCommand(title: "Check Engine Updates (/updates)", subtitle: "Check NPM registry for latest lumi-joy release", icon: "arrow.triangle.2.circlepath", actionPrompt: "/updates"),
         PaletteCommand(title: "Run System Doctor (/doctor)", subtitle: "Subsystem health and diagnostic audit", icon: "stethoscope", actionPrompt: "/doctor"),
         PaletteCommand(title: "Run Benchmarks (/benchmark)", subtitle: "Engine latency and frames per second", icon: "gauge.with.needle", actionPrompt: "/benchmark"),
         PaletteCommand(title: "Rewind State (/rewind)", subtitle: "Instant $O(1)$ state rollback to previous frame", icon: "arrow.uturn.backward", actionPrompt: "/rewind"),
-        PaletteCommand(title: "List Curated Models (/models)", subtitle: "Display available Codex and Nous models", icon: "cpu", actionPrompt: "/models"),
+        PaletteCommand(title: "Model Browser & Frontier Catalog (/models)", subtitle: "Browse 300+ frontier models and configure API keys (⌘M)", icon: "cpu.fill", actionPrompt: "MODELS_CATALOG"),
         PaletteCommand(title: "Help & Commands (/help)", subtitle: "Interactive slash commands reference", icon: "questionmark.circle", actionPrompt: "/help"),
         PaletteCommand(title: "Clear Conversation (/clear)", subtitle: "Wipe active messages and reset frame index", icon: "trash", actionPrompt: "/clear")
     ]

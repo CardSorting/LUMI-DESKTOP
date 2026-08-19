@@ -117,21 +117,21 @@ public struct OnboardingWizardView: View {
         .padding(.horizontal, 20)
     }
 
-    // MARK: - Step 2: Private Bundled Engine
+    // MARK: - Step 2: Public NPM Engine & Auto-Sync
     private var privateEngineStep: some View {
         VStack(spacing: 18) {
-            Image(systemName: "lock.shield.fill")
+            Image(systemName: "icloud.and.arrow.down.fill")
                 .font(.system(size: 48))
                 .foregroundColor(LumiTheme.chatGptGreen)
 
-            Text("Private & Self-Contained")
+            Text("Public NPM Engine & Auto-Sync")
                 .font(.system(size: 22, weight: .bold))
                 .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
 
             VStack(alignment: .leading, spacing: 12) {
-                benefitRow(icon: "bolt.fill", title: "Sub-Millisecond Speed", description: "Built with game-engine architecture for instant responses.")
+                benefitRow(icon: "arrow.triangle.2.circlepath", title: "Always Up to Date", description: "Auto-syncs public lumi-joy updates directly from npm without app reinstalls.")
+                benefitRow(icon: "bolt.fill", title: "Sub-Millisecond Speed", description: "Built with game-engine architecture for instant deterministic responses.")
                 benefitRow(icon: "clock.arrow.circlepath", title: "Time Travel & Undo", description: "Rewind any turn at any point with frame-perfect precision.")
-                benefitRow(icon: "macwindow.on.rectangle", title: "Side-by-Side Canvas", description: "Edit code and documents seamlessly alongside your chats.")
             }
             .frame(maxWidth: 460)
         }
