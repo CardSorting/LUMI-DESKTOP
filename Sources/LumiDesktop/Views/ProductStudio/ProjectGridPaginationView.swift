@@ -1,35 +1,34 @@
 import SwiftUI
 
 public enum ProjectViewMode: String, CaseIterable {
-    case grid = "Visual Grid"
-    case list = "Compact List"
+    case grid = "Grid"
+    case list = "List"
 
     public var icon: String {
         switch self {
-        case .grid: return "square.grid.2x2.fill"
+        case .grid: return "square.grid.2x2"
         case .list: return "list.bullet"
         }
     }
 }
 
 public enum ProjectSortOption: String, CaseIterable {
-    case newest = "Newest First"
-    case oldest = "Oldest First"
+    case newest = "Newest"
+    case oldest = "Oldest"
     case nameAZ = "Name (A–Z)"
-    case port = "Port Number"
+    case port = "Port"
 }
 
 public enum ProjectCategoryFilter: String, CaseIterable {
-    case all = "All Templates"
-    case actionArcade = "🎮 Action & Arcade"
-    case physics3d = "🚀 3D & Physics"
-    case retro2d = "👾 Retro 2D"
-    case dataAi = "🧠 Python & AI"
-    case webSaas = "🌐 Web & SaaS"
-    case apisDb = "🗄️ APIs & DBs"
+    case all = "All"
+    case games = "Games"
+    case physics3d = "3D & Physics"
+    case dataAi = "AI & Python"
+    case webSaas = "Web"
+    case apisDb = "APIs & DB"
 }
 
-/// World-Class Game Studio & Software Template Gallery inspired by Unity Hub and Apple App Store.
+/// Minimalist, flattened project studio and template gallery.
 public struct ProjectGridPaginationView: View {
     @ObservedObject var sandboxEngine: UniversalSandboxEngine
     let onSelectProject: (ProductProject) -> Void
@@ -41,11 +40,12 @@ public struct ProjectGridPaginationView: View {
     @State private var viewMode: ProjectViewMode = .grid
     @State private var sortOption: ProjectSortOption = .newest
     @State private var currentPage: Int = 1
-    @State private var itemsPerPage: Int = 6
+    @State private var itemsPerPage: Int = 8
     @State private var newProjectPrompt: String = ""
+    @State private var showCreateField: Bool = false
 
     private let columns = [
-        GridItem(.adaptive(minimum: 270, maximum: 390), spacing: 16)
+        GridItem(.adaptive(minimum: 260, maximum: 360), spacing: 14)
     ]
 
     public var body: some View {
@@ -53,31 +53,23 @@ public struct ProjectGridPaginationView: View {
             // Header Bar
             headerBar
 
-            Divider().opacity(0.3)
-
-            // Hero Spotlight Featured Template Banner
-            heroSpotlightBanner
-                .padding(.horizontal, 20)
-                .padding(.vertical, 10)
-                .background(colorScheme == .dark ? Color(red: 0.11, green: 0.11, blue: 0.14) : Color(red: 0.95, green: 0.95, blue: 0.97))
-
             Divider().opacity(0.2)
 
-            // Search, Category Filters, View Switcher & Sort Controls
-            filterAndSortDock
-                .padding(.horizontal, 20)
-                .padding(.vertical, 10)
+            // Minimalist Filter & Search Bar
+            filterAndSearchDock
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
 
-            Divider().opacity(0.2)
+            Divider().opacity(0.15)
 
             // Main Content Area (Grid or Compact List)
             ScrollView {
-                VStack(spacing: 16) {
+                VStack(spacing: 12) {
                     if paginatedProjects.isEmpty {
                         emptyStateView
-                            .frame(maxWidth: .infinity, minHeight: 280)
+                            .frame(maxWidth: .infinity, minHeight: 240)
                     } else if viewMode == .grid {
-                        LazyVGrid(columns: columns, spacing: 16) {
+                        LazyVGrid(columns: columns, spacing: 12) {
                             ForEach(paginatedProjects) { project in
                                 ProjectGridCardView(
                                     project: project,
@@ -95,46 +87,49 @@ public struct ProjectGridPaginationView: View {
                                 )
                             }
                         }
-                        .padding(.horizontal, 20)
-                        .padding(.top, 14)
+                        .padding(.horizontal, 16)
+                        .padding(.top, 12)
                     } else {
-                        // Compact List Table View
                         compactListView
-                            .padding(.horizontal, 20)
-                            .padding(.top, 14)
+                            .padding(.horizontal, 16)
+                            .padding(.top, 12)
                     }
                 }
-                .padding(.bottom, 20)
+                .padding(.bottom, 16)
             }
 
-            Divider().opacity(0.3)
+            Divider().opacity(0.2)
 
-            // Bottom Advanced Pagination Navigation Bar
+            // Bottom Pagination Bar
             paginationBar
-                .padding(.horizontal, 20)
-                .padding(.vertical, 10)
-                .background(colorScheme == .dark ? Color(red: 0.12, green: 0.12, blue: 0.14) : Color(red: 0.96, green: 0.96, blue: 0.98))
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
         }
-        .frame(minWidth: 820, idealWidth: 980, maxWidth: 1200, minHeight: 620, idealHeight: 740)
-        .background(colorScheme == .dark ? Color(red: 0.09, green: 0.09, blue: 0.11) : Color(red: 0.98, green: 0.98, blue: 0.99))
+        .frame(minWidth: 780, idealWidth: 920, maxWidth: 1100, minHeight: 560, idealHeight: 680)
+        .background(colorScheme == .dark ? Color(red: 0.10, green: 0.10, blue: 0.12) : Color(red: 0.98, green: 0.98, blue: 0.99))
     }
 
     // MARK: - Header Bar
 
     private var headerBar: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "gamecontroller.fill")
-                .font(.system(size: 17, weight: .bold))
+        HStack(spacing: 10) {
+            Image(systemName: "square.grid.2x2")
+                .font(.system(size: 14, weight: .medium))
                 .foregroundColor(LumiTheme.chatGptGreen)
 
-            VStack(alignment: .leading, spacing: 1) {
-                Text("Universal Game & Software Foundry")
-                    .font(.system(size: 16, weight: .bold))
-                    .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
-                Text("Scaffold, preview, and play across industry-standard game frameworks and polyglot runtimes")
-                    .font(.system(size: 11))
-                    .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
-            }
+            Text("Projects")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
+
+            Text("\(sandboxEngine.allProjects.count)")
+                .font(.system(size: 11, weight: .medium, design: .monospaced))
+                .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+                .padding(.horizontal, 6)
+                .padding(.vertical, 1.5)
+                .background(
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(colorScheme == .dark ? Color.white.opacity(0.06) : Color.black.opacity(0.04))
+                )
 
             Spacer()
 
@@ -143,193 +138,180 @@ public struct ProjectGridPaginationView: View {
                 ForEach(ProjectViewMode.allCases, id: \.self) { mode in
                     Button(action: { withAnimation(LumiTheme.quickSpring) { viewMode = mode } }) {
                         Image(systemName: mode.icon)
-                            .font(.system(size: 11, weight: .bold))
-                            .foregroundColor(viewMode == mode ? LumiTheme.chatGptGreen : LumiTheme.textSecondary(for: colorScheme))
-                            .frame(width: 26, height: 24)
-                            .background(RoundedRectangle(cornerRadius: 6).fill(viewMode == mode ? LumiTheme.chatGptGreen.opacity(0.15) : Color.clear))
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundColor(viewMode == mode ? LumiTheme.textPrimary(for: colorScheme) : LumiTheme.textTertiary(for: colorScheme))
+                            .frame(width: 24, height: 22)
+                            .background(
+                                RoundedRectangle(cornerRadius: 4)
+                                    .fill(viewMode == mode ? (colorScheme == .dark ? Color.white.opacity(0.12) : Color.black.opacity(0.08)) : Color.clear)
+                            )
                     }
                     .buttonStyle(.plain)
                     .help(mode.rawValue)
                 }
             }
             .padding(2)
-            .background(RoundedRectangle(cornerRadius: 8).fill(colorScheme == .dark ? Color.white.opacity(0.04) : Color.black.opacity(0.03)))
+            .background(
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(colorScheme == .dark ? Color.white.opacity(0.04) : Color.black.opacity(0.03))
+            )
 
             // Close Button
             Button(action: onClose) {
-                Image(systemName: "xmark.circle.fill")
-                    .font(.system(size: 18))
+                Image(systemName: "xmark")
+                    .font(.system(size: 11, weight: .semibold))
                     .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+                    .frame(width: 22, height: 22)
+                    .background(
+                        RoundedRectangle(cornerRadius: 4)
+                            .fill(colorScheme == .dark ? Color.white.opacity(0.04) : Color.black.opacity(0.03))
+                    )
             }
             .buttonStyle(.plain)
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 12)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
         .background(colorScheme == .dark ? Color(red: 0.12, green: 0.12, blue: 0.14) : Color.white)
     }
 
-    // MARK: - Hero Spotlight Banner (Unity Hub / App Store Inspired)
+    // MARK: - Filter & Search Dock
 
-    private var heroSpotlightBanner: some View {
-        HStack(spacing: 16) {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 6) {
-                    Text("FEATURED GAME ENGINE STARTERS")
-                        .font(.system(size: 9, weight: .black))
-                        .foregroundColor(LumiTheme.chatGptGreen)
-                    Circle().fill(LumiTheme.chatGptGreen).frame(width: 4, height: 4)
-                    Text("1-CLICK INSTANT SCAFFOLD")
-                        .font(.system(size: 9, weight: .bold))
-                        .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+    private var filterAndSearchDock: some View {
+        HStack(spacing: 12) {
+            // Category Tabs (Flat, text-based)
+            HStack(spacing: 4) {
+                ForEach(ProjectCategoryFilter.allCases, id: \.self) { cat in
+                    Button(action: {
+                        selectedCategory = cat
+                        currentPage = 1
+                    }) {
+                        Text(cat.rawValue)
+                            .font(.system(size: 12, weight: selectedCategory == cat ? .semibold : .regular))
+                            .foregroundColor(selectedCategory == cat ? LumiTheme.chatGptGreen : LumiTheme.textSecondary(for: colorScheme))
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(
+                                RoundedRectangle(cornerRadius: 5)
+                                    .fill(selectedCategory == cat ? LumiTheme.chatGptGreen.opacity(0.12) : Color.clear)
+                            )
+                    }
+                    .buttonStyle(.plain)
                 }
-
-                Text("Build & Play Without Limits")
-                    .font(.system(size: 15, weight: .bold))
-                    .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
-
-                Text("Raylib 5.0 C++ · Phaser 3 Platformer · Godot 4 Web · Three.js 3D · Python Pyodide")
-                    .font(.system(size: 11))
-                    .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
             }
 
             Spacer()
 
-            // 1-Click Launch Buttons
-            HStack(spacing: 8) {
-                heroStarterPill(title: "⚡ Raylib C++", color: .red, prompt: "Raylib 5.0 C++ Space Arena")
-                heroStarterPill(title: "✨ Phaser 3", color: .indigo, prompt: "Phaser 3 Star Collector Arcade Game")
-                heroStarterPill(title: "🤖 Godot 4", color: .blue, prompt: "Godot 4 WebGL Platformer Arena")
-                heroStarterPill(title: "🕹️ Kaboom 2D", color: .green, prompt: "Kaboom.js 2D Retro Dungeon")
-            }
-        }
-    }
-
-    private func heroStarterPill(title: String, color: Color, prompt: String) -> some View {
-        Button(action: {
-            withAnimation(LumiTheme.quickSpring) {
-                let created = sandboxEngine.createProductFromPrompt(prompt)
-                onSelectProject(created)
-            }
-        }) {
-            Text(title)
-                .font(.system(size: 11, weight: .bold))
-                .foregroundColor(color)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(Capsule().fill(color.opacity(0.14)))
-                .overlay(Capsule().stroke(color.opacity(0.35), lineWidth: 0.8))
-        }
-        .buttonStyle(.plain)
-    }
-
-    // MARK: - Filters & Search Dock
-
-    private var filterAndSortDock: some View {
-        VStack(spacing: 8) {
-            // Row 1: Search & New Vision Input & Sort Menu
-            HStack(spacing: 10) {
-                // Search Input
-                HStack(spacing: 8) {
-                    Image(systemName: "magnifyingglass")
-                        .font(.system(size: 12))
-                        .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
-
-                    TextField("Search projects by framework, name, port, or runtime...", text: $searchQuery)
+            // Quick Create Inline Input
+            if showCreateField {
+                HStack(spacing: 4) {
+                    TextField("Project prompt...", text: $newProjectPrompt)
                         .textFieldStyle(.plain)
-                        .font(.system(size: 12))
-                        .onChange(of: searchQuery) { _, _ in
-                            currentPage = 1
-                        }
-
-                    if !searchQuery.isEmpty {
-                        Button(action: { searchQuery = ""; currentPage = 1 }) {
-                            Image(systemName: "xmark.circle.fill")
-                                .font(.system(size: 11))
-                                .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(colorScheme == .dark ? Color.white.opacity(0.06) : Color.black.opacity(0.04))
-                )
-
-                // Quick Prompt Create Field
-                HStack(spacing: 6) {
-                    TextField("+ New Project Vision...", text: $newProjectPrompt)
-                        .textFieldStyle(.plain)
-                        .font(.system(size: 12))
+                        .font(.system(size: 11))
+                        .frame(width: 150)
+                        .onSubmit { createNewProject() }
 
                     Button(action: createNewProject) {
-                        Image(systemName: "plus.circle.fill")
-                            .font(.system(size: 14, weight: .bold))
+                        Image(systemName: "arrow.up.circle.fill")
+                            .font(.system(size: 13))
                             .foregroundColor(LumiTheme.chatGptGreen)
                     }
                     .buttonStyle(.plain)
                     .disabled(newProjectPrompt.trimmingCharacters(in: .whitespaces).isEmpty)
+
+                    Button(action: { showCreateField = false; newProjectPrompt = "" }) {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 9))
+                            .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+                    }
+                    .buttonStyle(.plain)
                 }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
                 .background(
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(LumiTheme.chatGptGreen.opacity(0.08))
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(colorScheme == .dark ? Color.white.opacity(0.06) : Color.black.opacity(0.04))
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 8)
-                        .stroke(LumiTheme.chatGptGreen.opacity(0.3), lineWidth: 0.8)
+                    RoundedRectangle(cornerRadius: 6)
+                        .stroke(LumiTheme.border(for: colorScheme), lineWidth: 0.6)
                 )
-                .frame(width: 240)
-
-                // Sort Dropdown Menu
-                Menu {
-                    ForEach(ProjectSortOption.allCases, id: \.self) { opt in
-                        Button(action: { sortOption = opt }) {
-                            Label(opt.rawValue, systemImage: sortOption == opt ? "checkmark" : "arrow.up.arrow.down")
-                        }
-                    }
-                } label: {
+            } else {
+                Button(action: { showCreateField = true }) {
                     HStack(spacing: 4) {
-                        Image(systemName: "arrow.up.arrow.down")
-                            .font(.system(size: 10))
-                        Text(sortOption.rawValue)
+                        Image(systemName: "plus")
+                            .font(.system(size: 10, weight: .semibold))
+                        Text("New")
                             .font(.system(size: 11, weight: .medium))
                     }
+                    .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
                     .padding(.horizontal, 8)
-                    .padding(.vertical, 5)
-                    .background(RoundedRectangle(cornerRadius: 6).fill(colorScheme == .dark ? Color.white.opacity(0.06) : Color.black.opacity(0.04)))
+                    .padding(.vertical, 4)
+                    .background(
+                        RoundedRectangle(cornerRadius: 6)
+                            .fill(colorScheme == .dark ? Color.white.opacity(0.06) : Color.black.opacity(0.04))
+                    )
                 }
-                .menuStyle(.borderlessButton)
-                .fixedSize()
+                .buttonStyle(.plain)
             }
 
-            // Row 2: Genre Category Filter Chips
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
-                    ForEach(ProjectCategoryFilter.allCases, id: \.self) { cat in
-                        let count = countForCategory(cat)
-                        Button(action: {
-                            selectedCategory = cat
-                            currentPage = 1
-                        }) {
-                            Text("\(cat.rawValue) (\(count))")
-                                .font(.system(size: 11, weight: selectedCategory == cat ? .semibold : .regular))
-                                .foregroundColor(selectedCategory == cat ? LumiTheme.chatGptGreen : LumiTheme.textSecondary(for: colorScheme))
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 4)
-                                .background(
-                                    Capsule().fill(selectedCategory == cat ? LumiTheme.chatGptGreen.opacity(0.14) : (colorScheme == .dark ? Color.white.opacity(0.04) : Color.black.opacity(0.03)))
-                                )
-                                .overlay(
-                                    Capsule().stroke(selectedCategory == cat ? LumiTheme.chatGptGreen.opacity(0.4) : Color.clear, lineWidth: 0.8)
-                                )
-                        }
-                        .buttonStyle(.plain)
+            // Search Input
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 11))
+                    .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+
+                TextField("Filter...", text: $searchQuery)
+                    .textFieldStyle(.plain)
+                    .font(.system(size: 11))
+                    .frame(width: 100)
+                    .onChange(of: searchQuery) { _, _ in
+                        currentPage = 1
                     }
+
+                if !searchQuery.isEmpty {
+                    Button(action: { searchQuery = ""; currentPage = 1 }) {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: 10))
+                            .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+                    }
+                    .buttonStyle(.plain)
                 }
             }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(colorScheme == .dark ? Color.white.opacity(0.06) : Color.black.opacity(0.04))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 6)
+                    .stroke(LumiTheme.border(for: colorScheme), lineWidth: 0.6)
+            )
+
+            // Sort Menu
+            Menu {
+                ForEach(ProjectSortOption.allCases, id: \.self) { opt in
+                    Button(action: { sortOption = opt }) {
+                        Label(opt.rawValue, systemImage: sortOption == opt ? "checkmark" : "")
+                    }
+                }
+            } label: {
+                HStack(spacing: 3) {
+                    Image(systemName: "arrow.up.arrow.down")
+                        .font(.system(size: 9))
+                    Text(sortOption.rawValue)
+                        .font(.system(size: 11, weight: .medium))
+                }
+                .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
+                .padding(.horizontal, 7)
+                .padding(.vertical, 4)
+                .background(
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(colorScheme == .dark ? Color.white.opacity(0.06) : Color.black.opacity(0.04))
+                )
+            }
+            .menuStyle(.borderlessButton)
+            .fixedSize()
         }
     }
 
@@ -338,155 +320,122 @@ public struct ProjectGridPaginationView: View {
     private var compactListView: some View {
         VStack(spacing: 4) {
             ForEach(paginatedProjects) { project in
-                HStack(spacing: 12) {
+                HStack(spacing: 10) {
                     Image(systemName: project.archetype.systemIcon)
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(LumiTheme.chatGptGreen)
-                        .frame(width: 20)
+                        .font(.system(size: 12))
+                        .foregroundColor(project.id == sandboxEngine.activeProject?.id ? LumiTheme.chatGptGreen : LumiTheme.textSecondary(for: colorScheme))
+                        .frame(width: 18)
 
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(project.name)
-                            .font(.system(size: 13, weight: .bold))
-                            .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
-                        Text(project.techStack.primaryFramework)
-                            .font(.system(size: 10))
-                            .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
-                    }
+                    Text(project.name)
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
+
+                    Text(project.techStack.primaryFramework)
+                        .font(.system(size: 11))
+                        .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
 
                     Spacer()
 
-                    // Port badge
                     Text(":\(project.localServerPort)")
-                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .font(.system(size: 10, design: .monospaced))
                         .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
 
-                    // Launch Button
                     Button(action: {
                         sandboxEngine.selectProject(id: project.id)
                         onSelectProject(project)
                     }) {
-                        Text(project.id == sandboxEngine.activeProject?.id ? "Active" : "Launch")
-                            .font(.system(size: 10, weight: .bold))
-                            .foregroundColor(project.id == sandboxEngine.activeProject?.id ? LumiTheme.chatGptGreen : Color.white)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 4)
-                            .background(Capsule().fill(project.id == sandboxEngine.activeProject?.id ? LumiTheme.chatGptGreen.opacity(0.15) : LumiTheme.chatGptGreen))
+                        Text(project.id == sandboxEngine.activeProject?.id ? "Active" : "Open")
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundColor(project.id == sandboxEngine.activeProject?.id ? LumiTheme.chatGptGreen : LumiTheme.textPrimary(for: colorScheme))
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(
+                                RoundedRectangle(cornerRadius: 4)
+                                    .fill(project.id == sandboxEngine.activeProject?.id ? LumiTheme.chatGptGreen.opacity(0.12) : (colorScheme == .dark ? Color.white.opacity(0.06) : Color.black.opacity(0.04)))
+                            )
                     }
                     .buttonStyle(.plain)
                 }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 8)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
                 .background(
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(colorScheme == .dark ? Color.white.opacity(0.03) : Color.black.opacity(0.02))
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(colorScheme == .dark ? Color.white.opacity(0.02) : Color.black.opacity(0.01))
                 )
             }
         }
     }
 
-    // MARK: - Advanced Pagination Bar
+    // MARK: - Pagination Bar
 
     private var paginationBar: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 10) {
             let total = filteredProjects.count
-            let startIdx = total == 0 ? 0 : (currentPage - 1) * itemsPerPage + 1
-            let endIdx = min(currentPage * itemsPerPage, total)
-            Text("Showing \(startIdx)–\(endIdx) of \(total) Projects")
-                .font(.system(size: 11, weight: .medium))
-                .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
-
-            Menu {
-                Button("6 per page") { itemsPerPage = 6; currentPage = 1 }
-                Button("12 per page") { itemsPerPage = 12; currentPage = 1 }
-                Button("24 per page") { itemsPerPage = 24; currentPage = 1 }
-            } label: {
-                Text("\(itemsPerPage) / page")
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 3)
-                    .background(RoundedRectangle(cornerRadius: 4).fill(colorScheme == .dark ? Color.white.opacity(0.05) : Color.black.opacity(0.03)))
-            }
-            .menuStyle(.borderlessButton)
-            .fixedSize()
+            Text("\(total) \(total == 1 ? "project" : "projects")")
+                .font(.system(size: 11))
+                .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
 
             Spacer()
 
-            HStack(spacing: 5) {
-                Button(action: {
-                    if currentPage > 1 {
-                        withAnimation(LumiTheme.quickSpring) { currentPage -= 1 }
-                    }
-                }) {
-                    HStack(spacing: 3) {
-                        Image(systemName: "chevron.left")
-                            .font(.system(size: 8, weight: .bold))
-                        Text("Prev")
-                            .font(.system(size: 11, weight: .medium))
-                    }
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(RoundedRectangle(cornerRadius: 6).fill(colorScheme == .dark ? Color.white.opacity(0.06) : Color.black.opacity(0.04)))
-                }
-                .buttonStyle(.plain)
-                .disabled(currentPage <= 1)
-                .opacity(currentPage <= 1 ? 0.4 : 1.0)
-
-                ForEach(1...totalPages, id: \.self) { page in
+            if totalPages > 1 {
+                HStack(spacing: 4) {
                     Button(action: {
-                        withAnimation(LumiTheme.quickSpring) { currentPage = page }
+                        if currentPage > 1 {
+                            withAnimation(LumiTheme.quickSpring) { currentPage -= 1 }
+                        }
                     }) {
-                        Text("\(page)")
-                            .font(.system(size: 11, weight: currentPage == page ? .bold : .medium))
-                            .foregroundColor(currentPage == page ? Color.white : LumiTheme.textPrimary(for: colorScheme))
-                            .frame(width: 24, height: 24)
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 9, weight: .semibold))
+                            .foregroundColor(currentPage > 1 ? LumiTheme.textPrimary(for: colorScheme) : LumiTheme.textTertiary(for: colorScheme).opacity(0.4))
+                            .frame(width: 20, height: 20)
                             .background(
-                                RoundedRectangle(cornerRadius: 6)
-                                    .fill(currentPage == page ? LumiTheme.chatGptGreen : (colorScheme == .dark ? Color.white.opacity(0.05) : Color.black.opacity(0.03)))
+                                RoundedRectangle(cornerRadius: 4)
+                                    .fill(colorScheme == .dark ? Color.white.opacity(0.04) : Color.black.opacity(0.03))
                             )
                     }
                     .buttonStyle(.plain)
-                }
+                    .disabled(currentPage <= 1)
 
-                Button(action: {
-                    if currentPage < totalPages {
-                        withAnimation(LumiTheme.quickSpring) { currentPage += 1 }
-                    }
-                }) {
-                    HStack(spacing: 3) {
-                        Text("Next")
-                            .font(.system(size: 11, weight: .medium))
+                    Text("\(currentPage) / \(totalPages)")
+                        .font(.system(size: 11, weight: .medium, design: .monospaced))
+                        .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
+                        .padding(.horizontal, 4)
+
+                    Button(action: {
+                        if currentPage < totalPages {
+                            withAnimation(LumiTheme.quickSpring) { currentPage += 1 }
+                        }
+                    }) {
                         Image(systemName: "chevron.right")
-                            .font(.system(size: 8, weight: .bold))
+                            .font(.system(size: 9, weight: .semibold))
+                            .foregroundColor(currentPage < totalPages ? LumiTheme.textPrimary(for: colorScheme) : LumiTheme.textTertiary(for: colorScheme).opacity(0.4))
+                            .frame(width: 20, height: 20)
+                            .background(
+                                RoundedRectangle(cornerRadius: 4)
+                                    .fill(colorScheme == .dark ? Color.white.opacity(0.04) : Color.black.opacity(0.03))
+                            )
                     }
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(RoundedRectangle(cornerRadius: 6).fill(colorScheme == .dark ? Color.white.opacity(0.06) : Color.black.opacity(0.04)))
+                    .buttonStyle(.plain)
+                    .disabled(currentPage >= totalPages)
                 }
-                .buttonStyle(.plain)
-                .disabled(currentPage >= totalPages)
-                .opacity(currentPage >= totalPages ? 0.4 : 1.0)
             }
         }
     }
 
     private var emptyStateView: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "gamecontroller")
-                .font(.system(size: 36))
+        VStack(spacing: 8) {
+            Image(systemName: "tray")
+                .font(.system(size: 24))
                 .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
 
-            Text("No projects found matching criteria")
-                .font(.system(size: 14, weight: .semibold))
+            Text("No matching projects")
+                .font(.system(size: 12, weight: .medium))
                 .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
 
             Button(action: { searchQuery = ""; selectedCategory = .all; currentPage = 1 }) {
-                Text("Clear Filters")
-                    .font(.system(size: 12, weight: .medium))
+                Text("Reset Filter")
+                    .font(.system(size: 11))
                     .foregroundColor(LumiTheme.chatGptGreen)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 6)
-                    .background(Capsule().fill(LumiTheme.chatGptGreen.opacity(0.12)))
             }
             .buttonStyle(.plain)
         }
@@ -500,12 +449,10 @@ public struct ProjectGridPaginationView: View {
         switch selectedCategory {
         case .all:
             break
-        case .actionArcade:
-            list = list.filter { $0.archetype == .raylibCpp || $0.archetype == .phaserGame || $0.archetype == .arcade2d }
+        case .games:
+            list = list.filter { $0.archetype.isGameEngine }
         case .physics3d:
             list = list.filter { $0.archetype == .game3d || $0.archetype == .babylon3d || $0.archetype == .godotWeb }
-        case .retro2d:
-            list = list.filter { $0.archetype == .kaboomGame || $0.archetype == .pixiJs }
         case .dataAi:
             list = list.filter { $0.archetype == .pythonDataScience || $0.archetype == .localAiMl }
         case .webSaas:
@@ -551,25 +498,6 @@ public struct ProjectGridPaginationView: View {
         return Array(list[startIndex..<endIndex])
     }
 
-    private func countForCategory(_ cat: ProjectCategoryFilter) -> Int {
-        switch cat {
-        case .all:
-            return sandboxEngine.allProjects.count
-        case .actionArcade:
-            return sandboxEngine.allProjects.filter { $0.archetype == .raylibCpp || $0.archetype == .phaserGame || $0.archetype == .arcade2d }.count
-        case .physics3d:
-            return sandboxEngine.allProjects.filter { $0.archetype == .game3d || $0.archetype == .babylon3d || $0.archetype == .godotWeb }.count
-        case .retro2d:
-            return sandboxEngine.allProjects.filter { $0.archetype == .kaboomGame || $0.archetype == .pixiJs }.count
-        case .dataAi:
-            return sandboxEngine.allProjects.filter { $0.archetype == .pythonDataScience || $0.archetype == .localAiMl }.count
-        case .webSaas:
-            return sandboxEngine.allProjects.filter { $0.archetype == .reactApp || $0.archetype == .vueApp || $0.archetype == .fullStackWeb }.count
-        case .apisDb:
-            return sandboxEngine.allProjects.filter { $0.archetype == .sqliteDatabase || $0.archetype == .graphQLApi || $0.archetype == .apiService || $0.archetype == .dataDashboard }.count
-        }
-    }
-
     private func validatePageBounds() {
         if currentPage > totalPages {
             currentPage = totalPages
@@ -580,6 +508,7 @@ public struct ProjectGridPaginationView: View {
         let text = newProjectPrompt.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
         newProjectPrompt = ""
+        showCreateField = false
 
         withAnimation(LumiTheme.quickSpring) {
             let created = sandboxEngine.createProductFromPrompt(text)

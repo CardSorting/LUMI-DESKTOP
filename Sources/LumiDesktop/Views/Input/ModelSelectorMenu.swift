@@ -64,12 +64,19 @@ public struct ModelSelectorMenu: View {
                 }
             }
 
-            // OpenAI Codex (ChatGPT Plus)
-            Section("OpenAI Codex OAuth") {
+            // OpenAI Codex (ChatGPT Plus / Pro)
+            Section("OpenAI Codex (ChatGPT)") {
+                Button(action: { select(LumiModel.gpt56Sol.id) }) {
+                    Label(
+                        title: { Text("\(LumiModel.gpt56Sol.name) — Flagship Coding") },
+                        icon: { Image(systemName: selectedModelId == LumiModel.gpt56Sol.id ? "checkmark" : "bolt.fill") }
+                    )
+                }
+
                 Button(action: { select(LumiModel.gpt56Terra.id) }) {
                     Label(
-                        title: { Text("\(LumiModel.gpt56Terra.name) — 900k ctx") },
-                        icon: { Image(systemName: selectedModelId == LumiModel.gpt56Terra.id ? "checkmark" : "bolt.fill") }
+                        title: { Text("\(LumiModel.gpt56Terra.name) — Balanced Reasoning") },
+                        icon: { Image(systemName: selectedModelId == LumiModel.gpt56Terra.id ? "checkmark" : "sparkle") }
                     )
                 }
 
@@ -83,17 +90,24 @@ public struct ModelSelectorMenu: View {
 
             // Anthropic Claude
             Section("Anthropic Claude") {
-                Button(action: { select(LumiModel.claude37Sonnet.id) }) {
+                Button(action: { select(LumiModel.claudeOpus47.id) }) {
                     Label(
-                        title: { Text("\(LumiModel.claude37Sonnet.name) — Hybrid Thinking") },
-                        icon: { Image(systemName: selectedModelId == LumiModel.claude37Sonnet.id ? "checkmark" : "brain") }
+                        title: { Text("\(LumiModel.claudeOpus47.name) — 1M Autonomous") },
+                        icon: { Image(systemName: selectedModelId == LumiModel.claudeOpus47.id ? "checkmark" : "crown.fill") }
                     )
                 }
 
-                Button(action: { select(LumiModel.claude35Sonnet.id) }) {
+                Button(action: { select(LumiModel.claudeSonnet46.id) }) {
                     Label(
-                        title: { Text("\(LumiModel.claude35Sonnet.name) — Coding Precision") },
-                        icon: { Image(systemName: selectedModelId == LumiModel.claude35Sonnet.id ? "checkmark" : "curlybraces") }
+                        title: { Text("\(LumiModel.claudeSonnet46.name) — 1M Hybrid Thinking") },
+                        icon: { Image(systemName: selectedModelId == LumiModel.claudeSonnet46.id ? "checkmark" : "brain") }
+                    )
+                }
+
+                Button(action: { select(LumiModel.claude37Sonnet.id) }) {
+                    Label(
+                        title: { Text("\(LumiModel.claude37Sonnet.name) — Thinking Budget") },
+                        icon: { Image(systemName: selectedModelId == LumiModel.claude37Sonnet.id ? "checkmark" : "brain.head.profile") }
                     )
                 }
             }
@@ -175,23 +189,4 @@ public struct ModelSelectorMenu: View {
     }
 }
 
-// MARK: - Color Hex Helper
-private extension Color {
-    init(hex: String) {
-        let hex = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
-        var int: UInt64 = 0
-        Scanner(string: hex).scanHexInt64(&int)
-        let a, r, g, b: UInt64
-        switch hex.count {
-        case 3:
-            (a, r, g, b) = (255, (int >> 8) * 17, (int >> 4 & 0xF) * 17, (int & 0xF) * 17)
-        case 6:
-            (a, r, g, b) = (255, int >> 16, int >> 8 & 0xFF, int & 0xFF)
-        case 8:
-            (a, r, g, b) = (int >> 24, int >> 16 & 0xFF, int >> 8 & 0xFF, int & 0xFF)
-        default:
-            (a, r, g, b) = (255, 0, 0, 0)
-        }
-        self.init(.sRGB, red: Double(r) / 255, green: Double(g) / 255, blue: Double(b) / 255, opacity: Double(a) / 255)
-    }
-}
+

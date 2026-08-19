@@ -1,71 +1,58 @@
 import SwiftUI
 import AppKit
 
-/// World-class ChatGPT-inspired sidebar with Friendly / Architect mode toggle, personas, and session actions.
+/// Bespoke, agency-grade sidebar navigation for LUMI Desktop with refined aesthetics and inline view routing.
 public struct SidebarView: View {
     @ObservedObject var storage: SessionStorageService
     @ObservedObject var authService: CodexAuthService
+    @ObservedObject private var modelService = ModelProviderService.shared
+    @ObservedObject private var sandboxEngine = UniversalSandboxEngine.shared
     @Binding var selectedSessionId: String
+    @Binding var selectedDestination: LumiSidebarDestination
     @Binding var isArchitectMode: Bool
     @Binding var selectedPersona: AssistantPersona
     let onNewChat: () -> Void
-    let onOpenSettings: () -> Void
-    let onOpenDoctor: () -> Void
-    let onOpenModelCatalog: () -> Void
-    let onOpenProjectsGallery: () -> Void
 
     @Environment(\.colorScheme) private var colorScheme
     @State private var searchText: String = ""
     @State private var renamingSession: Session? = nil
     @State private var newTitleText: String = ""
-    @State private var selectedFilterTag: String = "All"
-
-    private let filterTags = ["All", "⭐ Pinned", "📱 Apps", "✍️ Docs", "📊 Data"]
 
     public var body: some View {
         VStack(spacing: 0) {
-            // Header with New Chat & Search
-            SidebarHeaderView(searchText: $searchText, onNewChat: onNewChat)
+            // Header with Brand, New Chat & Search
+            SidebarHeaderView(searchText: $searchText, onNewChat: {
+                onNewChat()
+                selectedDestination = .chat
+            })
 
-            // Mode & Persona Switcher Bar
-            modeAndPersonaBar
-                .padding(.horizontal, 10)
+            // Primary Navigation Hub (Inline View Switchers)
+            primaryNavHub
+                .padding(.horizontal, 8)
+                .padding(.top, 6)
                 .padding(.bottom, 6)
 
-            // Category Filter Pills
-            categoryFilterPills
+            Divider()
+                .opacity(colorScheme == .dark ? 0.15 : 0.25)
                 .padding(.horizontal, 10)
-                .padding(.bottom, 4)
 
-            Divider().opacity(0.3)
-
-            // Scrollable Chat List & Tools
+            // Scrollable Chat History List
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    // Quick Projects Gallery Launcher
-                    quickProjectsSection
-
-                    // Architect Tools Section (visible in Architect mode)
-                    if isArchitectMode {
-                        architectToolsSection
-                    }
-
+                VStack(alignment: .leading, spacing: 10) {
                     // Pinned Chats
                     let pinned = filteredSessions.filter { $0.isPinned }
-                    if !pinned.isEmpty && (selectedFilterTag == "All" || selectedFilterTag == "⭐ Pinned") {
-                        sessionSection(title: "Pinned", sessions: pinned)
+                    if !pinned.isEmpty {
+                        sessionSection(title: "PINNED", sessions: pinned)
                     }
 
-                    // Categorized Chats (if not filtered to only pinned)
-                    if selectedFilterTag != "⭐ Pinned" {
-                        let unpinned = filteredSessions.filter { !$0.isPinned }
-                        let categories = ["Today", "Yesterday", "Previous 7 Days", "Previous 30 Days", "Older"]
+                    // Categorized Chats
+                    let unpinned = filteredSessions.filter { !$0.isPinned }
+                    let categories = ["Today", "Yesterday", "Previous 7 Days", "Previous 30 Days", "Older"]
 
-                        ForEach(categories, id: \.self) { category in
-                            let items = unpinned.filter { $0.timeCategory == category }
-                            if !items.isEmpty {
-                                sessionSection(title: category, sessions: items)
-                            }
+                    ForEach(categories, id: \.self) { category in
+                        let items = unpinned.filter { $0.timeCategory == category }
+                        if !items.isEmpty {
+                            sessionSection(title: category.uppercased(), sessions: items)
                         }
                     }
                 }
@@ -73,15 +60,192 @@ public struct SidebarView: View {
                 .padding(.vertical, 8)
             }
 
-            Divider().opacity(0.3)
+            Divider()
+                .opacity(colorScheme == .dark ? 0.15 : 0.25)
+                .padding(.horizontal, 10)
+
+            // Bottom Tools & Settings Row
+            bottomToolsRow
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
 
             // Bottom User Profile Card
-            UserProfileCard(authService: authService, onOpenSettings: onOpenSettings)
+            UserProfileCard(authService: authService, onOpenSettings: {
+                withAnimation(LumiTheme.quickSpring) {
+                    selectedDestination = .settings
+                }
+            })
         }
-        .frame(minWidth: 250, idealWidth: 270, maxWidth: 330)
-        .background(LumiTheme.bgSidebar(for: colorScheme))
+        .frame(minWidth: 240, idealWidth: 265, maxWidth: 320)
+        .background(
+            colorScheme == .dark
+                ? Color(red: 0.085, green: 0.085, blue: 0.095)
+                : Color(red: 0.965, green: 0.965, blue: 0.975)
+        )
         .sheet(item: $renamingSession) { session in
             renameSheet(for: session)
+        }
+    }
+
+    // MARK: - Primary Navigation Hub
+
+    @ViewBuilder
+    private var primaryNavHub: some View {
+        VStack(spacing: 2) {
+            navButton(
+                destination: .chat,
+                title: "Conversations",
+                icon: "bubble.left.and.bubble.right.fill",
+                accentColor: LumiTheme.chatGptGreen,
+                badgeText: "\(storage.sessions.count)"
+            )
+
+            navButton(
+                destination: .modelProviders,
+                title: "Model Providers",
+                icon: "cpu.fill",
+                accentColor: Color(red: 0.96, green: 0.62, blue: 0.15),
+                badgeText: "\(modelService.allAvailableModels.count)"
+            )
+
+            navButton(
+                destination: .projectsGallery,
+                title: "Universal Foundry",
+                icon: "square.grid.2x2.fill",
+                accentColor: Color(red: 0.20, green: 0.70, blue: 0.95),
+                badgeText: "\(sandboxEngine.allProjects.count)"
+            )
+
+            navButton(
+                destination: .voiceRoom,
+                title: "Voice Studio",
+                icon: "mic.fill",
+                accentColor: Color(red: 0.75, green: 0.40, blue: 0.95),
+                badgeText: "Live"
+            )
+        }
+    }
+
+    private func navButton(
+        destination: LumiSidebarDestination,
+        title: String,
+        icon: String,
+        accentColor: Color,
+        badgeText: String? = nil
+    ) -> some View {
+        let isSelected = selectedDestination == destination
+        return Button(action: {
+            withAnimation(LumiTheme.quickSpring) {
+                selectedDestination = destination
+            }
+        }) {
+            HStack(spacing: 8) {
+                // Icon Capsule Box
+                ZStack {
+                    RoundedRectangle(cornerRadius: 5, style: .continuous)
+                        .fill(isSelected ? accentColor.opacity(0.18) : (colorScheme == .dark ? Color.white.opacity(0.04) : Color.black.opacity(0.03)))
+                        .frame(width: 22, height: 22)
+
+                    Image(systemName: icon)
+                        .font(.system(size: 10.5, weight: .semibold))
+                        .foregroundColor(isSelected ? accentColor : LumiTheme.textSecondary(for: colorScheme))
+                }
+
+                Text(title)
+                    .font(.system(size: 12, weight: isSelected ? .semibold : .medium))
+                    .foregroundColor(isSelected ? LumiTheme.textPrimary(for: colorScheme) : LumiTheme.textSecondary(for: colorScheme))
+
+                Spacer()
+
+                if let badge = badgeText {
+                    Text(badge)
+                        .font(.system(size: 9.5, weight: .medium, design: .monospaced))
+                        .foregroundColor(isSelected ? accentColor : LumiTheme.textTertiary(for: colorScheme))
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 1.5)
+                        .background(
+                            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                .fill(isSelected ? accentColor.opacity(0.12) : (colorScheme == .dark ? Color.white.opacity(0.04) : Color.black.opacity(0.03)))
+                        )
+                }
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 5)
+            .background(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .fill(
+                        isSelected
+                            ? (colorScheme == .dark ? Color.white.opacity(0.07) : Color.black.opacity(0.05))
+                            : Color.clear
+                    )
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .stroke(
+                        isSelected
+                            ? (colorScheme == .dark ? Color.white.opacity(0.08) : Color.black.opacity(0.06))
+                            : Color.clear,
+                        lineWidth: 0.5
+                    )
+            )
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: - Bottom Tools Row
+
+    @ViewBuilder
+    private var bottomToolsRow: some View {
+        HStack(spacing: 4) {
+            Button(action: {
+                withAnimation(LumiTheme.quickSpring) {
+                    selectedDestination = .settings
+                }
+            }) {
+                HStack(spacing: 5) {
+                    Image(systemName: "gearshape.fill")
+                        .font(.system(size: 10.5))
+                    Text("Settings")
+                        .font(.system(size: 11, weight: selectedDestination == .settings ? .semibold : .medium))
+                }
+                .foregroundColor(selectedDestination == .settings ? LumiTheme.chatGptGreen : LumiTheme.textSecondary(for: colorScheme))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 5)
+                .background(
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .fill(selectedDestination == .settings ? (colorScheme == .dark ? Color.white.opacity(0.08) : Color.black.opacity(0.06)) : Color.clear)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .stroke(selectedDestination == .settings ? LumiTheme.chatGptGreen.opacity(0.3) : Color.clear, lineWidth: 0.5)
+                )
+            }
+            .buttonStyle(.plain)
+
+            Button(action: {
+                withAnimation(LumiTheme.quickSpring) {
+                    selectedDestination = .doctor
+                }
+            }) {
+                HStack(spacing: 5) {
+                    Image(systemName: "stethoscope")
+                        .font(.system(size: 10.5))
+                    Text("Doctor")
+                        .font(.system(size: 11, weight: selectedDestination == .doctor ? .semibold : .medium))
+                }
+                .foregroundColor(selectedDestination == .doctor ? LumiTheme.chatGptGreen : LumiTheme.textSecondary(for: colorScheme))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 5)
+                .background(
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .fill(selectedDestination == .doctor ? (colorScheme == .dark ? Color.white.opacity(0.08) : Color.black.opacity(0.06)) : Color.clear)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .stroke(selectedDestination == .doctor ? LumiTheme.chatGptGreen.opacity(0.3) : Color.clear, lineWidth: 0.5)
+                )
+            }
+            .buttonStyle(.plain)
         }
     }
 
@@ -93,180 +257,36 @@ public struct SidebarView: View {
                 $0.previewSnippet.localizedCaseInsensitiveContains(searchText)
             }
         }
-        if selectedFilterTag == "⭐ Pinned" {
-            result = result.filter { $0.isPinned }
-        }
         return result
-    }
-
-    @ViewBuilder
-    private var categoryFilterPills: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 4) {
-                ForEach(filterTags, id: \.self) { tag in
-                    Button(action: {
-                        withAnimation(LumiTheme.quickSpring) {
-                            selectedFilterTag = tag
-                        }
-                    }) {
-                        Text(tag)
-                            .font(.system(size: 10.5, weight: selectedFilterTag == tag ? .bold : .medium))
-                            .foregroundColor(selectedFilterTag == tag ? LumiTheme.chatGptGreen : LumiTheme.textSecondary(for: colorScheme))
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 3)
-                            .background(
-                                Capsule().fill(selectedFilterTag == tag ? LumiTheme.chatGptGreen.opacity(0.14) : Color.clear)
-                            )
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var quickProjectsSection: some View {
-        Button(action: onOpenProjectsGallery) {
-            HStack(spacing: 8) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 6)
-                        .fill(LumiTheme.chatGptGreen.opacity(0.18))
-                        .frame(width: 22, height: 22)
-                    Image(systemName: "square.grid.2x2.fill")
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundColor(LumiTheme.chatGptGreen)
-                }
-
-                Text("Projects Gallery")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
-
-                Spacer()
-
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 9, weight: .bold))
-                    .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(colorScheme == .dark ? Color.white.opacity(0.04) : Color.black.opacity(0.02))
-            )
-        }
-        .buttonStyle(.plain)
-    }
-
-    @ViewBuilder
-    private var modeAndPersonaBar: some View {
-        HStack(spacing: 6) {
-            // Persona Menu
-            Menu {
-                ForEach(AssistantPersona.allPersonas) { persona in
-                    Button(action: { selectedPersona = persona }) {
-                        Label(persona.name, systemImage: selectedPersona.id == persona.id ? "checkmark" : persona.icon)
-                    }
-                }
-            } label: {
-                HStack(spacing: 4) {
-                    Image(systemName: selectedPersona.icon)
-                        .font(.system(size: 10))
-                        .foregroundColor(LumiTheme.chatGptGreen)
-                    Text(selectedPersona.name)
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
-                        .lineLimit(1)
-                }
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .background(
-                    RoundedRectangle(cornerRadius: 6)
-                        .fill(colorScheme == .dark ? Color.white.opacity(0.06) : Color.black.opacity(0.04))
-                )
-            }
-            .menuStyle(.borderlessButton)
-            .fixedSize()
-
-            Spacer()
-
-            // Mode Toggle Pill
-            Button(action: {
-                withAnimation(LumiTheme.quickSpring) {
-                    isArchitectMode.toggle()
-                }
-            }) {
-                HStack(spacing: 4) {
-                    Image(systemName: isArchitectMode ? "gearshape.2.fill" : "sparkle")
-                        .font(.system(size: 9))
-                    Text(isArchitectMode ? "Architect" : "Simple")
-                        .font(.system(size: 10, weight: .semibold))
-                }
-                .foregroundColor(isArchitectMode ? LumiTheme.lumiElectric : LumiTheme.textSecondary(for: colorScheme))
-                .padding(.horizontal, 6)
-                .padding(.vertical, 3)
-                .background(
-                    Capsule().fill(isArchitectMode ? LumiTheme.lumiElectric.opacity(0.15) : Color.clear)
-                )
-                .overlay(
-                    Capsule().stroke(isArchitectMode ? LumiTheme.lumiElectric.opacity(0.4) : Color.clear, lineWidth: 0.6)
-                )
-            }
-            .buttonStyle(.plain)
-            .help("Toggle between Simple and Architect Modes")
-        }
-    }
-
-    @ViewBuilder
-    private var architectToolsSection: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text("ARCHITECT SUBSTRATE")
-                .font(.system(size: 9, weight: .bold))
-                .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
-                .padding(.horizontal, 10)
-                .padding(.bottom, 2)
-
-            quickToolButton(title: "System Health Doctor", icon: "stethoscope", action: onOpenDoctor)
-            quickToolButton(title: "Model Specifications", icon: "cpu", action: onOpenModelCatalog)
-        }
-    }
-
-    private func quickToolButton(title: String, icon: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 8) {
-                Image(systemName: icon)
-                    .font(.system(size: 12))
-                    .foregroundColor(LumiTheme.chatGptGreen)
-                    .frame(width: 18)
-
-                Text(title)
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
-
-                Spacer()
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(RoundedRectangle(cornerRadius: 6).fill(Color.clear))
-        }
-        .buttonStyle(.plain)
     }
 
     @ViewBuilder
     private func sessionSection(title: String, sessions: [Session]) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title)
-                .font(.system(size: 10, weight: .bold))
-                .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
-                .padding(.horizontal, 10)
-                .padding(.top, 4)
-                .padding(.bottom, 2)
+            HStack {
+                Text(title)
+                    .font(.system(size: 9, weight: .bold, design: .monospaced))
+                    .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+                    .tracking(0.5)
+
+                Spacer()
+
+                Text("\(sessions.count)")
+                    .font(.system(size: 8.5, weight: .medium, design: .monospaced))
+                    .foregroundColor(LumiTheme.textTertiary(for: colorScheme).opacity(0.6))
+            }
+            .padding(.horizontal, 10)
+            .padding(.top, 4)
+            .padding(.bottom, 2)
 
             ForEach(sessions) { session in
+                let isSessionSelected = session.id == selectedSessionId && selectedDestination == .chat
                 ChatHistoryItemView(
                     session: session,
-                    isSelected: session.id == selectedSessionId,
+                    isSelected: isSessionSelected,
                     onSelect: {
                         selectedSessionId = session.id
+                        selectedDestination = .chat
                     },
                     onRename: {
                         newTitleText = session.title
@@ -281,26 +301,28 @@ public struct SidebarView: View {
                     onFork: {
                         let forked = storage.forkSession(from: session, at: nil)
                         selectedSessionId = forked.id
+                        selectedDestination = .chat
                     }
                 )
                 .contextMenu {
-                    Button("Rename Chat") {
+                    Button("Rename Thread") {
                         newTitleText = session.title
                         renamingSession = session
                     }
-                    Button(session.isPinned ? "Unpin Chat" : "Pin to Top") {
+                    Button(session.isPinned ? "Unpin Thread" : "Pin to Top") {
                         storage.togglePin(id: session.id)
                     }
                     Button("Branch Conversation") {
                         let forked = storage.forkSession(from: session, at: nil)
                         selectedSessionId = forked.id
+                        selectedDestination = .chat
                     }
                     Button("Export as Markdown...") {
                         exportSessionMarkdown(session)
                     }
                     Divider()
                     Button(role: .destructive, action: { storage.deleteSession(id: session.id) }) {
-                        Text("Delete Chat")
+                        Text("Delete Thread")
                     }
                 }
             }
@@ -320,10 +342,10 @@ public struct SidebarView: View {
 
     private func renameSheet(for session: Session) -> some View {
         VStack(spacing: 16) {
-            Text("Rename Chat")
-                .font(.system(size: 15, weight: .semibold))
+            Text("Rename Thread")
+                .font(.system(size: 14, weight: .semibold))
 
-            TextField("Chat Title", text: $newTitleText)
+            TextField("Thread Title", text: $newTitleText)
                 .textFieldStyle(.roundedBorder)
                 .frame(width: 280)
 

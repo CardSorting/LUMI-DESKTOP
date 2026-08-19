@@ -276,24 +276,6 @@ public struct AdvancedModelBrowserModal: View {
                             .padding(.vertical, 1.5)
                             .background(Capsule().fill(LumiTheme.chatGptGreen.opacity(0.18)))
                     }
-
-                    if service.planModeModelId == model.id {
-                        Text("PLAN")
-                            .font(.system(size: 8.5, weight: .bold, design: .monospaced))
-                            .foregroundColor(.purple)
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 1.5)
-                            .background(Capsule().fill(Color.purple.opacity(0.15)))
-                    }
-
-                    if service.actModeModelId == model.id {
-                        Text("ACT")
-                            .font(.system(size: 8.5, weight: .bold, design: .monospaced))
-                            .foregroundColor(.blue)
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 1.5)
-                            .background(Capsule().fill(Color.blue.opacity(0.15)))
-                    }
                 }
 
                 Text(model.id)
@@ -448,28 +430,6 @@ public struct AdvancedModelBrowserModal: View {
                             .background(RoundedRectangle(cornerRadius: 7).fill(LumiTheme.chatGptGreen))
                         }
                         .buttonStyle(.plain)
-
-                        HStack(spacing: 6) {
-                            Button(action: { service.planModeModelId = model.id }) {
-                                Text("Set as Plan Model")
-                                    .font(.system(size: 10.5, weight: .semibold))
-                                    .foregroundColor(.purple)
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 5)
-                                    .background(RoundedRectangle(cornerRadius: 6).fill(Color.purple.opacity(0.12)))
-                            }
-                            .buttonStyle(.plain)
-
-                            Button(action: { service.actModeModelId = model.id }) {
-                                Text("Set as Act Model")
-                                    .font(.system(size: 10.5, weight: .semibold))
-                                    .foregroundColor(.blue)
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 5)
-                                    .background(RoundedRectangle(cornerRadius: 6).fill(Color.blue.opacity(0.12)))
-                            }
-                            .buttonStyle(.plain)
-                        }
                     }
                 }
                 .padding(14)
@@ -498,26 +458,11 @@ public struct AdvancedModelBrowserModal: View {
     // MARK: - Footer Bar
     private var footerBar: some View {
         HStack {
-            HStack(spacing: 12) {
-                HStack(spacing: 4) {
-                    Circle().fill(LumiTheme.chatGptGreen).frame(width: 6, height: 6)
-                    Text("Active: \(service.resolveModel(for: service.activeModelId).name)")
-                        .font(.system(size: 11, weight: .semibold))
-                }
-
-                HStack(spacing: 4) {
-                    Circle().fill(Color.purple).frame(width: 6, height: 6)
-                    Text("Plan: \(service.resolveModel(for: service.planModeModelId).name)")
-                        .font(.system(size: 10.5))
-                        .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
-                }
-
-                HStack(spacing: 4) {
-                    Circle().fill(Color.blue).frame(width: 6, height: 6)
-                    Text("Act: \(service.resolveModel(for: service.actModeModelId).name)")
-                        .font(.system(size: 10.5))
-                        .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
-                }
+            HStack(spacing: 6) {
+                Circle().fill(LumiTheme.chatGptGreen).frame(width: 6, height: 6)
+                Text("Active Model: \(service.resolveModel(for: service.activeModelId).name)")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
             }
 
             Spacer()
@@ -573,30 +518,4 @@ public struct AdvancedModelBrowserModal: View {
     }
 }
 
-// MARK: - Color Hex Helper Extension
-private extension Color {
-    init(hex: String) {
-        let hex = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
-        var int: UInt64 = 0
-        Scanner(string: hex).scanHexInt64(&int)
-        let a, r, g, b: UInt64
-        switch hex.count {
-        case 3: // RGB (12-bit)
-            (a, r, g, b) = (255, (int >> 8) * 17, (int >> 4 & 0xF) * 17, (int & 0xF) * 17)
-        case 6: // RGB (24-bit)
-            (a, r, g, b) = (255, int >> 16, int >> 8 & 0xFF, int & 0xFF)
-        case 8: // ARGB (32-bit)
-            (a, r, g, b) = (int >> 24, int >> 16 & 0xFF, int >> 8 & 0xFF, int & 0xFF)
-        default:
-            (a, r, g, b) = (255, 0, 0, 0)
-        }
 
-        self.init(
-            .sRGB,
-            red: Double(r) / 255,
-            green: Double(g) / 255,
-            blue:  Double(b) / 255,
-            opacity: Double(a) / 255
-        )
-    }
-}

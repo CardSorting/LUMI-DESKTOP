@@ -2,13 +2,13 @@ import SwiftUI
 
 public enum StudioStageTab: String, CaseIterable {
     case liveApp = "Live App"
-    case kanban = "Kanban DAG"
+    case kanban = "Kanban"
     case blueprint = "Blueprint"
     case database = "Database"
     case apiPlayground = "APIs"
-    case mobileQr = "Mobile QR"
+    case mobileQr = "Mobile"
     case release = "Release"
-    case projectsGallery = "Projects ⊞"
+    case projectsGallery = "Projects"
 
     public var icon: String {
         switch self {
@@ -19,7 +19,7 @@ public enum StudioStageTab: String, CaseIterable {
         case .apiPlayground: return "network"
         case .mobileQr: return "iphone.radiowaves.left.and.right"
         case .release: return "shippingbox.fill"
-        case .projectsGallery: return "square.grid.2x2.fill"
+        case .projectsGallery: return "square.grid.2x2"
         }
     }
 }
@@ -41,7 +41,7 @@ public struct UniversalProductStudioView: View {
             // Top Master Header Bar
             studioHeaderBar
 
-            Divider().opacity(0.3)
+            Divider().opacity(0.2)
 
             // Autonomous Goal Progress HUD (if mission active)
             if let mission = goalService.activeMission {
@@ -55,7 +55,7 @@ public struct UniversalProductStudioView: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
 
-            Divider().opacity(0.2)
+            Divider().opacity(0.15)
 
             // Stage Active View
             ZStack {
@@ -141,7 +141,7 @@ public struct UniversalProductStudioView: View {
                                     .font(.system(size: 8, weight: .bold))
                                     .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
                             }
-                            Text("\(project.archetype.rawValue) · Port \(project.localServerPort)")
+                            Text("\(project.techStack.primaryFramework) · :\(project.localServerPort)")
                                 .font(.system(size: 10))
                                 .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
                         }
@@ -158,29 +158,9 @@ public struct UniversalProductStudioView: View {
                 }
             }
             .buttonStyle(.plain)
-            .help("Click to switch or navigate projects array")
+            .help("Click to switch project")
 
             Spacer()
-
-            // Polyglot Tech Stack Spec Pill
-            if let project = sandboxEngine.activeProject {
-                HStack(spacing: 5) {
-                    Circle()
-                        .fill(LumiTheme.chatGptGreen)
-                        .frame(width: 6, height: 6)
-                    Text(project.techStack.primaryFramework)
-                        .font(.system(size: 10, weight: .bold, design: .monospaced))
-                        .foregroundColor(LumiTheme.chatGptGreen)
-                }
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .background(
-                    Capsule().fill(LumiTheme.chatGptGreen.opacity(0.12))
-                )
-                .overlay(
-                    Capsule().stroke(LumiTheme.chatGptGreen.opacity(0.3), lineWidth: 0.8)
-                )
-            }
 
             // Close Studio Split Button
             Button(action: onClose) {
@@ -198,27 +178,25 @@ public struct UniversalProductStudioView: View {
 
     private var stageTabBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 6) {
+            HStack(spacing: 4) {
                 ForEach(StudioStageTab.allCases, id: \.self) { tab in
                     Button(action: {
                         withAnimation(LumiTheme.quickSpring) {
                             selectedTab = tab
                         }
                     }) {
-                        HStack(spacing: 5) {
+                        HStack(spacing: 4) {
                             Image(systemName: tab.icon)
                                 .font(.system(size: 10))
                             Text(tab.rawValue)
-                                .font(.system(size: 11, weight: .medium))
+                                .font(.system(size: 11, weight: selectedTab == tab ? .semibold : .regular))
                         }
                         .foregroundColor(selectedTab == tab ? LumiTheme.chatGptGreen : LumiTheme.textSecondary(for: colorScheme))
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 4.5)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
                         .background(
-                            Capsule().fill(selectedTab == tab ? LumiTheme.chatGptGreen.opacity(0.14) : Color.clear)
-                        )
-                        .overlay(
-                            Capsule().stroke(selectedTab == tab ? LumiTheme.chatGptGreen.opacity(0.4) : Color.clear, lineWidth: 0.8)
+                            RoundedRectangle(cornerRadius: 5)
+                                .fill(selectedTab == tab ? LumiTheme.chatGptGreen.opacity(0.12) : Color.clear)
                         )
                     }
                     .buttonStyle(.plain)
