@@ -21,6 +21,7 @@ public struct ContentView: View {
     @State private var showCommandPalette: Bool = false
     @State private var showModelCatalog: Bool = false
     @State private var showOnboarding: Bool = false
+    @State private var showProjectsGallery: Bool = false
 
     public init() {}
 
@@ -35,7 +36,8 @@ public struct ContentView: View {
                 onNewChat: createNewChat,
                 onOpenSettings: { showSettings = true },
                 onOpenDoctor: { showDoctor = true },
-                onOpenModelCatalog: { showModelCatalog = true }
+                onOpenModelCatalog: { showModelCatalog = true },
+                onOpenProjectsGallery: { showProjectsGallery = true }
             )
         } detail: {
             HStack(spacing: 0) {
@@ -99,6 +101,9 @@ public struct ContentView: View {
             Button("") { showSettings.toggle() }
                 .keyboardShortcut(",", modifiers: .command)
                 .opacity(0)
+            Button("") { showProjectsGallery.toggle() }
+                .keyboardShortcut("p", modifiers: [.command, .shift])
+                .opacity(0)
         }
         // Modal Overlays
         .sheet(isPresented: $showOnboarding) {
@@ -117,11 +122,23 @@ public struct ContentView: View {
         .sheet(isPresented: $showModelCatalog) {
             ModelCatalogModalView(onClose: { showModelCatalog = false })
         }
+        .sheet(isPresented: $showProjectsGallery) {
+            ProjectGridPaginationView(
+                sandboxEngine: sandboxEngine,
+                onSelectProject: { _ in
+                    showProjectsGallery = false
+                    isStudioOpen = true
+                },
+                onClose: { showProjectsGallery = false }
+            )
+        }
         .sheet(isPresented: $showCommandPalette) {
             CommandPaletteView(
                 onSelectCommand: { cmd in
                     if cmd == "NEW_CHAT" {
                         createNewChat()
+                    } else if cmd == "PROJECTS_GALLERY" {
+                        showProjectsGallery = true
                     } else if let curr = currentSession {
                         let id = curr.id
                         Task {

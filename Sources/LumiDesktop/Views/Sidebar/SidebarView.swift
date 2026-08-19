@@ -12,6 +12,7 @@ public struct SidebarView: View {
     let onOpenSettings: () -> Void
     let onOpenDoctor: () -> Void
     let onOpenModelCatalog: () -> Void
+    let onOpenProjectsGallery: () -> Void
 
     @Environment(\.colorScheme) private var colorScheme
     @State private var searchText: String = ""
@@ -33,6 +34,9 @@ public struct SidebarView: View {
             // Scrollable Chat List & Tools
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
+                    // Quick Projects Gallery Launcher
+                    quickProjectsSection
+
                     // Architect Tools Section (visible in Architect mode)
                     if isArchitectMode {
                         architectToolsSection
@@ -80,6 +84,39 @@ public struct SidebarView: View {
                 $0.previewSnippet.localizedCaseInsensitiveContains(searchText)
             }
         }
+    }
+
+    @ViewBuilder
+    private var quickProjectsSection: some View {
+        Button(action: onOpenProjectsGallery) {
+            HStack(spacing: 8) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(LumiTheme.chatGptGreen.opacity(0.18))
+                        .frame(width: 22, height: 22)
+                    Image(systemName: "square.grid.2x2.fill")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundColor(LumiTheme.chatGptGreen)
+                }
+
+                Text("Projects Gallery")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
+
+                Spacer()
+
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(colorScheme == .dark ? Color.white.opacity(0.04) : Color.black.opacity(0.02))
+            )
+        }
+        .buttonStyle(.plain)
     }
 
     @ViewBuilder

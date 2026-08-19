@@ -8,6 +8,7 @@ public enum StudioStageTab: String, CaseIterable {
     case apiPlayground = "APIs"
     case mobileQr = "Mobile QR"
     case release = "Release"
+    case projectsGallery = "Projects ⊞"
 
     public var icon: String {
         switch self {
@@ -18,11 +19,12 @@ public enum StudioStageTab: String, CaseIterable {
         case .apiPlayground: return "network"
         case .mobileQr: return "iphone.radiowaves.left.and.right"
         case .release: return "shippingbox.fill"
+        case .projectsGallery: return "square.grid.2x2.fill"
         }
     }
 }
 
-/// Master Universal Product Studio coordinating the Live App Stage, Autonomous Kanban, Database, APIs, and QR Testing.
+/// Master Universal Product Studio coordinating the Live App Stage, Autonomous Kanban, Database, APIs, and Project Grid Selection.
 public struct UniversalProductStudioView: View {
     @ObservedObject var sandboxEngine: UniversalSandboxEngine
     @ObservedObject var goalService: AutonomousGoalKanbanService
@@ -32,6 +34,7 @@ public struct UniversalProductStudioView: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var selectedTab: StudioStageTab = .liveApp
     @State private var deviceFrame: DevicePreviewFrame = .desktop
+    @State private var showProjectGalleryModal: Bool = false
 
     public var body: some View {
         VStack(spacing: 0) {
@@ -85,36 +88,77 @@ public struct UniversalProductStudioView: View {
                     if let project = sandboxEngine.activeProject {
                         ReleaseCenterView(project: project)
                     }
+                case .projectsGallery:
+                    ProjectGridPaginationView(
+                        sandboxEngine: sandboxEngine,
+                        onSelectProject: { _ in
+                            withAnimation(LumiTheme.quickSpring) {
+                                selectedTab = .liveApp
+                            }
+                        },
+                        onClose: {
+                            withAnimation(LumiTheme.quickSpring) {
+                                selectedTab = .liveApp
+                            }
+                        }
+                    )
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(minWidth: 480, idealWidth: 620, maxWidth: 840)
         .background(colorScheme == .dark ? Color(red: 0.11, green: 0.11, blue: 0.13) : Color.white)
+        .sheet(isPresented: $showProjectGalleryModal) {
+            ProjectGridPaginationView(
+                sandboxEngine: sandboxEngine,
+                onSelectProject: { _ in
+                    showProjectGalleryModal = false
+                },
+                onClose: {
+                    showProjectGalleryModal = false
+                }
+            )
+        }
     }
 
     private var studioHeaderBar: some View {
         HStack(spacing: 10) {
-            if let project = sandboxEngine.activeProject {
-                HStack(spacing: 8) {
-                    Image(systemName: project.archetype.systemIcon)
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(LumiTheme.chatGptGreen)
+            // Interactive Project Switcher Dropdown
+            Button(action: { showProjectGalleryModal = true }) {
+                if let project = sandboxEngine.activeProject {
+                    HStack(spacing: 8) {
+                        Image(systemName: project.archetype.systemIcon)
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundColor(LumiTheme.chatGptGreen)
 
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(project.name)
-                            .font(.system(size: 13, weight: .bold))
-                            .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
-                            .lineLimit(1)
-                        Text(project.archetype.rawValue)
-                            .font(.system(size: 10))
-                            .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
+                        VStack(alignment: .leading, spacing: 1) {
+                            HStack(spacing: 4) {
+                                Text(project.name)
+                                    .font(.system(size: 13, weight: .bold))
+                                    .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
+                                    .lineLimit(1)
+                                Image(systemName: "chevron.down")
+                                    .font(.system(size: 8, weight: .bold))
+                                    .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+                            }
+                            Text("\(project.archetype.rawValue) · Port \(project.localServerPort)")
+                                .font(.system(size: 10))
+                                .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
+                        }
                     }
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 3)
+                    .background(
+                        RoundedRectangle(cornerRadius: 6)
+                            .fill(colorScheme == .dark ? Color.white.opacity(0.04) : Color.black.opacity(0.03))
+                    )
+                } else {
+                    Text("Product Studio")
+                        .font(.system(size: 13, weight: .bold))
                 }
-            } else {
-                Text("Product Studio")
-                    .font(.system(size: 13, weight: .bold))
             }
+            .buttonStyle(.plain)
+            .help("Click to switch or navigate projects array")
 
             Spacer()
 

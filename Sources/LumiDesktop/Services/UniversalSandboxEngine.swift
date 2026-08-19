@@ -2,7 +2,7 @@ import Foundation
 import SwiftUI
 import Network
 
-/// Universal Headless Sandbox Engine integrating the Apex Headless IDE toolsuite.
+/// Universal Headless Sandbox Engine integrating full Project Management & Apex Headless IDE toolsuite.
 @MainActor
 public final class UniversalSandboxEngine: ObservableObject {
     public static let shared = UniversalSandboxEngine()
@@ -50,6 +50,28 @@ public final class UniversalSandboxEngine: ObservableObject {
         try? FileManager.default.createDirectory(atPath: baseSandboxPath, withIntermediateDirectories: true)
         permissionHardener.hardenDirectory(at: baseSandboxPath)
         bootstrapDefaultProject()
+    }
+
+    /// Selects an existing project as the active project.
+    public func selectProject(id: String) {
+        if let proj = allProjects.first(where: { $0.id == id }) {
+            self.activeProject = proj
+            self.statusMessage = "Switched to \(proj.name) (\(proj.localServerUrl))"
+        }
+    }
+
+    /// Deletes a project from the collection and removes files from disk.
+    public func deleteProject(id: String) {
+        guard let index = allProjects.firstIndex(where: { $0.id == id }) else { return }
+        let proj = allProjects[index]
+        allProjects.remove(at: index)
+
+        try? FileManager.default.removeItem(atPath: proj.sandboxDirectory)
+
+        if activeProject?.id == id {
+            self.activeProject = allProjects.first
+        }
+        self.statusMessage = "Removed project \(proj.name)"
     }
 
     /// Automatically detects product archetype, enforces security filters, resolves dependencies, and runs test assertions in the sandbox.
@@ -560,7 +582,10 @@ public final class UniversalSandboxEngine: ObservableObject {
     }
 
     private func bootstrapDefaultProject() {
-        let defaultProj = createProductFromPrompt("SaaS Product Studio Platform")
-        self.activeProject = defaultProj
+        let _ = createProductFromPrompt("SaaS Product Studio Platform")
+        let _ = createProductFromPrompt("Retro Arcade Space Defender Game")
+        let _ = createProductFromPrompt("Enterprise Payment Gateway API")
+        let _ = createProductFromPrompt("Executive Revenue BI Dashboard")
+        self.activeProject = allProjects.first
     }
 }
