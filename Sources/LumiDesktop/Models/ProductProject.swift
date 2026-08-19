@@ -1,9 +1,24 @@
 import Foundation
 
+public enum ProductDifficultyLevel: String, Codable, CaseIterable {
+    case beginner = "Beginner-Friendly"
+    case intermediate = "Intermediate"
+    case advanced = "Pro Architecture"
+
+    public var badgeColorHex: String {
+        switch self {
+        case .beginner: return "#10a37f"
+        case .intermediate: return "#f59e0b"
+        case .advanced: return "#8b5cf6"
+        }
+    }
+}
+
 public enum ProductArchetype: String, Codable, CaseIterable {
     // Game Development Frameworks
     case raylibCpp = "Raylib 5.0 & C++ WASM"
     case phaserGame = "Phaser 3 Arcade Game"
+    case godotWeb = "Godot 4 WebGL Engine"
     case kaboomGame = "Kaboom.js 2D Retro Game"
     case pixiJs = "Pixi.js 2D WebGL Engine"
     case babylon3d = "Babylon.js 3D PBR Engine"
@@ -31,10 +46,11 @@ public enum ProductArchetype: String, Codable, CaseIterable {
         switch self {
         case .raylibCpp: return "gamecontroller.fill"
         case .phaserGame: return "sparkles.tv.fill"
+        case .godotWeb: return "cube.transparent.fill"
         case .kaboomGame: return "play.rectangle.on.rectangle.fill"
         case .pixiJs: return "wand.and.stars"
         case .babylon3d: return "cube.fill"
-        case .game3d: return "cube.transparent.fill"
+        case .game3d: return "cube.transparent"
         case .arcade2d: return "gamecontroller"
         case .fullStackWeb: return "globe.desk"
         case .reactApp: return "atom"
@@ -52,33 +68,47 @@ public enum ProductArchetype: String, Codable, CaseIterable {
 
     public var isGameEngine: Bool {
         switch self {
-        case .raylibCpp, .phaserGame, .kaboomGame, .pixiJs, .babylon3d, .game3d, .arcade2d:
+        case .raylibCpp, .phaserGame, .godotWeb, .kaboomGame, .pixiJs, .babylon3d, .game3d, .arcade2d:
             return true
         default:
             return false
+        }
+    }
+
+    public var defaultDifficulty: ProductDifficultyLevel {
+        switch self {
+        case .arcade2d, .kaboomGame, .reactApp:
+            return .beginner
+        case .phaserGame, .pixiJs, .pythonDataScience, .sqliteDatabase, .vueApp, .fullStackWeb, .dataDashboard:
+            return .intermediate
+        case .raylibCpp, .godotWeb, .babylon3d, .game3d, .localAiMl, .graphQLApi, .apiService, .automationBot, .desktopTool:
+            return .advanced
         }
     }
 }
 
 public struct TechStackSpec: Hashable, Codable {
     public var runtimeLanguage: String // "C++ 20 / WASM", "JavaScript / TypeScript", "Python 3.11 (Pyodide WASM)", "SQL"
-    public var primaryFramework: String // "Raylib 5.0", "Phaser 3", "Kaboom.js", "React 18", "Vue 3", "Three.js", "Pyodide"
+    public var primaryFramework: String // "Raylib 5.0", "Phaser 3", "Godot 4", "React 18", "Vue 3", "Three.js"
     public var stylingSystem: String // "Tailwind CSS", "Custom WebGL Shaders", "Canvas Renderers"
     public var databaseEngine: String // "SQLite WASM (In-Memory / Export)", "BroccoliDB", "REST Local Mock"
     public var wasmModules: [String] // ["raylib.wasm", "pyodide.asm.wasm", "sql-wasm.wasm", "ort-wasm.wasm"]
+    public var difficulty: ProductDifficultyLevel
 
     public init(
         runtimeLanguage: String = "JavaScript / TypeScript (ESM)",
         primaryFramework: String = "React 18 + Tailwind",
         stylingSystem: String = "Tailwind CSS v3",
         databaseEngine: String = "SQLite WASM",
-        wasmModules: [String] = []
+        wasmModules: [String] = [],
+        difficulty: ProductDifficultyLevel = .beginner
     ) {
         self.runtimeLanguage = runtimeLanguage
         self.primaryFramework = primaryFramework
         self.stylingSystem = stylingSystem
         self.databaseEngine = databaseEngine
         self.wasmModules = wasmModules
+        self.difficulty = difficulty
     }
 }
 
@@ -156,7 +186,7 @@ public struct ProductProject: Identifiable, Hashable, Codable {
         name: String,
         slug: String,
         archetype: ProductArchetype = .fullStackWeb,
-        techStack: TechStackSpec = TechStackSpec(),
+        techStack: TechStackSpec? = nil,
         sandboxDirectory: String = "",
         localServerPort: Int = 39201,
         localServerUrl: String = "http://localhost:39201",
@@ -173,7 +203,7 @@ public struct ProductProject: Identifiable, Hashable, Codable {
         self.name = name
         self.slug = slug
         self.archetype = archetype
-        self.techStack = techStack
+        self.techStack = techStack ?? TechStackSpec(difficulty: archetype.defaultDifficulty)
         self.sandboxDirectory = sandboxDirectory
         self.localServerPort = localServerPort
         self.localServerUrl = localServerUrl

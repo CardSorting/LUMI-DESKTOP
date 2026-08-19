@@ -15,6 +15,8 @@ public final class UniversalCodeSynthesizer: Sendable {
             return generateRaylibCppHtml(title: project.name)
         case .phaserGame:
             return generatePhaser3GameHtml(title: project.name)
+        case .godotWeb:
+            return generateGodotWebHtml(title: project.name)
         case .kaboomGame:
             return generateKaboomGameHtml(title: project.name)
         case .pixiJs:
@@ -46,7 +48,7 @@ public final class UniversalCodeSynthesizer: Sendable {
         }
     }
 
-    // MARK: - 1. Raylib 5.0 & C++ WASM Game Simulation
+    // MARK: - 1. Raylib 5.0 & C++ WASM Game Simulation with Visual Physics GUI
 
     private func generateRaylibCppHtml(title: String) -> String {
         return """
@@ -61,9 +63,12 @@ public final class UniversalCodeSynthesizer: Sendable {
         body { background: #070913; color: white; font-family: 'Inter', sans-serif; overflow: hidden; }
         canvas { border: 2px solid #10a37f; border-radius: 12px; box-shadow: 0 0 40px rgba(16, 163, 127, 0.25); }
         .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .dpad-btn { width: 44px; height: 44px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; user-select: none; }
+        .dpad-btn:active { background: #10a37f; color: black; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col items-center justify-center p-4">
+    <!-- Top Header HUD -->
     <div class="w-full max-w-5xl flex items-center justify-between mb-3 px-2">
         <div class="flex items-center gap-3">
             <div class="w-9 h-9 rounded-xl bg-red-500/20 border border-red-500/30 flex items-center justify-center text-lg">⚡</div>
@@ -72,16 +77,47 @@ public final class UniversalCodeSynthesizer: Sendable {
                 <p class="text-xs text-emerald-400">Raylib 5.0 C++ / WebAssembly Native Substrate · 60 FPS</p>
             </div>
         </div>
-        <div class="flex items-center gap-3">
-            <button onclick="toggleCppDrawer()" class="px-3 py-1.5 glass hover:bg-white/10 text-xs font-semibold rounded-lg transition text-slate-300">📜 View C++ Source</button>
+        <div class="flex items-center gap-2">
+            <button onclick="toggleTuner()" class="px-3 py-1.5 glass hover:bg-white/10 text-xs font-semibold rounded-lg transition text-slate-300">⚙️ Physics Tuner</button>
+            <button onclick="toggleCppDrawer()" class="px-3 py-1.5 glass hover:bg-white/10 text-xs font-semibold rounded-lg transition text-slate-300">📜 C++ Source</button>
+            <span id="gamepadBadge" class="px-3 py-1 bg-blue-500/10 text-blue-400 border border-blue-500/20 text-xs font-semibold rounded-full hidden">🎮 Gamepad Connected</span>
             <span class="px-3 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-semibold rounded-full">🟢 WASM Active</span>
         </div>
     </div>
 
-    <!-- Canvas Container -->
+    <!-- Canvas & Overlays -->
     <div class="relative">
         <canvas id="raylibCanvas" width="800" height="480"></canvas>
         
+        <!-- Live Physics Parameter Tuner Drawer (Non-Technical GUI) -->
+        <div id="tunerDrawer" class="hidden absolute top-4 right-4 w-72 glass p-4 rounded-xl border border-slate-700 space-y-3 font-sans text-xs">
+            <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+                <span class="font-bold text-emerald-400">Live Physics & Game Tuning</span>
+                <button onclick="toggleTuner()" class="text-slate-400 hover:text-white">✕</button>
+            </div>
+            <div>
+                <div class="flex justify-between text-slate-300 mb-1">
+                    <span>Player Speed</span>
+                    <span id="speedVal" class="font-mono text-emerald-400">6</span>
+                </div>
+                <input type="range" min="2" max="14" value="6" oninput="updateSpeed(this.value)" class="w-full accent-emerald-500">
+            </div>
+            <div>
+                <div class="flex justify-between text-slate-300 mb-1">
+                    <span>Orb Count</span>
+                    <span id="orbVal" class="font-mono text-emerald-400">8</span>
+                </div>
+                <input type="range" min="2" max="24" value="8" oninput="updateOrbs(this.value)" class="w-full accent-emerald-500">
+            </div>
+            <div>
+                <div class="flex justify-between text-slate-300 mb-1">
+                    <span>Particle Density</span>
+                    <span id="partVal" class="font-mono text-emerald-400">20</span>
+                </div>
+                <input type="range" min="5" max="50" value="20" oninput="updateParticles(this.value)" class="w-full accent-emerald-500">
+            </div>
+        </div>
+
         <!-- C++ Source Code Drawer -->
         <div id="cppDrawer" class="hidden absolute inset-0 bg-slate-950/95 backdrop-blur-md p-6 rounded-xl border border-slate-700 overflow-auto font-mono text-xs text-slate-300">
             <div class="flex justify-between items-center mb-3">
@@ -100,16 +136,13 @@ int main() {
 
     Vector2 playerPos = { 400.0f, 400.0f };
     float playerSpeed = 6.0f;
-    std::vector&lt;Vector2&gt; particles;
 
     while (!WindowShouldClose()) {
-        // Input Handling
         if (IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_D)) playerPos.x += playerSpeed;
         if (IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A)) playerPos.x -= playerSpeed;
         if (IsKeyDown(KEY_UP) || IsKeyDown(KEY_W)) playerPos.y -= playerSpeed;
         if (IsKeyDown(KEY_DOWN) || IsKeyDown(KEY_S)) playerPos.y += playerSpeed;
 
-        // Draw Frame
         BeginDrawing();
         ClearBackground(GetColor(0x070913FF));
         DrawRectangleV(playerPos, (Vector2){ 32.0f, 32.0f }, EMERALD);
@@ -122,12 +155,28 @@ int main() {
 }
             </pre>
         </div>
+
+        <!-- Virtual Touch / Mouse Controls Overlay for Non-Technical Users -->
+        <div class="absolute bottom-4 left-4 flex gap-1">
+            <div class="flex flex-col items-center">
+                <button class="dpad-btn" onmousedown="keys['KeyW']=true" onmouseup="keys['KeyW']=false" ontouchstart="keys['KeyW']=true" ontouchend="keys['KeyW']=false">▲</button>
+                <div class="flex gap-1">
+                    <button class="dpad-btn" onmousedown="keys['KeyA']=true" onmouseup="keys['KeyA']=false" ontouchstart="keys['KeyA']=true" ontouchend="keys['KeyA']=false">◀</button>
+                    <button class="dpad-btn" onmousedown="keys['KeyS']=true" onmouseup="keys['KeyS']=false" ontouchstart="keys['KeyS']=true" ontouchend="keys['KeyS']=false">▼</button>
+                    <button class="dpad-btn" onmousedown="keys['KeyD']=true" onmouseup="keys['KeyD']=false" ontouchstart="keys['KeyD']=true" ontouchend="keys['KeyD']=false">▶</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="absolute bottom-4 right-4 flex gap-2">
+            <button onclick="spawnPulse()" class="w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 active:scale-95 transition">PULSE</button>
+        </div>
     </div>
 
     <div class="mt-3 flex items-center gap-6 text-xs text-slate-400">
-        <span>Controls: <b class="text-slate-200">WASD / Arrow Keys</b> to navigate</span>
-        <span>Space: <b class="text-slate-200">Particle Pulse</b></span>
-        <span>Render Mode: <b class="text-emerald-400">Double-Buffered WebGL</b></span>
+        <span>Controls: <b class="text-slate-200">WASD / Touch D-Pad / Gamepad</b></span>
+        <span>Action: <b class="text-slate-200">Space / Pulse</b></span>
+        <span>Renderer: <b class="text-emerald-400">Raylib WebGL2 Canvas · 60 FPS</b></span>
     </div>
 
     <script>
@@ -136,31 +185,43 @@ int main() {
 
         let player = { x: 380, y: 380, w: 36, h: 36, speed: 6, color: "#10a37f" };
         let particles = [];
-        let orbs = Array.from({ length: 8 }, () => ({
-            x: Math.random() * 740 + 30,
-            y: Math.random() * 300 + 30,
-            r: Math.random() * 12 + 6,
-            dx: (Math.random() - 0.5) * 4,
-            dy: (Math.random() - 0.5) * 4,
-            color: Math.random() > 0.5 ? "#00d2b4" : "#6366f1"
-        }));
+        let orbCount = 8;
+        let particleBurst = 20;
+        let orbs = [];
+
+        function initOrbs() {
+            orbs = Array.from({ length: orbCount }, () => ({
+                x: Math.random() * 740 + 30,
+                y: Math.random() * 300 + 30,
+                r: Math.random() * 12 + 6,
+                dx: (Math.random() - 0.5) * 4,
+                dy: (Math.random() - 0.5) * 4,
+                color: Math.random() > 0.5 ? "#00d2b4" : "#6366f1"
+            }));
+        }
+        initOrbs();
+
         let score = 0;
         let keys = {};
 
-        window.addEventListener("keydown", e => {
-            keys[e.code] = true;
-            if (e.code === "Space") spawnPulse();
-        });
+        window.addEventListener("keydown", e => { keys[e.code] = true; if (e.code === "Space") spawnPulse(); });
         window.addEventListener("keyup", e => keys[e.code] = false);
 
-        function toggleCppDrawer() {
-            const drawer = document.getElementById("cppDrawer");
-            drawer.classList.toggle("hidden");
-        }
+        // Gamepad API
+        window.addEventListener("gamepadconnected", () => {
+            document.getElementById("gamepadBadge").classList.remove("hidden");
+        });
+
+        function toggleCppDrawer() { document.getElementById("cppDrawer").classList.toggle("hidden"); }
+        function toggleTuner() { document.getElementById("tunerDrawer").classList.toggle("hidden"); }
+
+        function updateSpeed(val) { player.speed = parseFloat(val); document.getElementById("speedVal").innerText = val; }
+        function updateOrbs(val) { orbCount = parseInt(val); document.getElementById("orbVal").innerText = val; initOrbs(); }
+        function updateParticles(val) { particleBurst = parseInt(val); document.getElementById("partVal").innerText = val; }
 
         function spawnPulse() {
-            for (let i = 0; i < 20; i++) {
-                const angle = (Math.PI * 2 / 20) * i;
+            for (let i = 0; i < particleBurst; i++) {
+                const angle = (Math.PI * 2 / particleBurst) * i;
                 particles.push({
                     x: player.x + 18,
                     y: player.y + 18,
@@ -172,8 +233,21 @@ int main() {
             }
         }
 
+        function pollGamepad() {
+            const gps = navigator.getGamepads ? navigator.getGamepads() : [];
+            if (gps[0]) {
+                const gp = gps[0];
+                if (gp.axes[0] < -0.3) player.x = Math.max(10, player.x - player.speed);
+                if (gp.axes[0] > 0.3) player.x = Math.min(760, player.x + player.speed);
+                if (gp.axes[1] < -0.3) player.y = Math.max(10, player.y - player.speed);
+                if (gp.axes[1] > 0.3) player.y = Math.min(430, player.y + player.speed);
+                if (gp.buttons[0].pressed) spawnPulse();
+            }
+        }
+
         function loop() {
-            // Update
+            pollGamepad();
+
             if (keys["ArrowRight"] || keys["KeyD"]) player.x = Math.min(760, player.x + player.speed);
             if (keys["ArrowLeft"] || keys["KeyA"]) player.x = Math.max(10, player.x - player.speed);
             if (keys["ArrowUp"] || keys["KeyW"]) player.y = Math.max(10, player.y - player.speed);
@@ -185,7 +259,6 @@ int main() {
                 if (orb.x < 20 || orb.x > 780) orb.dx *= -1;
                 if (orb.y < 20 || orb.y > 460) orb.dy *= -1;
 
-                // Collision with player
                 const dist = Math.hypot(orb.x - (player.x + 18), orb.y - (player.y + 18));
                 if (dist < orb.r + 18) {
                     score += 50;
@@ -195,17 +268,14 @@ int main() {
                 }
             });
 
-            // Draw
             ctx.fillStyle = "#070913";
             ctx.fillRect(0, 0, 800, 480);
 
-            // Grid lines
             ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
             ctx.lineWidth = 1;
             for (let x = 0; x < 800; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 480); ctx.stroke(); }
             for (let y = 0; y < 480; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(800, y); ctx.stroke(); }
 
-            // Particles
             particles.forEach((p, index) => {
                 p.x += p.dx;
                 p.y += p.dy;
@@ -215,7 +285,6 @@ int main() {
                 if (p.life <= 0) particles.splice(index, 1);
             });
 
-            // Draw Orbs
             orbs.forEach(orb => {
                 ctx.fillStyle = orb.color;
                 ctx.beginPath();
@@ -223,19 +292,17 @@ int main() {
                 ctx.fill();
             });
 
-            // Draw Player
             ctx.fillStyle = player.color;
             ctx.shadowColor = "#10a37f";
             ctx.shadowBlur = 15;
             ctx.fillRect(player.x, player.y, player.w, player.h);
             ctx.shadowBlur = 0;
 
-            // HUD
             ctx.fillStyle = "#ffffff";
             ctx.font = "bold 14px Inter, sans-serif";
             ctx.fillText("SCORE: " + score, 24, 34);
             ctx.fillStyle = "#10a37f";
-            ctx.fillText("RAYLIB 5.0 [WASM C++]", 600, 34);
+            ctx.fillText("RAYLIB 5.0 [WASM C++]", 580, 34);
 
             requestAnimationFrame(loop);
         }
@@ -246,7 +313,136 @@ int main() {
 """
     }
 
-    // MARK: - 2. Phaser 3 Arcade Game Engine
+    // MARK: - 2. Godot 4 WebGL Engine Simulation
+
+    private func generateGodotWebHtml(title: String) -> String {
+        return """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>\(title) — Godot 4 WebGL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: #1c1d22; color: #dfe1e5; font-family: 'Inter', sans-serif; overflow: hidden; margin: 0; }
+        canvas { border: 2px solid #478cbf; border-radius: 8px; box-shadow: 0 0 30px rgba(71, 140, 191, 0.3); }
+        .glass { background: rgba(30, 32, 40, 0.9); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+    <div class="w-full max-w-5xl flex items-center justify-between mb-3 px-2">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center text-lg">🤖</div>
+            <div>
+                <h1 class="text-base font-bold text-white tracking-tight">\(title)</h1>
+                <p class="text-xs text-blue-400">Godot 4.2 WebGL Engine · Node2D Scene Tree</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <button onclick="toggleScript()" class="px-3 py-1.5 glass hover:bg-white/10 text-xs font-semibold rounded-lg text-slate-300">📜 GDScript</button>
+            <span class="px-3 py-1 bg-blue-500/10 text-blue-400 border border-blue-500/20 text-xs font-semibold rounded-full">Godot 4 Active</span>
+        </div>
+    </div>
+
+    <div class="relative">
+        <canvas id="godotCanvas" width="800" height="480"></canvas>
+
+        <div id="gdscriptDrawer" class="hidden absolute inset-0 glass p-6 rounded-xl border border-slate-700 overflow-auto font-mono text-xs text-slate-300">
+            <div class="flex justify-between items-center mb-3">
+                <span class="text-blue-400 font-bold">Player.gd — Godot 4 CharacterBody2D</span>
+                <button onclick="toggleScript()" class="text-slate-400 hover:text-white">✕ Close</button>
+            </div>
+            <pre class="text-slate-200">
+extends CharacterBody2D
+
+const SPEED = 300.0
+const JUMP_VELOCITY = -400.0
+var gravity = ProjectSettings.get_setting("physics/2d/default_gravity")
+
+func _physics_process(delta):
+    if not is_on_floor():
+        velocity.y += gravity * delta
+
+    if Input.is_action_just_pressed("ui_accept") and is_on_floor():
+        velocity.y = JUMP_VELOCITY
+
+    var direction = Input.get_axis("ui_left", "ui_right")
+    if direction:
+        velocity.x = direction * SPEED
+    else:
+        velocity.x = move_toward(velocity.x, 0, SPEED)
+
+    move_and_slide()
+            </pre>
+        </div>
+    </div>
+
+    <div class="mt-3 text-xs text-slate-400">
+        Controls: <b class="text-white">Arrow Keys / Space</b> · Godot Node Architecture Active
+    </div>
+
+    <script>
+        const canvas = document.getElementById("godotCanvas");
+        const ctx = canvas.getContext("2d");
+
+        let player = { x: 100, y: 350, w: 32, h: 32, vx: 0, vy: 0, speed: 5, onFloor: false };
+        let gravity = 0.5;
+        let keys = {};
+
+        window.addEventListener("keydown", e => keys[e.code] = true);
+        window.addEventListener("keyup", e => keys[e.code] = false);
+
+        function toggleScript() { document.getElementById("gdscriptDrawer").classList.toggle("hidden"); }
+
+        function loop() {
+            if (keys["ArrowRight"] || keys["KeyD"]) player.vx = player.speed;
+            else if (keys["ArrowLeft"] || keys["KeyA"]) player.vx = -player.speed;
+            else player.vx = 0;
+
+            if ((keys["Space"] || keys["ArrowUp"]) && player.onFloor) {
+                player.vy = -12;
+                player.onFloor = false;
+            }
+
+            player.vy += gravity;
+            player.x += player.vx;
+            player.y += player.vy;
+
+            // Floor collision
+            if (player.y >= 380) {
+                player.y = 380;
+                player.vy = 0;
+                player.onFloor = true;
+            }
+
+            // Draw
+            ctx.fillStyle = "#1c1d22";
+            ctx.fillRect(0, 0, 800, 480);
+
+            // Ground Node
+            ctx.fillStyle = "#2a2d36";
+            ctx.fillRect(0, 412, 800, 68);
+
+            // Draw Player CharacterBody2D
+            ctx.fillStyle = "#478cbf";
+            ctx.fillRect(player.x, player.y, player.w, player.h);
+
+            // Godot Logo Node
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 13px Inter, sans-serif";
+            ctx.fillText("GODOT 4.2 WebGL Scene [CharacterBody2D]", 24, 34);
+
+            requestAnimationFrame(loop);
+        }
+        loop();
+    </script>
+</body>
+</html>
+"""
+    }
+
+    // MARK: - 3. Phaser 3 Arcade Game Engine
 
     private func generatePhaser3GameHtml(title: String) -> String {
         return """
@@ -283,21 +479,16 @@ int main() {
             constructor() { super('MainScene'); }
 
             preload() {
-                // Generate procedural vector textures
                 const g = this.make.graphics({ x: 0, y: 0, add: false });
-                
-                // Player texture
                 g.fillStyle(0x6366f1, 1);
                 g.fillRoundedRect(0, 0, 32, 32, 6);
                 g.generateTexture('player', 32, 32);
 
-                // Coin texture
                 g.clear();
                 g.fillStyle(0xf59e0b, 1);
                 g.fillCircle(12, 12, 12);
                 g.generateTexture('coin', 24, 24);
 
-                // Platform texture
                 g.clear();
                 g.fillStyle(0x1e293b, 1);
                 g.fillRoundedRect(0, 0, 200, 20, 4);
@@ -308,20 +499,17 @@ int main() {
                 this.score = 0;
                 this.scoreText = this.add.text(20, 20, 'STAR COINS: 0', { fontSize: '16px', fontStyle: 'bold', fill: '#f59e0b' });
 
-                // Platforms
                 this.platforms = this.physics.add.staticGroup();
                 this.platforms.create(400, 470, 'platform').setScale(4, 1).refreshBody();
                 this.platforms.create(200, 340, 'platform');
                 this.platforms.create(600, 260, 'platform');
                 this.platforms.create(350, 160, 'platform');
 
-                // Player
                 this.player = this.physics.add.sprite(100, 400, 'player');
                 this.player.setBounce(0.15);
                 this.player.setCollideWorldBounds(true);
                 this.player.body.setGravityY(700);
 
-                // Coins
                 this.coins = this.physics.add.group({
                     key: 'coin',
                     repeat: 7,
@@ -333,12 +521,10 @@ int main() {
                     coin.setCollideWorldBounds(true);
                 });
 
-                // Colliders
                 this.physics.add.collider(this.player, this.platforms);
                 this.physics.add.collider(this.coins, this.platforms);
                 this.physics.add.overlap(this.player, this.coins, this.collectCoin, null, this);
 
-                // Input
                 this.cursors = this.input.keyboard.createCursorKeys();
             }
 
@@ -384,7 +570,7 @@ int main() {
 """
     }
 
-    // MARK: - 3. Kaboom.js 2D Retro Game Engine
+    // MARK: - 4. Kaboom.js 2D Retro Game Engine
 
     private func generateKaboomGameHtml(title: String) -> String {
         return """
@@ -409,7 +595,6 @@ int main() {
 
         setGravity(1200);
 
-        // Ground
         add([
             rect(800, 48),
             pos(0, 432),
@@ -418,11 +603,9 @@ int main() {
             color(30, 41, 59)
         ]);
 
-        // Platforms
         add([rect(180, 20), pos(150, 300), area(), body({ isStatic: true }), color(51, 65, 85)]);
         add([rect(180, 20), pos(450, 200), area(), body({ isStatic: true }), color(51, 65, 85)]);
 
-        // Player
         const player = add([
             rect(32, 32),
             pos(80, 200),
@@ -432,14 +615,12 @@ int main() {
             "player"
         ]);
 
-        // Controls
         onKeyDown("left", () => player.move(-250, 0));
         onKeyDown("right", () => player.move(250, 0));
         onKeyPress("space", () => {
             if (player.isGrounded()) player.jump(600);
         });
 
-        // Coins
         for (let i = 0; i < 5; i++) {
             add([
                 circle(10),
@@ -468,7 +649,7 @@ int main() {
 """
     }
 
-    // MARK: - 4. Pixi.js 2D WebGL Engine
+    // MARK: - 5. Pixi.js 2D WebGL Engine
 
     private func generatePixiJsHtml(title: String) -> String {
         return """
@@ -534,7 +715,7 @@ int main() {
 """
     }
 
-    // MARK: - 5. Babylon.js 3D PBR Game Engine
+    // MARK: - 6. Babylon.js 3D PBR Game Engine
 
     private func generateBabylon3dGameHtml(title: String) -> String {
         return """
@@ -574,7 +755,6 @@ int main() {
             const pointLight = new BABYLON.PointLight("pointLight", new BABYLON.Vector3(3, 4, 3), scene);
             pointLight.diffuse = new BABYLON.Color3(0.06, 0.73, 0.83);
 
-            // Torus Knot
             const torus = BABYLON.MeshBuilder.CreateTorusKnot("knot", { radius: 1.5, tube: 0.4, radialSegments: 128, tubularSegments: 64 }, scene);
             const mat = new BABYLON.StandardMaterial("mat", scene);
             mat.diffuseColor = new BABYLON.Color3(0.06, 0.73, 0.83);
@@ -599,7 +779,7 @@ int main() {
 """
     }
 
-    // MARK: - 6. Python 3 & Pyodide WASM Data Science Lab
+    // MARK: - 7. Python 3 & Pyodide WASM Data Science Lab
 
     private func generatePythonDataLabHtml(title: String) -> String {
         let pyScript = "import math\\n\\ndef calculate_stats():\\n    data = [12, 45, 67, 89, 23, 56, 91, 34, 78, 90]\\n    mean = sum(data) / len(data)\\n    variance = sum((x - mean) ** 2 for x in data) / len(data)\\n    return { 'count': len(data), 'mean': round(mean, 2), 'variance': round(variance, 2) }\\n\\nprint('Python calculation complete:')\\nprint(calculate_stats())"
@@ -688,7 +868,7 @@ int main() {
 """
     }
 
-    // MARK: - 7. React 18 & Standalone JSX Application
+    // MARK: - 8. React 18 & Standalone JSX Application
 
     private func generateReact18AppHtml(title: String, prompt: String) -> String {
         return """
@@ -816,7 +996,7 @@ int main() {
 """
     }
 
-    // MARK: - 8. Vue 3 Composition API Application
+    // MARK: - 9. Vue 3 Composition API Application
 
     private func generateVue3AppHtml(title: String, prompt: String) -> String {
         return """
@@ -895,7 +1075,7 @@ int main() {
 """
     }
 
-    // MARK: - 9. SQLite WASM In-Browser Relational Database
+    // MARK: - 10. SQLite WASM In-Browser Relational Database
 
     private func generateSqliteWasmHtml(title: String) -> String {
         let sqlSeed = "CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, name TEXT, role TEXT, balance REAL);\\nINSERT INTO users VALUES (1, 'Alice Vance', 'Architect', 4500.0);\\nINSERT INTO users VALUES (2, 'Bob Stone', 'Engineer', 3800.0);\\nINSERT INTO users VALUES (3, 'Charlie Day', 'Security Lead', 5200.0);\\nSELECT * FROM users;"
@@ -985,7 +1165,7 @@ int main() {
 """
     }
 
-    // MARK: - 10. Transformers.js In-Browser Local AI/ML
+    // MARK: - 11. Transformers.js In-Browser Local AI/ML
 
     private func generateLocalAiMlHtml(title: String) -> String {
         return """
@@ -1045,7 +1225,7 @@ int main() {
 """
     }
 
-    // MARK: - 11. Three.js 3D & Physics Simulation
+    // MARK: - 12. Three.js 3D & Physics Simulation
 
     private func generateThreeJs3dHtml(title: String) -> String {
         return """
@@ -1111,7 +1291,7 @@ int main() {
 """
     }
 
-    // MARK: - 12. GraphQL Visual Studio & Apollo Schema
+    // MARK: - 13. GraphQL Visual Studio & Apollo Schema
 
     private func generateGraphQLStudioHtml(title: String) -> String {
         let gqlDoc = "query GetEnterpriseData {\\n  products(limit: 5) {\\n    id\\n    name\\n    status\\n    throughput\\n  }\\n  systemHealth {\\n    uptime\\n    latencyMs\\n  }\\n}"
@@ -1179,7 +1359,7 @@ int main() {
 """
     }
 
-    // MARK: - 13. 2D Arcade Game
+    // MARK: - 14. 2D Arcade Game
 
     private func generateArcadeGameHtml(title: String) -> String {
         return """
@@ -1276,7 +1456,7 @@ int main() {
 """
     }
 
-    // MARK: - 14. Data Dashboard
+    // MARK: - 15. Data Dashboard
 
     private func generateDashboardHtml(title: String) -> String {
         return """
@@ -1326,7 +1506,7 @@ int main() {
 """
     }
 
-    // MARK: - 15. API Specification
+    // MARK: - 16. API Specification
 
     private func generateApiDocumentationHtml(title: String, endpoints: [ApiEndpointSpec]) -> String {
         return """

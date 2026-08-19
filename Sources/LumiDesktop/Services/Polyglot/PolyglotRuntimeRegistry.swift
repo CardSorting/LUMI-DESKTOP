@@ -20,9 +20,7 @@ public final class PolyglotRuntimeRegistry: Sendable {
             name: "Raylib 5.0 & C++ WASM",
             language: "C++ 20 / WebAssembly",
             framework: "Raylib 5.0 + WebGL2 Canvas",
-            headerScriptTags: """
-            <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-            """,
+            headerScriptTags: "",
             wasmDependencies: ["raylib_app.wasm"],
             description: "High-performance C++ game programming substrate with Raylib graphics, audio, and physics pipelines"
         ),
@@ -36,6 +34,15 @@ public final class PolyglotRuntimeRegistry: Sendable {
             """,
             wasmDependencies: [],
             description: "World-class 2D game framework featuring arcade physics, tilemaps, particle emitters, and sound"
+        ),
+        "godot_web": PolyglotRuntimeConfig(
+            id: "godot_web",
+            name: "Godot 4 WebGL Engine",
+            language: "GDScript / C++ WASM",
+            framework: "Godot 4 Web Node Graph",
+            headerScriptTags: "",
+            wasmDependencies: ["godot.wasm"],
+            description: "Industry-standard open-source game engine with Node hierarchy, GDScript logic, and WebGL2 rendering"
         ),
         "kaboom_game": PolyglotRuntimeConfig(
             id: "kaboom_game",
@@ -161,6 +168,8 @@ public final class PolyglotRuntimeRegistry: Sendable {
 
         if lower.contains("raylib") || lower.contains("c++") || archetype == .raylibCpp {
             return runtimes["raylib_cpp"]!
+        } else if lower.contains("godot") || archetype == .godotWeb {
+            return runtimes["godot_web"]!
         } else if lower.contains("phaser") || archetype == .phaserGame {
             return runtimes["phaser_game"]!
         } else if lower.contains("kaboom") || archetype == .kaboomGame {

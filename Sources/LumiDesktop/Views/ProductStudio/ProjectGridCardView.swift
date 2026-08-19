@@ -1,7 +1,7 @@
 import SwiftUI
 import AppKit
 
-/// Individual Project Card in the Responsive Array Grid with Rich Actions Dock.
+/// Individual Project Card in the Responsive Array Grid with Rich Actions Dock, Difficulty Badge, and Game Indicators.
 public struct ProjectGridCardView: View {
     let project: ProductProject
     let isActive: Bool
@@ -14,7 +14,7 @@ public struct ProjectGridCardView: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            // Top Bar: Archetype Icon Pill + Status Glow + Active Badge
+            // Top Bar: Archetype Icon Pill + Difficulty Pill + Active Badge
             HStack(spacing: 6) {
                 // Archetype Badge
                 HStack(spacing: 5) {
@@ -28,6 +28,9 @@ public struct ProjectGridCardView: View {
                 .padding(.vertical, 3)
                 .background(Capsule().fill(archetypeColor.opacity(0.12)))
                 .overlay(Capsule().stroke(archetypeColor.opacity(0.3), lineWidth: 0.8))
+
+                // Difficulty Pill
+                difficultyBadge(project.techStack.difficulty)
 
                 Spacer()
 
@@ -65,7 +68,7 @@ public struct ProjectGridCardView: View {
 
             // Tech Stack Badge Pill
             HStack(spacing: 4) {
-                Image(systemName: "cpu")
+                Image(systemName: project.archetype.isGameEngine ? "gamecontroller.fill" : "cpu")
                     .font(.system(size: 9))
                 Text(project.techStack.primaryFramework)
                     .font(.system(size: 10, weight: .medium))
@@ -80,11 +83,19 @@ public struct ProjectGridCardView: View {
 
             // Architecture Metrics Pill Bar
             HStack(spacing: 12) {
-                HStack(spacing: 4) {
-                    Image(systemName: "network")
-                        .font(.system(size: 9))
-                    Text("\(project.endpoints.count) APIs")
-                        .font(.system(size: 10, weight: .medium))
+                if project.archetype.isGameEngine {
+                    HStack(spacing: 4) {
+                        Circle().fill(LumiTheme.chatGptGreen).frame(width: 5, height: 5)
+                        Text("60 FPS Canvas")
+                            .font(.system(size: 10, weight: .medium))
+                    }
+                } else {
+                    HStack(spacing: 4) {
+                        Image(systemName: "network")
+                            .font(.system(size: 9))
+                        Text("\(project.endpoints.count) APIs")
+                            .font(.system(size: 10, weight: .medium))
+                    }
                 }
 
                 HStack(spacing: 4) {
@@ -106,12 +117,12 @@ public struct ProjectGridCardView: View {
 
             // Bottom Actions Dock (Switch, Browser, Finder, Delete)
             HStack(spacing: 6) {
-                // Primary Switch / Launch Button
+                // Primary Play / Launch Button
                 Button(action: onSelect) {
                     HStack(spacing: 4) {
-                        Image(systemName: isActive ? "checkmark.circle.fill" : "bolt.fill")
+                        Image(systemName: isActive ? "checkmark.circle.fill" : (project.archetype.isGameEngine ? "play.fill" : "bolt.fill"))
                             .font(.system(size: 10, weight: .bold))
-                        Text(isActive ? "Loaded" : "Launch")
+                        Text(isActive ? "Loaded" : (project.archetype.isGameEngine ? "Play Now" : "Launch"))
                             .font(.system(size: 11, weight: .bold))
                     }
                     .foregroundColor(isActive ? LumiTheme.chatGptGreen : Color.white)
@@ -186,9 +197,33 @@ public struct ProjectGridCardView: View {
         }
     }
 
+    private func difficultyBadge(_ diff: ProductDifficultyLevel) -> some View {
+        let color = colorForDifficulty(diff)
+        return HStack(spacing: 3) {
+            Circle()
+                .fill(color)
+                .frame(width: 5, height: 5)
+            Text(diff.rawValue)
+                .font(.system(size: 9, weight: .semibold))
+                .foregroundColor(color)
+        }
+        .padding(.horizontal, 6)
+        .padding(.vertical, 2.5)
+        .background(Capsule().fill(color.opacity(0.12)))
+    }
+
+    private func colorForDifficulty(_ diff: ProductDifficultyLevel) -> Color {
+        switch diff {
+        case .beginner: return LumiTheme.chatGptGreen
+        case .intermediate: return Color.orange
+        case .advanced: return Color.purple
+        }
+    }
+
     private var archetypeColor: Color {
         switch project.archetype {
         case .raylibCpp: return Color.red
+        case .godotWeb: return Color.blue
         case .phaserGame: return Color.indigo
         case .kaboomGame: return Color.green
         case .pixiJs: return Color.cyan

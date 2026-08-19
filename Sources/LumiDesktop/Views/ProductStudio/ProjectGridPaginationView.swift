@@ -1,5 +1,17 @@
 import SwiftUI
 
+public enum ProjectViewMode: String, CaseIterable {
+    case grid = "Visual Grid"
+    case list = "Compact List"
+
+    public var icon: String {
+        switch self {
+        case .grid: return "square.grid.2x2.fill"
+        case .list: return "list.bullet"
+        }
+    }
+}
+
 public enum ProjectSortOption: String, CaseIterable {
     case newest = "Newest First"
     case oldest = "Oldest First"
@@ -8,14 +20,16 @@ public enum ProjectSortOption: String, CaseIterable {
 }
 
 public enum ProjectCategoryFilter: String, CaseIterable {
-    case all = "All Projects"
-    case games = "🎮 Game Engines"
-    case web = "🌐 Web & SaaS"
-    case dataAi = "🐍 Python & AI"
+    case all = "All Templates"
+    case actionArcade = "🎮 Action & Arcade"
+    case physics3d = "🚀 3D & Physics"
+    case retro2d = "👾 Retro 2D"
+    case dataAi = "🧠 Python & AI"
+    case webSaas = "🌐 Web & SaaS"
     case apisDb = "🗄️ APIs & DBs"
 }
 
-/// Project Array Grid Navigation & Selection Gallery with Multi-Page Pagination and Quick-Start Templates.
+/// World-Class Game Studio & Software Template Gallery inspired by Unity Hub and Apple App Store.
 public struct ProjectGridPaginationView: View {
     @ObservedObject var sandboxEngine: UniversalSandboxEngine
     let onSelectProject: (ProductProject) -> Void
@@ -24,15 +38,14 @@ public struct ProjectGridPaginationView: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var searchQuery: String = ""
     @State private var selectedCategory: ProjectCategoryFilter = .all
-    @State private var selectedArchetype: ProductArchetype? = nil
+    @State private var viewMode: ProjectViewMode = .grid
     @State private var sortOption: ProjectSortOption = .newest
     @State private var currentPage: Int = 1
     @State private var itemsPerPage: Int = 6
-    @State private var targetPageInput: String = ""
     @State private var newProjectPrompt: String = ""
 
     private let columns = [
-        GridItem(.adaptive(minimum: 260, maximum: 380), spacing: 16)
+        GridItem(.adaptive(minimum: 270, maximum: 390), spacing: 16)
     ]
 
     public var body: some View {
@@ -42,28 +55,28 @@ public struct ProjectGridPaginationView: View {
 
             Divider().opacity(0.3)
 
-            // Quick-Start Template Drawer
-            quickStartTemplateBar
+            // Hero Spotlight Featured Template Banner
+            heroSpotlightBanner
                 .padding(.horizontal, 20)
-                .padding(.vertical, 8)
-                .background(colorScheme == .dark ? Color(red: 0.11, green: 0.11, blue: 0.13) : Color(red: 0.96, green: 0.96, blue: 0.98))
+                .padding(.vertical, 10)
+                .background(colorScheme == .dark ? Color(red: 0.11, green: 0.11, blue: 0.14) : Color(red: 0.95, green: 0.95, blue: 0.97))
 
             Divider().opacity(0.2)
 
-            // Search, Category Filters & Sort Controls
+            // Search, Category Filters, View Switcher & Sort Controls
             filterAndSortDock
                 .padding(.horizontal, 20)
                 .padding(.vertical, 10)
 
             Divider().opacity(0.2)
 
-            // Main Grid Content with Smooth Transitions
+            // Main Content Area (Grid or Compact List)
             ScrollView {
                 VStack(spacing: 16) {
                     if paginatedProjects.isEmpty {
                         emptyStateView
                             .frame(maxWidth: .infinity, minHeight: 280)
-                    } else {
+                    } else if viewMode == .grid {
                         LazyVGrid(columns: columns, spacing: 16) {
                             ForEach(paginatedProjects) { project in
                                 ProjectGridCardView(
@@ -84,6 +97,11 @@ public struct ProjectGridPaginationView: View {
                         }
                         .padding(.horizontal, 20)
                         .padding(.top, 14)
+                    } else {
+                        // Compact List Table View
+                        compactListView
+                            .padding(.horizontal, 20)
+                            .padding(.top, 14)
                     }
                 }
                 .padding(.bottom, 20)
@@ -97,28 +115,45 @@ public struct ProjectGridPaginationView: View {
                 .padding(.vertical, 10)
                 .background(colorScheme == .dark ? Color(red: 0.12, green: 0.12, blue: 0.14) : Color(red: 0.96, green: 0.96, blue: 0.98))
         }
-        .frame(minWidth: 760, idealWidth: 920, maxWidth: 1180, minHeight: 580, idealHeight: 680)
+        .frame(minWidth: 820, idealWidth: 980, maxWidth: 1200, minHeight: 620, idealHeight: 740)
         .background(colorScheme == .dark ? Color(red: 0.09, green: 0.09, blue: 0.11) : Color(red: 0.98, green: 0.98, blue: 0.99))
     }
 
-    // MARK: - Subviews
+    // MARK: - Header Bar
 
     private var headerBar: some View {
         HStack(spacing: 12) {
-            Image(systemName: "square.grid.2x2.fill")
-                .font(.system(size: 16, weight: .bold))
+            Image(systemName: "gamecontroller.fill")
+                .font(.system(size: 17, weight: .bold))
                 .foregroundColor(LumiTheme.chatGptGreen)
 
             VStack(alignment: .leading, spacing: 1) {
-                Text("Universal Software & Game Template Gallery")
+                Text("Universal Game & Software Foundry")
                     .font(.system(size: 16, weight: .bold))
                     .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
-                Text("Select, scaffold, and navigate across any game framework, language, or runtime")
+                Text("Scaffold, preview, and play across industry-standard game frameworks and polyglot runtimes")
                     .font(.system(size: 11))
                     .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
             }
 
             Spacer()
+
+            // View Mode Switcher
+            HStack(spacing: 2) {
+                ForEach(ProjectViewMode.allCases, id: \.self) { mode in
+                    Button(action: { withAnimation(LumiTheme.quickSpring) { viewMode = mode } }) {
+                        Image(systemName: mode.icon)
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundColor(viewMode == mode ? LumiTheme.chatGptGreen : LumiTheme.textSecondary(for: colorScheme))
+                            .frame(width: 26, height: 24)
+                            .background(RoundedRectangle(cornerRadius: 6).fill(viewMode == mode ? LumiTheme.chatGptGreen.opacity(0.15) : Color.clear))
+                    }
+                    .buttonStyle(.plain)
+                    .help(mode.rawValue)
+                }
+            }
+            .padding(2)
+            .background(RoundedRectangle(cornerRadius: 8).fill(colorScheme == .dark ? Color.white.opacity(0.04) : Color.black.opacity(0.03)))
 
             // Close Button
             Button(action: onClose) {
@@ -133,47 +168,56 @@ public struct ProjectGridPaginationView: View {
         .background(colorScheme == .dark ? Color(red: 0.12, green: 0.12, blue: 0.14) : Color.white)
     }
 
-    // MARK: - Quick-Start Template Drawer
+    // MARK: - Hero Spotlight Banner (Unity Hub / App Store Inspired)
 
-    private var quickStartTemplateBar: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+    private var heroSpotlightBanner: some View {
+        HStack(spacing: 16) {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 6) {
+                    Text("FEATURED GAME ENGINE STARTERS")
+                        .font(.system(size: 9, weight: .black))
+                        .foregroundColor(LumiTheme.chatGptGreen)
+                    Circle().fill(LumiTheme.chatGptGreen).frame(width: 4, height: 4)
+                    Text("1-CLICK INSTANT SCAFFOLD")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+                }
+
+                Text("Build & Play Without Limits")
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
+
+                Text("Raylib 5.0 C++ · Phaser 3 Platformer · Godot 4 Web · Three.js 3D · Python Pyodide")
+                    .font(.system(size: 11))
+                    .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
+            }
+
+            Spacer()
+
+            // 1-Click Launch Buttons
             HStack(spacing: 8) {
-                Text("QUICK-LAUNCH:")
-                    .font(.system(size: 9, weight: .bold))
-                    .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
-                    .padding(.trailing, 2)
-
-                templateLaunchButton(title: "Raylib C++", icon: "gamecontroller.fill", color: .red, prompt: "Raylib 5.0 C++ Space Defender")
-                templateLaunchButton(title: "Phaser 3", icon: "sparkles.tv.fill", color: .indigo, prompt: "Phaser 3 Star Collector Platformer")
-                templateLaunchButton(title: "Kaboom 2D", icon: "play.rectangle.on.rectangle.fill", color: .green, prompt: "Kaboom.js 2D Retro Dungeon Game")
-                templateLaunchButton(title: "Pixi.js WebGL", icon: "wand.and.stars", color: .cyan, prompt: "Pixi.js 2D WebGL Particle Arena")
-                templateLaunchButton(title: "Babylon 3D", icon: "cube.fill", color: .teal, prompt: "Babylon.js 3D PBR Solar Simulation")
-                templateLaunchButton(title: "React 18 SaaS", icon: "atom", color: .blue, prompt: "React 18 Enterprise SaaS Platform")
-                templateLaunchButton(title: "Python Pyodide", icon: "terminal.fill", color: .indigo, prompt: "Python 3 & Pandas Scientific Notebook")
-                templateLaunchButton(title: "SQLite WASM", icon: "cylinder.split.1x2.fill", color: .orange, prompt: "SQLite WASM Relational Database")
-                templateLaunchButton(title: "GraphQL Studio", icon: "hexagon.fill", color: .pink, prompt: "GraphQL Apollo Microservice Studio")
+                heroStarterPill(title: "⚡ Raylib C++", color: .red, prompt: "Raylib 5.0 C++ Space Arena")
+                heroStarterPill(title: "✨ Phaser 3", color: .indigo, prompt: "Phaser 3 Star Collector Arcade Game")
+                heroStarterPill(title: "🤖 Godot 4", color: .blue, prompt: "Godot 4 WebGL Platformer Arena")
+                heroStarterPill(title: "🕹️ Kaboom 2D", color: .green, prompt: "Kaboom.js 2D Retro Dungeon")
             }
         }
     }
 
-    private func templateLaunchButton(title: String, icon: String, color: Color, prompt: String) -> some View {
+    private func heroStarterPill(title: String, color: Color, prompt: String) -> some View {
         Button(action: {
             withAnimation(LumiTheme.quickSpring) {
                 let created = sandboxEngine.createProductFromPrompt(prompt)
                 onSelectProject(created)
             }
         }) {
-            HStack(spacing: 5) {
-                Image(systemName: icon)
-                    .font(.system(size: 10))
-                Text(title)
-                    .font(.system(size: 11, weight: .semibold))
-            }
-            .foregroundColor(color)
-            .padding(.horizontal, 9)
-            .padding(.vertical, 4)
-            .background(Capsule().fill(color.opacity(0.12)))
-            .overlay(Capsule().stroke(color.opacity(0.3), lineWidth: 0.8))
+            Text(title)
+                .font(.system(size: 11, weight: .bold))
+                .foregroundColor(color)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(Capsule().fill(color.opacity(0.14)))
+                .overlay(Capsule().stroke(color.opacity(0.35), lineWidth: 0.8))
         }
         .buttonStyle(.plain)
     }
@@ -261,7 +305,7 @@ public struct ProjectGridPaginationView: View {
                 .fixedSize()
             }
 
-            // Row 2: Category Filter Chips
+            // Row 2: Genre Category Filter Chips
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     ForEach(ProjectCategoryFilter.allCases, id: \.self) { cat in
@@ -289,11 +333,61 @@ public struct ProjectGridPaginationView: View {
         }
     }
 
+    // MARK: - Compact List View
+
+    private var compactListView: some View {
+        VStack(spacing: 4) {
+            ForEach(paginatedProjects) { project in
+                HStack(spacing: 12) {
+                    Image(systemName: project.archetype.systemIcon)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(LumiTheme.chatGptGreen)
+                        .frame(width: 20)
+
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(project.name)
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
+                        Text(project.techStack.primaryFramework)
+                            .font(.system(size: 10))
+                            .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
+                    }
+
+                    Spacer()
+
+                    // Port badge
+                    Text(":\(project.localServerPort)")
+                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+
+                    // Launch Button
+                    Button(action: {
+                        sandboxEngine.selectProject(id: project.id)
+                        onSelectProject(project)
+                    }) {
+                        Text(project.id == sandboxEngine.activeProject?.id ? "Active" : "Launch")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundColor(project.id == sandboxEngine.activeProject?.id ? LumiTheme.chatGptGreen : Color.white)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 4)
+                            .background(Capsule().fill(project.id == sandboxEngine.activeProject?.id ? LumiTheme.chatGptGreen.opacity(0.15) : LumiTheme.chatGptGreen))
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(colorScheme == .dark ? Color.white.opacity(0.03) : Color.black.opacity(0.02))
+                )
+            }
+        }
+    }
+
     // MARK: - Advanced Pagination Bar
 
     private var paginationBar: some View {
         HStack(spacing: 12) {
-            // Stats Label
             let total = filteredProjects.count
             let startIdx = total == 0 ? 0 : (currentPage - 1) * itemsPerPage + 1
             let endIdx = min(currentPage * itemsPerPage, total)
@@ -301,7 +395,6 @@ public struct ProjectGridPaginationView: View {
                 .font(.system(size: 11, weight: .medium))
                 .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
 
-            // Page Size Selector
             Menu {
                 Button("6 per page") { itemsPerPage = 6; currentPage = 1 }
                 Button("12 per page") { itemsPerPage = 12; currentPage = 1 }
@@ -319,9 +412,7 @@ public struct ProjectGridPaginationView: View {
 
             Spacer()
 
-            // Page Navigation Controls
             HStack(spacing: 5) {
-                // Previous Button
                 Button(action: {
                     if currentPage > 1 {
                         withAnimation(LumiTheme.quickSpring) { currentPage -= 1 }
@@ -341,7 +432,6 @@ public struct ProjectGridPaginationView: View {
                 .disabled(currentPage <= 1)
                 .opacity(currentPage <= 1 ? 0.4 : 1.0)
 
-                // Page Pills
                 ForEach(1...totalPages, id: \.self) { page in
                     Button(action: {
                         withAnimation(LumiTheme.quickSpring) { currentPage = page }
@@ -358,7 +448,6 @@ public struct ProjectGridPaginationView: View {
                     .buttonStyle(.plain)
                 }
 
-                // Next Button
                 Button(action: {
                     if currentPage < totalPages {
                         withAnimation(LumiTheme.quickSpring) { currentPage += 1 }
@@ -408,21 +497,23 @@ public struct ProjectGridPaginationView: View {
     private var filteredProjects: [ProductProject] {
         var list = sandboxEngine.allProjects
 
-        // Category Filter
         switch selectedCategory {
         case .all:
             break
-        case .games:
-            list = list.filter { $0.archetype.isGameEngine }
-        case .web:
-            list = list.filter { $0.archetype == .reactApp || $0.archetype == .vueApp || $0.archetype == .fullStackWeb }
+        case .actionArcade:
+            list = list.filter { $0.archetype == .raylibCpp || $0.archetype == .phaserGame || $0.archetype == .arcade2d }
+        case .physics3d:
+            list = list.filter { $0.archetype == .game3d || $0.archetype == .babylon3d || $0.archetype == .godotWeb }
+        case .retro2d:
+            list = list.filter { $0.archetype == .kaboomGame || $0.archetype == .pixiJs }
         case .dataAi:
             list = list.filter { $0.archetype == .pythonDataScience || $0.archetype == .localAiMl }
+        case .webSaas:
+            list = list.filter { $0.archetype == .reactApp || $0.archetype == .vueApp || $0.archetype == .fullStackWeb }
         case .apisDb:
             list = list.filter { $0.archetype == .sqliteDatabase || $0.archetype == .graphQLApi || $0.archetype == .apiService || $0.archetype == .dataDashboard }
         }
 
-        // Search Query
         let q = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         if !q.isEmpty {
             list = list.filter {
@@ -434,7 +525,6 @@ public struct ProjectGridPaginationView: View {
             }
         }
 
-        // Sorting
         switch sortOption {
         case .newest:
             list.sort { $0.createdAt > $1.createdAt }
@@ -465,12 +555,16 @@ public struct ProjectGridPaginationView: View {
         switch cat {
         case .all:
             return sandboxEngine.allProjects.count
-        case .games:
-            return sandboxEngine.allProjects.filter { $0.archetype.isGameEngine }.count
-        case .web:
-            return sandboxEngine.allProjects.filter { $0.archetype == .reactApp || $0.archetype == .vueApp || $0.archetype == .fullStackWeb }.count
+        case .actionArcade:
+            return sandboxEngine.allProjects.filter { $0.archetype == .raylibCpp || $0.archetype == .phaserGame || $0.archetype == .arcade2d }.count
+        case .physics3d:
+            return sandboxEngine.allProjects.filter { $0.archetype == .game3d || $0.archetype == .babylon3d || $0.archetype == .godotWeb }.count
+        case .retro2d:
+            return sandboxEngine.allProjects.filter { $0.archetype == .kaboomGame || $0.archetype == .pixiJs }.count
         case .dataAi:
             return sandboxEngine.allProjects.filter { $0.archetype == .pythonDataScience || $0.archetype == .localAiMl }.count
+        case .webSaas:
+            return sandboxEngine.allProjects.filter { $0.archetype == .reactApp || $0.archetype == .vueApp || $0.archetype == .fullStackWeb }.count
         case .apisDb:
             return sandboxEngine.allProjects.filter { $0.archetype == .sqliteDatabase || $0.archetype == .graphQLApi || $0.archetype == .apiService || $0.archetype == .dataDashboard }.count
         }
