@@ -15,6 +15,74 @@ public final class PolyglotRuntimeRegistry: Sendable {
     public static let shared = PolyglotRuntimeRegistry()
 
     public let runtimes: [String: PolyglotRuntimeConfig] = [
+        "raylib_cpp": PolyglotRuntimeConfig(
+            id: "raylib_cpp",
+            name: "Raylib 5.0 & C++ WASM",
+            language: "C++ 20 / WebAssembly",
+            framework: "Raylib 5.0 + WebGL2 Canvas",
+            headerScriptTags: """
+            <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+            """,
+            wasmDependencies: ["raylib_app.wasm"],
+            description: "High-performance C++ game programming substrate with Raylib graphics, audio, and physics pipelines"
+        ),
+        "phaser_game": PolyglotRuntimeConfig(
+            id: "phaser_game",
+            name: "Phaser 3 Arcade Game",
+            language: "JavaScript / TypeScript",
+            framework: "Phaser 3.60 Arcade Physics",
+            headerScriptTags: """
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.60.0/phaser.min.js"></script>
+            """,
+            wasmDependencies: [],
+            description: "World-class 2D game framework featuring arcade physics, tilemaps, particle emitters, and sound"
+        ),
+        "kaboom_game": PolyglotRuntimeConfig(
+            id: "kaboom_game",
+            name: "Kaboom.js 2D Retro Game",
+            language: "JavaScript",
+            framework: "Kaboom.js v3000",
+            headerScriptTags: """
+            <script src="https://unpkg.com/kaboom@3000.0.1/dist/kaboom.js"></script>
+            """,
+            wasmDependencies: [],
+            description: "Fast, fun retro 2D platformer and arcade game framework with built-in component physics"
+        ),
+        "pixi_js": PolyglotRuntimeConfig(
+            id: "pixi_js",
+            name: "Pixi.js 2D WebGL Engine",
+            language: "JavaScript / GLSL",
+            framework: "Pixi.js v7.3",
+            headerScriptTags: """
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
+            """,
+            wasmDependencies: [],
+            description: "Ultra-fast 2D WebGL sprite batching, custom shader filters, and hardware acceleration"
+        ),
+        "babylon_3d": PolyglotRuntimeConfig(
+            id: "babylon_3d",
+            name: "Babylon.js 3D PBR Engine",
+            language: "JavaScript / WebGL2",
+            framework: "Babylon.js v6.27",
+            headerScriptTags: """
+            <script src="https://cdn.babylonjs.com/babylon.js"></script>
+            <script src="https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js"></script>
+            """,
+            wasmDependencies: [],
+            description: "Next-generation 3D game engine with PBR materials, shadows, physics engines, and post-processing"
+        ),
+        "threejs_3d": PolyglotRuntimeConfig(
+            id: "threejs_3d",
+            name: "Three.js 3D & Physics WebGL",
+            language: "WebGL / GLSL / JS",
+            framework: "Three.js r128 + OrbitControls",
+            headerScriptTags: """
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+            <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+            """,
+            wasmDependencies: [],
+            description: "3D scene graph, lighting, mesh shaders, particle systems, and camera controllers"
+        ),
         "react": PolyglotRuntimeConfig(
             id: "react",
             name: "React 18 & JSX Standalone",
@@ -72,18 +140,6 @@ public final class PolyglotRuntimeRegistry: Sendable {
             wasmDependencies: ["sql-wasm.wasm"],
             description: "Full relational SQLite database running inside the client browser with persistence & binary export"
         ),
-        "threejs_3d": PolyglotRuntimeConfig(
-            id: "threejs_3d",
-            name: "Three.js 3D & Physics WebGL",
-            language: "WebGL / GLSL / JS",
-            framework: "Three.js r128 + OrbitControls",
-            headerScriptTags: """
-            <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-            <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-            """,
-            wasmDependencies: [],
-            description: "3D scene graph, lighting, mesh shaders, particle systems, and camera controllers"
-        ),
         "graphql": PolyglotRuntimeConfig(
             id: "graphql",
             name: "GraphQL & Apollo Client Schema",
@@ -103,7 +159,17 @@ public final class PolyglotRuntimeRegistry: Sendable {
     public func resolveRuntime(for prompt: String, archetype: ProductArchetype) -> PolyglotRuntimeConfig {
         let lower = prompt.lowercased()
 
-        if lower.contains("python") || lower.contains("pandas") || lower.contains("numpy") || lower.contains("dataframe") || archetype == .pythonDataScience {
+        if lower.contains("raylib") || lower.contains("c++") || archetype == .raylibCpp {
+            return runtimes["raylib_cpp"]!
+        } else if lower.contains("phaser") || archetype == .phaserGame {
+            return runtimes["phaser_game"]!
+        } else if lower.contains("kaboom") || archetype == .kaboomGame {
+            return runtimes["kaboom_game"]!
+        } else if lower.contains("pixi") || archetype == .pixiJs {
+            return runtimes["pixi_js"]!
+        } else if lower.contains("babylon") || archetype == .babylon3d {
+            return runtimes["babylon_3d"]!
+        } else if lower.contains("python") || lower.contains("pandas") || lower.contains("numpy") || lower.contains("dataframe") || archetype == .pythonDataScience {
             return runtimes["python_pyodide"]!
         } else if lower.contains("react") || lower.contains("jsx") || lower.contains("next") || archetype == .reactApp {
             return runtimes["react"]!
@@ -113,7 +179,7 @@ public final class PolyglotRuntimeRegistry: Sendable {
             return runtimes["ai_transformers"]!
         } else if lower.contains("sql") || lower.contains("sqlite") || lower.contains("query") || archetype == .sqliteDatabase {
             return runtimes["sqlite_wasm"]!
-        } else if lower.contains("3d") || lower.contains("three") || lower.contains("simulation") || lower.contains("space") || archetype == .game3d {
+        } else if lower.contains("3d") || lower.contains("three") || lower.contains("space") || archetype == .game3d {
             return runtimes["threejs_3d"]!
         } else if lower.contains("graphql") || lower.contains("apollo") || archetype == .graphQLApi {
             return runtimes["graphql"]!

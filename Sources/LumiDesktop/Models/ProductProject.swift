@@ -1,30 +1,47 @@
 import Foundation
 
 public enum ProductArchetype: String, Codable, CaseIterable {
+    // Game Development Frameworks
+    case raylibCpp = "Raylib 5.0 & C++ WASM"
+    case phaserGame = "Phaser 3 Arcade Game"
+    case kaboomGame = "Kaboom.js 2D Retro Game"
+    case pixiJs = "Pixi.js 2D WebGL Engine"
+    case babylon3d = "Babylon.js 3D PBR Engine"
+    case game3d = "Three.js 3D & Physics Simulation"
+    case arcade2d = "2D Arcade Game & Synth Audio"
+
+    // Web & Full-Stack Apps
     case fullStackWeb = "Full-Stack Web & SaaS"
     case reactApp = "React 18 & Next.js App"
     case vueApp = "Vue 3 & Nuxt App"
+
+    // Data, AI & Relational DBs
     case pythonDataScience = "Python & Pyodide Data Lab"
     case localAiMl = "Transformers.js Local AI/ML"
     case sqliteDatabase = "SQLite WASM Relational DB"
-    case game3d = "Three.js 3D & Physics Simulation"
-    case arcade2d = "2D Arcade Game & Synth Audio"
+    case dataDashboard = "Data & BI Analytics Dashboard"
+
+    // Microservices & APIs
     case graphQLApi = "GraphQL & Apollo Microservice"
     case apiService = "REST API & Webhook Service"
-    case dataDashboard = "Data & BI Analytics Dashboard"
     case automationBot = "Automation Bot & Scraper"
     case desktopTool = "Native macOS Desktop App"
 
     public var systemIcon: String {
         switch self {
+        case .raylibCpp: return "gamecontroller.fill"
+        case .phaserGame: return "sparkles.tv.fill"
+        case .kaboomGame: return "play.rectangle.on.rectangle.fill"
+        case .pixiJs: return "wand.and.stars"
+        case .babylon3d: return "cube.fill"
+        case .game3d: return "cube.transparent.fill"
+        case .arcade2d: return "gamecontroller"
         case .fullStackWeb: return "globe.desk"
         case .reactApp: return "atom"
         case .vueApp: return "v.circle.fill"
         case .pythonDataScience: return "terminal.fill"
         case .localAiMl: return "brain.head.profile"
         case .sqliteDatabase: return "cylinder.split.1x2.fill"
-        case .game3d: return "cube.transparent.fill"
-        case .arcade2d: return "gamecontroller.fill"
         case .graphQLApi: return "hexagon.fill"
         case .apiService: return "network"
         case .dataDashboard: return "chart.bar.xaxis"
@@ -32,14 +49,23 @@ public enum ProductArchetype: String, Codable, CaseIterable {
         case .desktopTool: return "macwindow"
         }
     }
+
+    public var isGameEngine: Bool {
+        switch self {
+        case .raylibCpp, .phaserGame, .kaboomGame, .pixiJs, .babylon3d, .game3d, .arcade2d:
+            return true
+        default:
+            return false
+        }
+    }
 }
 
 public struct TechStackSpec: Hashable, Codable {
-    public var runtimeLanguage: String // "JavaScript / TypeScript", "Python 3.11 (Pyodide WASM)", "Rust WASM", "SQL"
-    public var primaryFramework: String // "React 18", "Vue 3", "Three.js", "Pyodide", "Transformers.js", "Fastify"
-    public var stylingSystem: String // "Tailwind CSS", "Custom Glassmorphism", "CSS Canvas Shaders"
+    public var runtimeLanguage: String // "C++ 20 / WASM", "JavaScript / TypeScript", "Python 3.11 (Pyodide WASM)", "SQL"
+    public var primaryFramework: String // "Raylib 5.0", "Phaser 3", "Kaboom.js", "React 18", "Vue 3", "Three.js", "Pyodide"
+    public var stylingSystem: String // "Tailwind CSS", "Custom WebGL Shaders", "Canvas Renderers"
     public var databaseEngine: String // "SQLite WASM (In-Memory / Export)", "BroccoliDB", "REST Local Mock"
-    public var wasmModules: [String] // ["pyodide.wasm", "sql-wasm.wasm", "ort-wasm.wasm"]
+    public var wasmModules: [String] // ["raylib.wasm", "pyodide.asm.wasm", "sql-wasm.wasm", "ort-wasm.wasm"]
 
     public init(
         runtimeLanguage: String = "JavaScript / TypeScript (ESM)",

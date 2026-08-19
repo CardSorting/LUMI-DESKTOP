@@ -2,7 +2,7 @@ import Foundation
 import SwiftUI
 import Network
 
-/// Universal Polyglot Sandbox Engine managing polyglot code synthesis, multi-runtime execution, and zero-trust security isolation.
+/// Universal Polyglot Sandbox Engine managing game engine synthesis, multi-runtime execution, and zero-trust security isolation.
 @MainActor
 public final class UniversalSandboxEngine: ObservableObject {
     public static let shared = UniversalSandboxEngine()
@@ -10,7 +10,7 @@ public final class UniversalSandboxEngine: ObservableObject {
     @Published public var activeProject: ProductProject? = nil
     @Published public var allProjects: [ProductProject] = []
     @Published public var isGenerating: Bool = false
-    @Published public var statusMessage: String = "Universal Polyglot Engine Online"
+    @Published public var statusMessage: String = "Universal Polyglot & Game Engine Foundry Active"
     @Published public var lastTestReport: TestSuiteReport? = nil
     @Published public var lastPerformanceReport: WebVitalsMetrics? = nil
     @Published public var lastVisualAudit: VisualAccessibilityAudit? = nil
@@ -60,7 +60,7 @@ public final class UniversalSandboxEngine: ObservableObject {
     public func selectProject(id: String) {
         if let proj = allProjects.first(where: { $0.id == id }) {
             self.activeProject = proj
-            self.statusMessage = "Active: \(proj.name) (\(proj.techStack.primaryFramework))"
+            self.statusMessage = "Active: \(proj.name) [\(proj.techStack.primaryFramework)]"
         }
     }
 
@@ -102,7 +102,7 @@ public final class UniversalSandboxEngine: ObservableObject {
         let techStack = TechStackSpec(
             runtimeLanguage: runtimeConfig.language,
             primaryFramework: runtimeConfig.framework,
-            stylingSystem: "Tailwind CSS v3",
+            stylingSystem: archetype.isGameEngine ? "Custom WebGL Shaders & Canvas" : "Tailwind CSS v3",
             databaseEngine: archetype == .sqliteDatabase ? "SQLite 3.42 WASM" : "In-Memory State Store",
             wasmModules: runtimeConfig.wasmDependencies
         )
@@ -126,7 +126,7 @@ public final class UniversalSandboxEngine: ObservableObject {
             localServerPort: port,
             localServerUrl: "http://localhost:\(port)",
             lanServerUrl: lanUrl,
-            deviceFrame: (archetype == .game3d || archetype == .arcade2d) ? .fullscreen : .desktop,
+            deviceFrame: archetype.isGameEngine ? .fullscreen : .desktop,
             endpoints: sampleEndpoints(for: archetype),
             databaseTables: dynamicTables.isEmpty ? sampleTables(for: archetype) : dynamicTables
         )
@@ -181,7 +181,17 @@ public final class UniversalSandboxEngine: ObservableObject {
 
     private func detectArchetype(from text: String) -> ProductArchetype {
         let lower = text.lowercased()
-        if lower.contains("python") || lower.contains("pandas") || lower.contains("numpy") || lower.contains("dataframe") {
+        if lower.contains("raylib") || lower.contains("c++") {
+            return .raylibCpp
+        } else if lower.contains("phaser") {
+            return .phaserGame
+        } else if lower.contains("kaboom") {
+            return .kaboomGame
+        } else if lower.contains("pixi") {
+            return .pixiJs
+        } else if lower.contains("babylon") {
+            return .babylon3d
+        } else if lower.contains("python") || lower.contains("pandas") || lower.contains("numpy") || lower.contains("dataframe") {
             return .pythonDataScience
         } else if lower.contains("vue") || lower.contains("nuxt") {
             return .vueApp
@@ -248,7 +258,7 @@ public final class UniversalSandboxEngine: ObservableObject {
                 relativePath: "index.html",
                 operation: .create,
                 content: htmlContent,
-                actorRole: "Universal Polyglot Synthesizer"
+                actorRole: "Universal Polyglot & Game Synthesizer"
             )
         } catch {
             print("⚠️ Path Boundary Guard alert: \(error.localizedDescription)")
@@ -275,7 +285,7 @@ public final class UniversalSandboxEngine: ObservableObject {
 
     private func sampleEndpoints(for archetype: ProductArchetype) -> [ApiEndpointSpec] {
         return [
-            ApiEndpointSpec(method: "GET", path: "/api/health", summary: "Polyglot health probe & WASM status", lastResponse: "{\"status\":\"healthy\",\"runtime\":\"WASM\",\"latency_ms\":0.08}"),
+            ApiEndpointSpec(method: "GET", path: "/api/health", summary: "Polyglot & Game WASM health probe", lastResponse: "{\"status\":\"healthy\",\"runtime\":\"WASM\",\"fps\":60}"),
             ApiEndpointSpec(method: "GET", path: "/api/query", summary: "Query relational database entities", lastResponse: "[{\"id\":\"rec_1\",\"name\":\"Production Engine\"}]"),
             ApiEndpointSpec(method: "POST", path: "/api/mutate", summary: "Execute mutation with schema validation", samplePayload: "{\"action\":\"sync\",\"payload\":{}}")
         ]
@@ -283,13 +293,18 @@ public final class UniversalSandboxEngine: ObservableObject {
 
     private func sampleTables(for archetype: ProductArchetype) -> [DatabaseTableSpec] {
         return [
+            DatabaseTableSpec(tableName: "highscores", rowCount: 520, columns: ["id", "player_name", "score", "level", "timestamp"]),
             DatabaseTableSpec(tableName: "users", rowCount: 1420, columns: ["id", "email", "tier", "created_at"]),
-            DatabaseTableSpec(tableName: "transactions", rowCount: 4890, columns: ["id", "amount", "status", "timestamp"]),
-            DatabaseTableSpec(tableName: "polyglot_audit", rowCount: 12050, columns: ["id", "runtime", "action", "latency_ms"])
+            DatabaseTableSpec(tableName: "game_sessions", rowCount: 4890, columns: ["id", "engine", "duration_sec", "fps_avg"])
         ]
     }
 
     private func bootstrapDefaultProjects() {
+        let _ = createProductFromPrompt("Raylib 5.0 C++ WASM Space Arena")
+        let _ = createProductFromPrompt("Phaser 3 Star Collector Arcade Game")
+        let _ = createProductFromPrompt("Kaboom.js 2D Retro Platformer")
+        let _ = createProductFromPrompt("Pixi.js WebGL Particle Storm")
+        let _ = createProductFromPrompt("Babylon.js 3D PBR Torus Simulator")
         let _ = createProductFromPrompt("React 18 Micro-SaaS Platform")
         let _ = createProductFromPrompt("Python 3 & Pandas Scientific Data Lab")
         let _ = createProductFromPrompt("Three.js 3D WebGL Orbital Simulation")

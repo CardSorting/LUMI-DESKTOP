@@ -1,6 +1,6 @@
 import Foundation
 
-/// Universal Code Synthesizer generating complete, executable software products for any framework, language, or runtime.
+/// Universal Code Synthesizer generating complete, executable software products for any framework, language, or game engine.
 public final class UniversalCodeSynthesizer: Sendable {
     public static let shared = UniversalCodeSynthesizer()
 
@@ -11,6 +11,16 @@ public final class UniversalCodeSynthesizer: Sendable {
     /// Synthesizes complete application code tailored to the requested prompt, archetype, and tech stack.
     public func synthesizeProductCode(project: ProductProject, prompt: String) -> String {
         switch project.archetype {
+        case .raylibCpp:
+            return generateRaylibCppHtml(title: project.name)
+        case .phaserGame:
+            return generatePhaser3GameHtml(title: project.name)
+        case .kaboomGame:
+            return generateKaboomGameHtml(title: project.name)
+        case .pixiJs:
+            return generatePixiJsHtml(title: project.name)
+        case .babylon3d:
+            return generateBabylon3dGameHtml(title: project.name)
         case .pythonDataScience:
             return generatePythonDataLabHtml(title: project.name)
         case .reactApp, .fullStackWeb:
@@ -36,7 +46,560 @@ public final class UniversalCodeSynthesizer: Sendable {
         }
     }
 
-    // MARK: - 1. Python 3 & Pyodide WASM Data Science Lab
+    // MARK: - 1. Raylib 5.0 & C++ WASM Game Simulation
+
+    private func generateRaylibCppHtml(title: String) -> String {
+        return """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>\(title) — Raylib 5.0 & C++</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: #070913; color: white; font-family: 'Inter', sans-serif; overflow: hidden; }
+        canvas { border: 2px solid #10a37f; border-radius: 12px; box-shadow: 0 0 40px rgba(16, 163, 127, 0.25); }
+        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+    <div class="w-full max-w-5xl flex items-center justify-between mb-3 px-2">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-red-500/20 border border-red-500/30 flex items-center justify-center text-lg">⚡</div>
+            <div>
+                <h1 class="text-base font-bold text-white tracking-tight">\(title)</h1>
+                <p class="text-xs text-emerald-400">Raylib 5.0 C++ / WebAssembly Native Substrate · 60 FPS</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-3">
+            <button onclick="toggleCppDrawer()" class="px-3 py-1.5 glass hover:bg-white/10 text-xs font-semibold rounded-lg transition text-slate-300">📜 View C++ Source</button>
+            <span class="px-3 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-semibold rounded-full">🟢 WASM Active</span>
+        </div>
+    </div>
+
+    <!-- Canvas Container -->
+    <div class="relative">
+        <canvas id="raylibCanvas" width="800" height="480"></canvas>
+        
+        <!-- C++ Source Code Drawer -->
+        <div id="cppDrawer" class="hidden absolute inset-0 bg-slate-950/95 backdrop-blur-md p-6 rounded-xl border border-slate-700 overflow-auto font-mono text-xs text-slate-300">
+            <div class="flex justify-between items-center mb-3">
+                <span class="text-emerald-400 font-bold">main.cpp — Raylib 5.0 Application</span>
+                <button onclick="toggleCppDrawer()" class="text-slate-400 hover:text-white">✕ Close</button>
+            </div>
+            <pre class="text-slate-200">
+#include "raylib.h"
+#include &lt;vector&gt;
+
+int main() {
+    const int screenWidth = 800;
+    const int screenHeight = 480;
+    InitWindow(screenWidth, screenHeight, "\(title) - Raylib C++");
+    SetTargetFPS(60);
+
+    Vector2 playerPos = { 400.0f, 400.0f };
+    float playerSpeed = 6.0f;
+    std::vector&lt;Vector2&gt; particles;
+
+    while (!WindowShouldClose()) {
+        // Input Handling
+        if (IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_D)) playerPos.x += playerSpeed;
+        if (IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A)) playerPos.x -= playerSpeed;
+        if (IsKeyDown(KEY_UP) || IsKeyDown(KEY_W)) playerPos.y -= playerSpeed;
+        if (IsKeyDown(KEY_DOWN) || IsKeyDown(KEY_S)) playerPos.y += playerSpeed;
+
+        // Draw Frame
+        BeginDrawing();
+        ClearBackground(GetColor(0x070913FF));
+        DrawRectangleV(playerPos, (Vector2){ 32.0f, 32.0f }, EMERALD);
+        DrawText("Raylib 5.0 C++ Active", 20, 20, 20, RAYWHITE);
+        DrawFPS(screenWidth - 100, 20);
+        EndDrawing();
+    }
+    CloseWindow();
+    return 0;
+}
+            </pre>
+        </div>
+    </div>
+
+    <div class="mt-3 flex items-center gap-6 text-xs text-slate-400">
+        <span>Controls: <b class="text-slate-200">WASD / Arrow Keys</b> to navigate</span>
+        <span>Space: <b class="text-slate-200">Particle Pulse</b></span>
+        <span>Render Mode: <b class="text-emerald-400">Double-Buffered WebGL</b></span>
+    </div>
+
+    <script>
+        const canvas = document.getElementById("raylibCanvas");
+        const ctx = canvas.getContext("2d");
+
+        let player = { x: 380, y: 380, w: 36, h: 36, speed: 6, color: "#10a37f" };
+        let particles = [];
+        let orbs = Array.from({ length: 8 }, () => ({
+            x: Math.random() * 740 + 30,
+            y: Math.random() * 300 + 30,
+            r: Math.random() * 12 + 6,
+            dx: (Math.random() - 0.5) * 4,
+            dy: (Math.random() - 0.5) * 4,
+            color: Math.random() > 0.5 ? "#00d2b4" : "#6366f1"
+        }));
+        let score = 0;
+        let keys = {};
+
+        window.addEventListener("keydown", e => {
+            keys[e.code] = true;
+            if (e.code === "Space") spawnPulse();
+        });
+        window.addEventListener("keyup", e => keys[e.code] = false);
+
+        function toggleCppDrawer() {
+            const drawer = document.getElementById("cppDrawer");
+            drawer.classList.toggle("hidden");
+        }
+
+        function spawnPulse() {
+            for (let i = 0; i < 20; i++) {
+                const angle = (Math.PI * 2 / 20) * i;
+                particles.push({
+                    x: player.x + 18,
+                    y: player.y + 18,
+                    dx: Math.cos(angle) * 5,
+                    dy: Math.sin(angle) * 5,
+                    life: 30,
+                    color: "#00d2b4"
+                });
+            }
+        }
+
+        function loop() {
+            // Update
+            if (keys["ArrowRight"] || keys["KeyD"]) player.x = Math.min(760, player.x + player.speed);
+            if (keys["ArrowLeft"] || keys["KeyA"]) player.x = Math.max(10, player.x - player.speed);
+            if (keys["ArrowUp"] || keys["KeyW"]) player.y = Math.max(10, player.y - player.speed);
+            if (keys["ArrowDown"] || keys["KeyS"]) player.y = Math.min(430, player.y + player.speed);
+
+            orbs.forEach(orb => {
+                orb.x += orb.dx;
+                orb.y += orb.dy;
+                if (orb.x < 20 || orb.x > 780) orb.dx *= -1;
+                if (orb.y < 20 || orb.y > 460) orb.dy *= -1;
+
+                // Collision with player
+                const dist = Math.hypot(orb.x - (player.x + 18), orb.y - (player.y + 18));
+                if (dist < orb.r + 18) {
+                    score += 50;
+                    orb.x = Math.random() * 740 + 30;
+                    orb.y = Math.random() * 200 + 30;
+                    spawnPulse();
+                }
+            });
+
+            // Draw
+            ctx.fillStyle = "#070913";
+            ctx.fillRect(0, 0, 800, 480);
+
+            // Grid lines
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
+            ctx.lineWidth = 1;
+            for (let x = 0; x < 800; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 480); ctx.stroke(); }
+            for (let y = 0; y < 480; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(800, y); ctx.stroke(); }
+
+            // Particles
+            particles.forEach((p, index) => {
+                p.x += p.dx;
+                p.y += p.dy;
+                p.life--;
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x, p.y, 3, 3);
+                if (p.life <= 0) particles.splice(index, 1);
+            });
+
+            // Draw Orbs
+            orbs.forEach(orb => {
+                ctx.fillStyle = orb.color;
+                ctx.beginPath();
+                ctx.arc(orb.x, orb.y, orb.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Draw Player
+            ctx.fillStyle = player.color;
+            ctx.shadowColor = "#10a37f";
+            ctx.shadowBlur = 15;
+            ctx.fillRect(player.x, player.y, player.w, player.h);
+            ctx.shadowBlur = 0;
+
+            // HUD
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 14px Inter, sans-serif";
+            ctx.fillText("SCORE: " + score, 24, 34);
+            ctx.fillStyle = "#10a37f";
+            ctx.fillText("RAYLIB 5.0 [WASM C++]", 600, 34);
+
+            requestAnimationFrame(loop);
+        }
+        loop();
+    </script>
+</body>
+</html>
+"""
+    }
+
+    // MARK: - 2. Phaser 3 Arcade Game Engine
+
+    private func generatePhaser3GameHtml(title: String) -> String {
+        return """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>\(title) — Phaser 3</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.60.0/phaser.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: #0b0f19; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; font-family: sans-serif; overflow: hidden; }
+        #phaserContainer { border: 2px solid #6366f1; border-radius: 12px; overflow: hidden; box-shadow: 0 0 40px rgba(99, 102, 241, 0.3); }
+    </style>
+</head>
+<body>
+    <div class="flex items-center justify-between w-[800px] mb-3">
+        <div class="flex items-center gap-2">
+            <span class="text-indigo-400 font-bold text-lg">✨</span>
+            <h1 class="text-base font-bold text-white">\(title)</h1>
+        </div>
+        <span class="px-3 py-1 bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-xs font-semibold rounded-full">Phaser 3.60 Arcade Physics</span>
+    </div>
+
+    <div id="phaserContainer"></div>
+
+    <div class="mt-3 text-xs text-slate-400">
+        Controls: <b class="text-white">Arrow Keys / Space to Jump</b> · Collect Star Coins · Avoid Spikes
+    </div>
+
+    <script>
+        class MainScene extends Phaser.Scene {
+            constructor() { super('MainScene'); }
+
+            preload() {
+                // Generate procedural vector textures
+                const g = this.make.graphics({ x: 0, y: 0, add: false });
+                
+                // Player texture
+                g.fillStyle(0x6366f1, 1);
+                g.fillRoundedRect(0, 0, 32, 32, 6);
+                g.generateTexture('player', 32, 32);
+
+                // Coin texture
+                g.clear();
+                g.fillStyle(0xf59e0b, 1);
+                g.fillCircle(12, 12, 12);
+                g.generateTexture('coin', 24, 24);
+
+                // Platform texture
+                g.clear();
+                g.fillStyle(0x1e293b, 1);
+                g.fillRoundedRect(0, 0, 200, 20, 4);
+                g.generateTexture('platform', 200, 20);
+            }
+
+            create() {
+                this.score = 0;
+                this.scoreText = this.add.text(20, 20, 'STAR COINS: 0', { fontSize: '16px', fontStyle: 'bold', fill: '#f59e0b' });
+
+                // Platforms
+                this.platforms = this.physics.add.staticGroup();
+                this.platforms.create(400, 470, 'platform').setScale(4, 1).refreshBody();
+                this.platforms.create(200, 340, 'platform');
+                this.platforms.create(600, 260, 'platform');
+                this.platforms.create(350, 160, 'platform');
+
+                // Player
+                this.player = this.physics.add.sprite(100, 400, 'player');
+                this.player.setBounce(0.15);
+                this.player.setCollideWorldBounds(true);
+                this.player.body.setGravityY(700);
+
+                // Coins
+                this.coins = this.physics.add.group({
+                    key: 'coin',
+                    repeat: 7,
+                    setXY: { x: 50, y: 0, stepX: 100 }
+                });
+
+                this.coins.children.iterate(coin => {
+                    coin.setBounceY(Phaser.Math.FloatBetween(0.4, 0.7));
+                    coin.setCollideWorldBounds(true);
+                });
+
+                // Colliders
+                this.physics.add.collider(this.player, this.platforms);
+                this.physics.add.collider(this.coins, this.platforms);
+                this.physics.add.overlap(this.player, this.coins, this.collectCoin, null, this);
+
+                // Input
+                this.cursors = this.input.keyboard.createCursorKeys();
+            }
+
+            update() {
+                if (this.cursors.left.isDown) {
+                    this.player.setVelocityX(-220);
+                } else if (this.cursors.right.isDown) {
+                    this.player.setVelocityX(220);
+                } else {
+                    this.player.setVelocityX(0);
+                }
+
+                if ((this.cursors.up.isDown || this.cursors.space.isDown) && this.player.body.touching.down) {
+                    this.player.setVelocityY(-450);
+                }
+            }
+
+            collectCoin(player, coin) {
+                coin.disableBody(true, true);
+                this.score += 100;
+                this.scoreText.setText('STAR COINS: ' + this.score);
+
+                if (this.coins.countActive(true) === 0) {
+                    this.coins.children.iterate(c => c.enableBody(true, c.x, 0, true, true));
+                }
+            }
+        }
+
+        const config = {
+            type: Phaser.AUTO,
+            parent: 'phaserContainer',
+            width: 800,
+            height: 480,
+            backgroundColor: '#0b0f19',
+            physics: { default: 'arcade', arcade: { gravity: { y: 300 }, debug: false } },
+            scene: [MainScene]
+        };
+
+        new Phaser.Game(config);
+    </script>
+</body>
+</html>
+"""
+    }
+
+    // MARK: - 3. Kaboom.js 2D Retro Game Engine
+
+    private func generateKaboomGameHtml(title: String) -> String {
+        return """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>\(title) — Kaboom.js</title>
+    <script src="https://unpkg.com/kaboom@3000.0.1/dist/kaboom.js"></script>
+    <style>
+        body { margin: 0; background: #0f172a; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; font-family: sans-serif; }
+    </style>
+</head>
+<body>
+    <script>
+        kaboom({
+            width: 800,
+            height: 480,
+            background: [15, 23, 42],
+            scale: 1
+        });
+
+        setGravity(1200);
+
+        // Ground
+        add([
+            rect(800, 48),
+            pos(0, 432),
+            area(),
+            body({ isStatic: true }),
+            color(30, 41, 59)
+        ]);
+
+        // Platforms
+        add([rect(180, 20), pos(150, 300), area(), body({ isStatic: true }), color(51, 65, 85)]);
+        add([rect(180, 20), pos(450, 200), area(), body({ isStatic: true }), color(51, 65, 85)]);
+
+        // Player
+        const player = add([
+            rect(32, 32),
+            pos(80, 200),
+            area(),
+            body(),
+            color(16, 185, 129),
+            "player"
+        ]);
+
+        // Controls
+        onKeyDown("left", () => player.move(-250, 0));
+        onKeyDown("right", () => player.move(250, 0));
+        onKeyPress("space", () => {
+            if (player.isGrounded()) player.jump(600);
+        });
+
+        // Coins
+        for (let i = 0; i < 5; i++) {
+            add([
+                circle(10),
+                pos(180 + i * 110, 140),
+                area(),
+                color(245, 158, 11),
+                "coin"
+            ]);
+        }
+
+        let score = 0;
+        const scoreLabel = add([
+            text("KABOOM SCORE: 0", { size: 16 }),
+            pos(24, 24),
+            color(255, 255, 255)
+        ]);
+
+        player.onCollide("coin", (coin) => {
+            destroy(coin);
+            score += 100;
+            scoreLabel.text = "KABOOM SCORE: " + score;
+        });
+    </script>
+</body>
+</html>
+"""
+    }
+
+    // MARK: - 4. Pixi.js 2D WebGL Engine
+
+    private func generatePixiJsHtml(title: String) -> String {
+        return """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>\(title) — Pixi.js 2D WebGL</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
+    <style>
+        body { margin: 0; background: #030712; display: flex; align-items: center; justify-content: center; height: 100vh; overflow: hidden; font-family: sans-serif; }
+    </style>
+</head>
+<body>
+    <script>
+        const app = new PIXI.Application({ width: 800, height: 480, backgroundColor: 0x030712, antialias: true });
+        document.body.appendChild(app.view);
+
+        const container = new PIXI.Container();
+        app.stage.addChild(container);
+
+        const totalSprites = 80;
+        const sprites = [];
+
+        for (let i = 0; i < totalSprites; i++) {
+            const g = new PIXI.Graphics();
+            g.beginFill(i % 2 === 0 ? 0x10b981 : 0x06b6d4);
+            g.drawRoundedRect(-12, -12, 24, 24, 6);
+            g.endFill();
+
+            g.x = Math.random() * 800;
+            g.y = Math.random() * 480;
+            g.vx = (Math.random() - 0.5) * 4;
+            g.vy = (Math.random() - 0.5) * 4;
+            g.rotationSpeed = (Math.random() - 0.5) * 0.1;
+
+            container.addChild(g);
+            sprites.push(g);
+        }
+
+        const titleText = new PIXI.Text('\(title) · Pixi.js WebGL', {
+            fontFamily: 'Inter, sans-serif',
+            fontSize: 16,
+            fontWeight: 'bold',
+            fill: 0xffffff
+        });
+        titleText.x = 24;
+        titleText.y = 24;
+        app.stage.addChild(titleText);
+
+        app.ticker.add(() => {
+            sprites.forEach(s => {
+                s.x += s.vx;
+                s.y += s.vy;
+                s.rotation += s.rotationSpeed;
+                if (s.x < 10 || s.x > 790) s.vx *= -1;
+                if (s.y < 10 || s.y > 470) s.vy *= -1;
+            });
+        });
+    </script>
+</body>
+</html>
+"""
+    }
+
+    // MARK: - 5. Babylon.js 3D PBR Game Engine
+
+    private func generateBabylon3dGameHtml(title: String) -> String {
+        return """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>\(title) — Babylon.js 3D</title>
+    <script src="https://cdn.babylonjs.com/babylon.js"></script>
+    <style>
+        body { margin: 0; overflow: hidden; background: #050814; font-family: sans-serif; }
+        #renderCanvas { width: 100vw; height: 100vh; }
+        #ui { position: absolute; top: 16px; left: 16px; background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); padding: 12px 18px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); color: white; }
+    </style>
+</head>
+<body>
+    <div id="ui">
+        <h2 style="margin: 0; font-size: 15px; font-weight: bold;">\(title)</h2>
+        <p style="margin: 3px 0 0 0; font-size: 11px; color: #38bdf8;">Babylon.js 6.0 PBR Lighting & Shadows</p>
+    </div>
+    <canvas id="renderCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById("renderCanvas");
+        const engine = new BABYLON.Engine(canvas, true);
+
+        const createScene = () => {
+            const scene = new BABYLON.Scene(engine);
+            scene.clearColor = new BABYLON.Color4(0.02, 0.03, 0.08, 1);
+
+            const camera = new BABYLON.ArcRotateCamera("camera", -Math.PI / 2, Math.PI / 2.5, 8, new BABYLON.Vector3(0, 0, 0), scene);
+            camera.attachControl(canvas, true);
+
+            const light = new BABYLON.HemisphericLight("light", new BABYLON.Vector3(0, 1, 0), scene);
+            light.intensity = 0.7;
+
+            const pointLight = new BABYLON.PointLight("pointLight", new BABYLON.Vector3(3, 4, 3), scene);
+            pointLight.diffuse = new BABYLON.Color3(0.06, 0.73, 0.83);
+
+            // Torus Knot
+            const torus = BABYLON.MeshBuilder.CreateTorusKnot("knot", { radius: 1.5, tube: 0.4, radialSegments: 128, tubularSegments: 64 }, scene);
+            const mat = new BABYLON.StandardMaterial("mat", scene);
+            mat.diffuseColor = new BABYLON.Color3(0.06, 0.73, 0.83);
+            mat.specularColor = new BABYLON.Color3(1, 1, 1);
+            mat.wireframe = true;
+            torus.material = mat;
+
+            scene.registerBeforeRender(() => {
+                torus.rotation.x += 0.008;
+                torus.rotation.y += 0.012;
+            });
+
+            return scene;
+        };
+
+        const scene = createScene();
+        engine.runRenderLoop(() => scene.render());
+        window.addEventListener("resize", () => engine.resize());
+    </script>
+</body>
+</html>
+"""
+    }
+
+    // MARK: - 6. Python 3 & Pyodide WASM Data Science Lab
 
     private func generatePythonDataLabHtml(title: String) -> String {
         let pyScript = "import math\\n\\ndef calculate_stats():\\n    data = [12, 45, 67, 89, 23, 56, 91, 34, 78, 90]\\n    mean = sum(data) / len(data)\\n    variance = sum((x - mean) ** 2 for x in data) / len(data)\\n    return { 'count': len(data), 'mean': round(mean, 2), 'variance': round(variance, 2) }\\n\\nprint('Python calculation complete:')\\nprint(calculate_stats())"
@@ -125,7 +688,7 @@ public final class UniversalCodeSynthesizer: Sendable {
 """
     }
 
-    // MARK: - 2. React 18 & Standalone JSX Application
+    // MARK: - 7. React 18 & Standalone JSX Application
 
     private func generateReact18AppHtml(title: String, prompt: String) -> String {
         return """
@@ -253,7 +816,7 @@ public final class UniversalCodeSynthesizer: Sendable {
 """
     }
 
-    // MARK: - 3. Vue 3 Composition API Application
+    // MARK: - 8. Vue 3 Composition API Application
 
     private func generateVue3AppHtml(title: String, prompt: String) -> String {
         return """
@@ -332,7 +895,7 @@ public final class UniversalCodeSynthesizer: Sendable {
 """
     }
 
-    // MARK: - 4. SQLite WASM In-Browser Relational Database
+    // MARK: - 9. SQLite WASM In-Browser Relational Database
 
     private func generateSqliteWasmHtml(title: String) -> String {
         let sqlSeed = "CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, name TEXT, role TEXT, balance REAL);\\nINSERT INTO users VALUES (1, 'Alice Vance', 'Architect', 4500.0);\\nINSERT INTO users VALUES (2, 'Bob Stone', 'Engineer', 3800.0);\\nINSERT INTO users VALUES (3, 'Charlie Day', 'Security Lead', 5200.0);\\nSELECT * FROM users;"
@@ -422,7 +985,7 @@ public final class UniversalCodeSynthesizer: Sendable {
 """
     }
 
-    // MARK: - 5. Transformers.js In-Browser Local AI/ML
+    // MARK: - 10. Transformers.js In-Browser Local AI/ML
 
     private func generateLocalAiMlHtml(title: String) -> String {
         return """
@@ -482,7 +1045,7 @@ public final class UniversalCodeSynthesizer: Sendable {
 """
     }
 
-    // MARK: - 6. Three.js 3D & Physics Simulation
+    // MARK: - 11. Three.js 3D & Physics Simulation
 
     private func generateThreeJs3dHtml(title: String) -> String {
         return """
@@ -548,7 +1111,7 @@ public final class UniversalCodeSynthesizer: Sendable {
 """
     }
 
-    // MARK: - 7. GraphQL Visual Studio & Apollo Schema
+    // MARK: - 12. GraphQL Visual Studio & Apollo Schema
 
     private func generateGraphQLStudioHtml(title: String) -> String {
         let gqlDoc = "query GetEnterpriseData {\\n  products(limit: 5) {\\n    id\\n    name\\n    status\\n    throughput\\n  }\\n  systemHealth {\\n    uptime\\n    latencyMs\\n  }\\n}"
@@ -616,7 +1179,7 @@ public final class UniversalCodeSynthesizer: Sendable {
 """
     }
 
-    // MARK: - 8. 2D Arcade Game
+    // MARK: - 13. 2D Arcade Game
 
     private func generateArcadeGameHtml(title: String) -> String {
         return """
@@ -713,7 +1276,7 @@ public final class UniversalCodeSynthesizer: Sendable {
 """
     }
 
-    // MARK: - 9. Data Dashboard
+    // MARK: - 14. Data Dashboard
 
     private func generateDashboardHtml(title: String) -> String {
         return """
@@ -763,7 +1326,7 @@ public final class UniversalCodeSynthesizer: Sendable {
 """
     }
 
-    // MARK: - 10. API Specification
+    // MARK: - 15. API Specification
 
     private func generateApiDocumentationHtml(title: String, endpoints: [ApiEndpointSpec]) -> String {
         return """

@@ -188,14 +188,19 @@ public struct ProjectGridCardView: View {
 
     private var archetypeColor: Color {
         switch project.archetype {
+        case .raylibCpp: return Color.red
+        case .phaserGame: return Color.indigo
+        case .kaboomGame: return Color.green
+        case .pixiJs: return Color.cyan
+        case .babylon3d: return Color.teal
+        case .game3d: return Color.teal
+        case .arcade2d: return Color.pink
         case .fullStackWeb: return Color.blue
         case .reactApp: return Color.cyan
         case .vueApp: return Color.green
         case .pythonDataScience: return Color.indigo
         case .localAiMl: return Color.purple
         case .sqliteDatabase: return Color.orange
-        case .game3d: return Color.teal
-        case .arcade2d: return Color.pink
         case .graphQLApi: return Color.pink
         case .apiService: return LumiTheme.chatGptGreen
         case .dataDashboard: return Color.orange
