@@ -1,0 +1,315 @@
+import SwiftUI
+import AppKit
+
+/// World-class ChatGPT message row with hover actions, Canvas popouts, and inline prompt editing.
+public struct ChatMessageRow: View {
+    @Binding var message: ChatMessage
+    let onRewind: ((EngineSnapshot) -> Void)?
+    let onFork: ((String) -> Void)?
+    let onRegenerate: (() -> Void)?
+    let onOpenCanvas: ((CanvasArtifact) -> Void)?
+    let onEditPrompt: ((String) -> Void)?
+
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var isHovered: Bool = false
+    @State private var isCopied: Bool = false
+    @State private var feedbackState: Int = 0 // 0 = none, 1 = thumbs up, -1 = thumbs down
+    @State private var isEditingInline: Bool = false
+    @State private var editedPromptText: String = ""
+
+    public var body: some View {
+        HStack(alignment: .top, spacing: 14) {
+            // Avatar
+            avatarView
+
+            // Message Bubble & Content
+            VStack(alignment: .leading, spacing: 8) {
+                // Header (Name + Badges)
+                HStack(spacing: 8) {
+                    Text(message.role == .user ? "You" : "LUMI")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
+
+                    if let model = message.model {
+                        Text(model)
+                            .font(.system(size: 10, weight: .medium, design: .monospaced))
+                            .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(
+                                Capsule().fill(colorScheme == .dark ? Color.white.opacity(0.06) : Color.black.opacity(0.04))
+                            )
+                    }
+
+                    if let duration = message.durationMs {
+                        Text(String(format: "%.1fms", duration))
+                            .font(.system(size: 10, weight: .medium, design: .monospaced))
+                            .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+                    }
+
+                    Spacer()
+
+                    // Action buttons when hovered
+                    if isHovered {
+                        hoverActionBar
+                    }
+                }
+
+                // Inline editing if active
+                if isEditingInline {
+                    VStack(alignment: .leading, spacing: 8) {
+                        TextEditor(text: $editedPromptText)
+                            .font(.system(size: 13))
+                            .frame(minHeight: 60)
+                            .padding(6)
+                            .background(colorScheme == .dark ? Color.black.opacity(0.3) : Color.white)
+                            .cornerRadius(6)
+
+                        HStack {
+                            Button("Cancel") { isEditingInline = false }
+                            Button("Save & Submit") {
+                                isEditingInline = false
+                                onEditPrompt?(editedPromptText)
+                            }
+                            .keyboardShortcut(.defaultAction)
+                        }
+                    }
+                    .padding(8)
+                    .background(colorScheme == .dark ? Color.white.opacity(0.04) : Color.black.opacity(0.02))
+                    .cornerRadius(8)
+                } else {
+                    // Collapsible Deep Thought / Reasoning (if present)
+                    if let thought = message.reasoningThought, !thought.isEmpty {
+                        reasoningBox(thought: thought)
+                    }
+
+                    // Tool Execution Cards
+                    if !message.toolCalls.isEmpty {
+                        VStack(spacing: 4) {
+                            ForEach($message.toolCalls) { $tool in
+                                ToolCallCardView(tool: $tool)
+                            }
+                        }
+                    }
+
+                    // Primary Markdown Content or Streaming Indicator
+                    if message.isStreaming && message.content.isEmpty {
+                        HStack(spacing: 6) {
+                            Circle()
+                                .fill(LumiTheme.chatGptGreen)
+                                .frame(width: 7, height: 7)
+                            Text("Thinking and preparing response...")
+                                .font(.system(size: 13, weight: .medium))
+                                .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
+                        }
+                        .padding(.vertical, 4)
+                    } else {
+                        MarkdownContentView(message.content)
+                    }
+
+                    // Detected Code Canvas Popout Card
+                    if let detectedCode = extractCodeBlock(from: message.content), let onOpenCanvas = onOpenCanvas {
+                        Button(action: { onOpenCanvas(detectedCode) }) {
+                            HStack(spacing: 8) {
+                                Image(systemName: "macwindow.on.rectangle")
+                                    .font(.system(size: 12, weight: .semibold))
+                                    .foregroundColor(LumiTheme.chatGptGreen)
+                                Text("Open in Canvas Artifact Panel")
+                                    .font(.system(size: 12, weight: .medium))
+                                    .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
+                                Spacer()
+                                Image(systemName: "arrow.up.forward.app")
+                                    .font(.system(size: 11))
+                                    .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+                            }
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(
+                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    .fill(LumiTheme.chatGptGreen.opacity(0.1))
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.top, 4)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 12)
+        .background(
+            message.role == .user
+                ? Color.clear
+                : (colorScheme == .dark ? Color.white.opacity(0.02) : Color.black.opacity(0.015))
+        )
+        .onHover { isHovered = $0 }
+    }
+
+    @ViewBuilder
+    private var hoverActionBar: some View {
+        HStack(spacing: 6) {
+            // Copy Message
+            Button(action: copyMessageContent) {
+                Image(systemName: isCopied ? "checkmark" : "doc.on.doc")
+                    .font(.system(size: 11))
+                    .foregroundColor(isCopied ? LumiTheme.chatGptGreen : LumiTheme.textSecondary(for: colorScheme))
+            }
+            .buttonStyle(.plain)
+            .help("Copy Message")
+
+            // Inline Edit for User Messages
+            if message.role == .user {
+                Button(action: {
+                    editedPromptText = message.content
+                    isEditingInline = true
+                }) {
+                    Image(systemName: "pencil")
+                        .font(.system(size: 11))
+                        .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
+                }
+                .buttonStyle(.plain)
+                .help("Edit prompt")
+            }
+
+            // Regenerate / Retry for Assistant Messages
+            if message.role == .assistant, let onRegenerate = onRegenerate {
+                Button(action: onRegenerate) {
+                    Image(systemName: "arrow.clockwise")
+                        .font(.system(size: 11))
+                        .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
+                }
+                .buttonStyle(.plain)
+                .help("Regenerate response")
+            }
+
+            // Thumbs Up / Down
+            if message.role == .assistant {
+                Button(action: { feedbackState = feedbackState == 1 ? 0 : 1 }) {
+                    Image(systemName: feedbackState == 1 ? "hand.thumbsup.fill" : "hand.thumbsup")
+                        .font(.system(size: 11))
+                        .foregroundColor(feedbackState == 1 ? LumiTheme.chatGptGreen : LumiTheme.textTertiary(for: colorScheme))
+                }
+                .buttonStyle(.plain)
+
+                Button(action: { feedbackState = feedbackState == -1 ? 0 : -1 }) {
+                    Image(systemName: feedbackState == -1 ? "hand.thumbsdown.fill" : "hand.thumbsdown")
+                        .font(.system(size: 11))
+                        .foregroundColor(feedbackState == -1 ? .red : LumiTheme.textTertiary(for: colorScheme))
+                }
+                .buttonStyle(.plain)
+            }
+
+            // Time Travel Undo
+            if let snapshot = message.snapshot, let onRewind = onRewind {
+                Button(action: { onRewind(snapshot) }) {
+                    Image(systemName: "arrow.uturn.backward.circle")
+                        .font(.system(size: 12))
+                        .foregroundColor(LumiTheme.lumiAmber)
+                }
+                .buttonStyle(.plain)
+                .help("Time Travel to this frame")
+            }
+
+            // Branch from here
+            if let onFork = onFork {
+                Button(action: { onFork(message.id) }) {
+                    Image(systemName: "arrow.triangle.branch")
+                        .font(.system(size: 11))
+                        .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
+                }
+                .buttonStyle(.plain)
+                .help("Branch conversation from here")
+            }
+        }
+    }
+
+    private func reasoningBox(thought: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Button(action: {
+                withAnimation(LumiTheme.quickSpring) {
+                    message.isReasoningExpanded.toggle()
+                }
+            }) {
+                HStack(spacing: 6) {
+                    Image(systemName: "brain.head.profile")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundColor(LumiTheme.lumiIndigo)
+                    Text(message.isReasoningExpanded ? "Hide Deep Thought Process" : "Thought for a moment")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
+                    Image(systemName: message.isReasoningExpanded ? "chevron.up" : "chevron.down")
+                        .font(.system(size: 9))
+                        .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+                }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(Capsule().fill(LumiTheme.lumiIndigo.opacity(0.12)))
+            }
+            .buttonStyle(.plain)
+
+            if message.isReasoningExpanded {
+                Text(thought)
+                    .font(.system(size: 12, design: .monospaced))
+                    .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
+                    .padding(10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(colorScheme == .dark ? Color.white.opacity(0.04) : Color.black.opacity(0.03))
+                    .cornerRadius(8)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var avatarView: some View {
+        if message.role == .user {
+            Circle()
+                .fill(LinearGradient(colors: [Color.blue.opacity(0.8), Color.purple.opacity(0.8)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                .frame(width: 28, height: 28)
+                .overlay(
+                    Image(systemName: "person.fill")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(.white)
+                )
+        } else {
+            Circle()
+                .fill(LinearGradient(colors: [LumiTheme.chatGptGreen, LumiTheme.lumiElectric], startPoint: .topLeading, endPoint: .bottomTrailing))
+                .frame(width: 28, height: 28)
+                .overlay(
+                    Image(systemName: "sparkles")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundColor(.white)
+                )
+                .shadow(color: LumiTheme.chatGptGreen.opacity(0.4), radius: 4, x: 0, y: 1)
+        }
+    }
+
+    private func copyMessageContent() {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(message.content, forType: .string)
+
+        withAnimation(LumiTheme.quickSpring) { isCopied = true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+            withAnimation(LumiTheme.quickSpring) { isCopied = false }
+        }
+    }
+
+    private func extractCodeBlock(from text: String) -> CanvasArtifact? {
+        guard let startRange = text.range(of: "```") else { return nil }
+        let remainder = text[startRange.upperBound...]
+        let langLine = remainder.components(separatedBy: .newlines).first ?? ""
+        let lang = langLine.trimmingCharacters(in: .whitespaces)
+
+        guard let endRange = remainder.range(of: "```") else { return nil }
+        let codeBody = String(remainder[remainder.index(remainder.startIndex, offsetBy: langLine.count)...endRange.lowerBound]).trimmingCharacters(in: .whitespacesAndNewlines)
+
+        if codeBody.count > 20 {
+            return CanvasArtifact(
+                title: lang.isEmpty ? "Code Snippet" : "\(lang.capitalized) Source",
+                language: lang.isEmpty ? "swift" : lang,
+                content: codeBody
+            )
+        }
+        return nil
+    }
+}
