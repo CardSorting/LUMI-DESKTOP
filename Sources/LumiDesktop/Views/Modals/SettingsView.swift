@@ -80,9 +80,9 @@ public struct SettingsView: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
-            .background(colorScheme == .dark ? Color(red: 0.12, green: 0.12, blue: 0.14) : Color.white)
+            .background(.ultraThinMaterial)
 
-            Divider().opacity(0.2)
+            Divider().opacity(0.15)
 
             // Tab Content
             Group {
@@ -168,10 +168,17 @@ public struct SettingsView: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
-            .background(colorScheme == .dark ? Color(red: 0.12, green: 0.12, blue: 0.14) : Color.white)
+            .background(.ultraThinMaterial)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(colorScheme == .dark ? Color(red: 0.10, green: 0.10, blue: 0.12) : Color(red: 0.98, green: 0.98, blue: 0.99))
+        .background(
+            VisualEffectBlur(material: .sidebar, blendingMode: .behindWindow, state: .active)
+                .overlay(
+                    colorScheme == .dark
+                        ? Color(red: 0.08, green: 0.08, blue: 0.10).opacity(0.85)
+                        : Color.white.opacity(0.85)
+                )
+        )
         .onAppear {
             syncService.refreshInstalledVersion()
             Task {

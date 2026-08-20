@@ -120,8 +120,15 @@ public struct LumiQuickBarView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
             .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(colorScheme == .dark ? Color(red: 0.16, green: 0.16, blue: 0.18) : Color.white)
+                RoundedRectangle(cornerRadius: 13, style: .continuous)
+                    .fill(.ultraThinMaterial)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 13, style: .continuous)
+                            .stroke(
+                                colorScheme == .dark ? Color.white.opacity(0.12) : Color.black.opacity(0.06),
+                                lineWidth: 0.75
+                            )
+                    )
             )
 
             // Screen attached status pill (if active)
@@ -160,9 +167,7 @@ public struct LumiQuickBarView: View {
                                     .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
                                     .padding(.horizontal, 10)
                                     .padding(.vertical, 5)
-                                    .background(
-                                        Capsule().fill(colorScheme == .dark ? Color.white.opacity(0.06) : Color.black.opacity(0.04))
-                                    )
+                                    .appleGlassPill(isHovered: false)
                             }
                             .buttonStyle(.plain)
                         }
@@ -175,7 +180,7 @@ public struct LumiQuickBarView: View {
             // Result Card if response available
             if !responseText.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
-                    Divider().opacity(0.3)
+                    Divider().opacity(0.2)
 
                     ScrollView {
                         MarkdownContentView(responseText)
@@ -216,22 +221,7 @@ public struct LumiQuickBarView: View {
             }
         }
         .frame(width: 620)
-        .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(colorScheme == .dark ? Color(red: 0.14, green: 0.14, blue: 0.16) : Color(white: 0.98))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(
-                    LinearGradient(
-                        colors: [LumiTheme.chatGptGreen.opacity(0.6), LumiTheme.lumiElectric.opacity(0.3)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    lineWidth: 1.2
-                )
-        )
-        .shadow(color: Color.black.opacity(0.4), radius: 28, x: 0, y: 12)
+        .appleGlassDock(cornerRadius: 18, isHovered: false, isFocused: isExecuting)
     }
 
     private func executeQuickTurn() {

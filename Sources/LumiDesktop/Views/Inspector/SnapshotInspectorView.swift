@@ -94,7 +94,14 @@ public struct SnapshotInspectorView: View {
             }
         }
         .frame(width: 330)
-        .background(colorScheme == .dark ? Color(red: 0.12, green: 0.12, blue: 0.14) : Color(white: 0.97))
+        .background(
+            VisualEffectBlur(material: .sidebar, blendingMode: .behindWindow, state: .active)
+                .overlay(
+                    colorScheme == .dark
+                        ? Color(red: 0.08, green: 0.08, blue: 0.10).opacity(0.70)
+                        : Color(red: 0.96, green: 0.96, blue: 0.98).opacity(0.75)
+                )
+        )
     }
 
     private var snapshotsList: some View {
@@ -150,14 +157,7 @@ public struct SnapshotInspectorView: View {
                         .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
                     }
                     .padding(10)
-                    .background(
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .fill(colorScheme == .dark ? Color.white.opacity(0.04) : Color.white)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .stroke(LumiTheme.border(for: colorScheme), lineWidth: 0.6)
-                    )
+                    .appleGlassCard(cornerRadius: 8, isHovered: false)
                 }
             }
         }
@@ -237,10 +237,7 @@ public struct SnapshotInspectorView: View {
             Spacer()
         }
         .padding(10)
-        .background(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(colorScheme == .dark ? Color.white.opacity(0.04) : Color.white)
-        )
+        .appleGlassCard(cornerRadius: 8, isHovered: false)
     }
 }
 

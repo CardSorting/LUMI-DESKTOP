@@ -78,9 +78,12 @@ public struct SidebarView: View {
         }
         .frame(minWidth: 240, idealWidth: 265, maxWidth: 320)
         .background(
-            colorScheme == .dark
-                ? Color(red: 0.085, green: 0.085, blue: 0.095)
-                : Color(red: 0.965, green: 0.965, blue: 0.975)
+            VisualEffectBlur(material: .sidebar, blendingMode: .behindWindow, state: .active)
+                .overlay(
+                    colorScheme == .dark
+                        ? Color(red: 0.08, green: 0.08, blue: 0.09).opacity(0.65)
+                        : Color(red: 0.96, green: 0.96, blue: 0.98).opacity(0.75)
+                )
         )
         .sheet(item: $renamingSession) { session in
             renameSheet(for: session)

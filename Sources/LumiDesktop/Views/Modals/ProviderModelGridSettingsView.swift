@@ -57,7 +57,14 @@ public struct ProviderModelGridSettingsView: View {
                 }
                 .padding(16)
             }
-            .background(colorScheme == .dark ? Color(red: 0.12, green: 0.12, blue: 0.14) : Color.white)
+            .background(
+                VisualEffectBlur(material: .sidebar, blendingMode: .behindWindow, state: .active)
+                    .overlay(
+                        colorScheme == .dark
+                            ? Color(red: 0.08, green: 0.08, blue: 0.10).opacity(0.85)
+                            : Color.white.opacity(0.85)
+                    )
+            )
         }
         .onAppear {
             loadProviderCredentials()

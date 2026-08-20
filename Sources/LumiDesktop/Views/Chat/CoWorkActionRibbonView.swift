@@ -94,25 +94,15 @@ public struct CoWorkActionRibbonView: View {
                         .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
                 }
                 .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(colorScheme == .dark ? Color(red: 0.13, green: 0.13, blue: 0.15) : Color(white: 0.95))
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .stroke(
-                            isGenerating ? LumiTheme.chatGptGreen.opacity(0.4) : LumiTheme.border(for: colorScheme),
-                            lineWidth: 0.7
-                        )
-                )
+                .padding(.vertical, 6)
+                .appleGlassCard(cornerRadius: 10, isHovered: isGenerating, accentColor: isGenerating ? LumiTheme.chatGptGreen : nil)
             }
             .buttonStyle(.plain)
 
             // Collapsible Step Breakdown Drawer
             if isExpanded {
                 VStack(alignment: .leading, spacing: 8) {
-                    Divider().opacity(0.3).padding(.vertical, 2)
+                    Divider().opacity(0.15).padding(.vertical, 2)
 
                     ForEach(Array(steps.enumerated()), id: \.element.id) { idx, step in
                         HStack(spacing: 10) {
@@ -142,10 +132,8 @@ public struct CoWorkActionRibbonView: View {
                 }
                 .padding(.horizontal, 10)
                 .padding(.bottom, 8)
-                .background(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(colorScheme == .dark ? Color(red: 0.12, green: 0.12, blue: 0.14) : Color(white: 0.97))
-                )
+                .appleGlassCard(cornerRadius: 10, isHovered: false)
+                .padding(.top, 4)
             }
         }
         .padding(.horizontal, 16)

@@ -86,21 +86,16 @@ public struct SidebarHeaderView: View {
     }
 
     private var newChatBackground: some View {
-        let darkBg = isNewChatHovered ? Color.white.opacity(0.08) : Color.white.opacity(0.035)
-        let lightBg = isNewChatHovered ? Color.black.opacity(0.06) : Color.black.opacity(0.025)
-        return RoundedRectangle(cornerRadius: 6, style: .continuous)
-            .fill(colorScheme == .dark ? darkBg : lightBg)
+        RoundedRectangle(cornerRadius: 6, style: .continuous)
+            .fill(isNewChatHovered ? .thinMaterial : .ultraThinMaterial)
     }
 
     private var newChatBorder: some View {
-        let strokeColor: Color
-        if isNewChatHovered {
-            strokeColor = LumiTheme.chatGptGreen.opacity(0.4)
-        } else {
-            strokeColor = colorScheme == .dark ? Color.white.opacity(0.08) : Color.black.opacity(0.06)
-        }
-        return RoundedRectangle(cornerRadius: 6, style: .continuous)
-            .stroke(strokeColor, lineWidth: 0.6)
+        RoundedRectangle(cornerRadius: 6, style: .continuous)
+            .stroke(
+                LumiTheme.specularBorderGradient(for: colorScheme, isHovered: isNewChatHovered, accentColor: LumiTheme.chatGptGreen),
+                lineWidth: isNewChatHovered ? 0.9 : 0.6
+            )
     }
 
     private var searchBar: some View {
@@ -128,20 +123,20 @@ public struct SidebarHeaderView: View {
                     .padding(.vertical, 1)
                     .background(
                         RoundedRectangle(cornerRadius: 3)
-                            .fill(colorScheme == .dark ? Color.white.opacity(0.05) : Color.black.opacity(0.03))
+                            .fill(colorScheme == .dark ? Color.white.opacity(0.06) : Color.black.opacity(0.04))
                     )
             }
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 5)
         .background(
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .fill(colorScheme == .dark ? Color(red: 0.11, green: 0.11, blue: 0.13) : Color(red: 0.94, green: 0.94, blue: 0.95))
+            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                .fill(.ultraThinMaterial)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
+            RoundedRectangle(cornerRadius: 7, style: .continuous)
                 .stroke(
-                    colorScheme == .dark ? Color.white.opacity(0.06) : Color.black.opacity(0.05),
+                    LumiTheme.specularBorderGradient(for: colorScheme, isHovered: false),
                     lineWidth: 0.6
                 )
         )

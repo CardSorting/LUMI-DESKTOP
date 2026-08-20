@@ -101,14 +101,7 @@ public struct ToolCallCardView: View {
                 .padding(10)
             }
         }
-        .background(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(colorScheme == .dark ? Color(white: 0.14) : Color(white: 0.96))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .stroke(LumiTheme.border(for: colorScheme), lineWidth: 0.6)
-        )
+        .appleGlassCard(cornerRadius: 10, isHovered: isHovered, accentColor: LumiTheme.chatGptGreen)
         .padding(.vertical, 3)
     }
 }

@@ -57,7 +57,7 @@ public struct AdvancedModelBrowserModal: View {
             footerBar
         }
         .frame(width: 820, height: 640)
-        .background(colorScheme == .dark ? Color(red: 0.12, green: 0.12, blue: 0.14) : Color.white)
+        .appleGlassModal(cornerRadius: 18)
         .onAppear {
             if inspectedModel == nil {
                 inspectedModel = service.resolveModel(for: service.activeModelId)

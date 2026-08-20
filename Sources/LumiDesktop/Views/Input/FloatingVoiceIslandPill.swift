@@ -73,15 +73,7 @@ public struct FloatingVoiceIslandPill: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
-        .background(
-            Capsule()
-                .fill(colorScheme == .dark ? Color(red: 0.15, green: 0.15, blue: 0.17) : Color.white)
-                .shadow(color: indicatorColor.opacity(colorScheme == .dark ? 0.35 : 0.2), radius: 12, x: 0, y: 4)
-        )
-        .overlay(
-            Capsule()
-                .stroke(indicatorColor.opacity(0.4), lineWidth: 1)
-        )
+        .appleGlassPill(isHovered: isHovered, accentColor: indicatorColor)
         .onHover { isHovered = $0 }
         .transition(.move(edge: .top).combined(with: .opacity))
     }

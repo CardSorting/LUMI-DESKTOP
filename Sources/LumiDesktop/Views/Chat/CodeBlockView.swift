@@ -56,10 +56,10 @@ public struct CodeBlockView: View {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .background(colorScheme == .dark ? Color(red: 0.12, green: 0.12, blue: 0.14) : Color(red: 0.90, green: 0.90, blue: 0.92))
+            .background(.ultraThinMaterial)
 
             Divider()
-                .opacity(0.3)
+                .opacity(0.15)
 
             // Code Content
             ScrollView(.horizontal, showsIndicators: true) {
@@ -70,13 +70,10 @@ public struct CodeBlockView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .textSelection(.enabled)
             }
-            .background(colorScheme == .dark ? Color(red: 0.08, green: 0.08, blue: 0.09) : Color(red: 0.96, green: 0.96, blue: 0.97))
+            .background(colorScheme == .dark ? Color.black.opacity(0.35) : Color.black.opacity(0.02))
         }
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .stroke(LumiTheme.border(for: colorScheme), lineWidth: 0.8)
-        )
+        .appleGlassCard(cornerRadius: 10, isHovered: false)
         .padding(.vertical, 4)
     }
 

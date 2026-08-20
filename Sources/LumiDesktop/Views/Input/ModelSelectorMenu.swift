@@ -170,14 +170,7 @@ public struct ModelSelectorMenu: View {
             }
             .padding(.horizontal, 9)
             .padding(.vertical, 5)
-            .background(
-                Capsule()
-                    .fill(colorScheme == .dark ? Color.white.opacity(0.06) : Color.black.opacity(0.05))
-            )
-            .overlay(
-                Capsule()
-                    .stroke(LumiTheme.border(for: colorScheme), lineWidth: 0.5)
-            )
+            .appleGlassPill(isHovered: false)
         }
         .menuStyle(.borderlessButton)
         .fixedSize()

@@ -171,23 +171,35 @@ public struct ChatInputDock: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 5)
             .background(
-                RoundedRectangle(cornerRadius: 13, style: .continuous)
-                    .fill(colorScheme == .dark ? Color(red: 0.13, green: 0.13, blue: 0.15) : Color(white: 0.98))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 13, style: .continuous)
-                    .stroke(
-                        speechService.isListening
-                            ? Color.red.opacity(0.8)
-                            : (isDropTargeted
-                                ? LumiTheme.chatGptGreen
-                                : (isFocused
-                                    ? LumiTheme.chatGptGreen.opacity(0.65)
-                                    : (isHovered ? LumiTheme.border(for: colorScheme).opacity(0.8) : LumiTheme.border(for: colorScheme)))),
-                        lineWidth: speechService.isListening ? 1.6 : (isDropTargeted ? 1.5 : (isFocused ? 1.2 : 0.7))
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(.ultraThinMaterial)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: [
+                                        Color.white.opacity(colorScheme == .dark ? 0.08 : 0.22),
+                                        Color.clear
+                                    ],
+                                    startPoint: .top,
+                                    endPoint: .center
+                                )
+                            )
                     )
             )
-            .shadow(color: speechService.isListening ? Color.red.opacity(0.2) : Color.black.opacity(colorScheme == .dark ? 0.35 : 0.06), radius: speechService.isListening ? 10 : 8, x: 0, y: 2)
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(
+                        speechService.isListening
+                            ? LinearGradient(colors: [Color.red, Color.orange], startPoint: .topLeading, endPoint: .bottomTrailing)
+                            : (isDropTargeted
+                                ? LinearGradient(colors: [LumiTheme.chatGptGreen, LumiTheme.lumiElectric], startPoint: .topLeading, endPoint: .bottomTrailing)
+                                : LumiTheme.specularBorderGradient(for: colorScheme, isHovered: isHovered || isFocused, accentColor: isFocused ? LumiTheme.chatGptGreen : nil)),
+                        lineWidth: speechService.isListening ? 1.6 : (isDropTargeted ? 1.5 : ((isFocused || isHovered) ? 1.0 : 0.65))
+                    )
+            )
+            .shadow(color: speechService.isListening ? Color.red.opacity(0.25) : Color.black.opacity(colorScheme == .dark ? 0.35 : 0.08), radius: speechService.isListening ? 12 : 10, x: 0, y: 4)
+            .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.15 : 0.03), radius: 2, x: 0, y: 1)
             .onHover { isHovered = $0 }
             .onDrop(of: [.fileURL], isTargeted: $isDropTargeted) { providers in
                 handleFileDrop(providers: providers)

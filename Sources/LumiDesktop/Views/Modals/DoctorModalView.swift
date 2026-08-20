@@ -98,10 +98,7 @@ public struct DoctorModalView: View {
                 .buttonStyle(.plain)
             }
             .padding(12)
-            .background(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(colorScheme == .dark ? Color.white.opacity(0.04) : Color.black.opacity(0.02))
-            )
+            .appleGlassCard(cornerRadius: 10, isHovered: false)
 
             // Health Checks List
             ScrollView {
@@ -127,7 +124,7 @@ public struct DoctorModalView: View {
             }
             .frame(maxHeight: 240)
 
-            Divider().opacity(0.4)
+            Divider().opacity(0.2)
 
             // Footer
             HStack {
@@ -146,7 +143,7 @@ public struct DoctorModalView: View {
         }
         .padding(20)
         .frame(width: 560)
-        .background(colorScheme == .dark ? Color(red: 0.12, green: 0.12, blue: 0.14) : Color.white)
+        .appleGlassModal(cornerRadius: 18)
         .onAppear {
             syncService.refreshInstalledVersion()
             Task {

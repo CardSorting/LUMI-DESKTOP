@@ -26,11 +26,9 @@ public struct ReasoningEffortPill: View {
                     .font(.system(size: 10.5, weight: .medium))
                     .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
             }
-            .padding(.horizontal, 6)
-            .padding(.vertical, 3)
-            .background(
-                Capsule().fill(LumiTheme.lumiIndigo.opacity(0.12))
-            )
+            .padding(.horizontal, 7)
+            .padding(.vertical, 3.5)
+            .appleGlassPill(accentColor: LumiTheme.lumiIndigo)
         }
         .menuStyle(.borderlessButton)
         .fixedSize()

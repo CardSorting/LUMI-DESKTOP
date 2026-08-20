@@ -48,9 +48,9 @@ public struct CommandPaletteView: View {
                     .buttonStyle(.plain)
             }
             .padding(14)
-            .background(colorScheme == .dark ? Color.white.opacity(0.04) : Color.black.opacity(0.02))
+            .background(.ultraThinMaterial)
 
-            Divider().opacity(0.3)
+            Divider().opacity(0.15)
 
             // Filtered Command List
             ScrollView {
@@ -92,9 +92,7 @@ public struct CommandPaletteView: View {
             }
         }
         .frame(width: 480, height: 320)
-        .background(colorScheme == .dark ? Color(red: 0.14, green: 0.14, blue: 0.16) : Color.white)
-        .cornerRadius(12)
-        .shadow(color: Color.black.opacity(0.4), radius: 20, x: 0, y: 8)
+        .appleGlassModal(cornerRadius: 16)
     }
 
     private var filteredCommands: [PaletteCommand] {

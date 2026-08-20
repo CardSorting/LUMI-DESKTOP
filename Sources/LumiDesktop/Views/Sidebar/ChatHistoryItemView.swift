@@ -85,20 +85,18 @@ public struct ChatHistoryItemView: View {
     }
 
     private var rowBackground: some View {
-        let darkBg = isSelected ? Color.white.opacity(0.08) : (isHovered ? Color.white.opacity(0.035) : Color.clear)
-        let lightBg = isSelected ? Color.black.opacity(0.06) : (isHovered ? Color.black.opacity(0.025) : Color.clear)
-        return RoundedRectangle(cornerRadius: 6, style: .continuous)
-            .fill(colorScheme == .dark ? darkBg : lightBg)
+        RoundedRectangle(cornerRadius: 6, style: .continuous)
+            .fill(isSelected ? (colorScheme == .dark ? Color.white.opacity(0.12) : Color.black.opacity(0.08)) : (isHovered ? (colorScheme == .dark ? Color.white.opacity(0.05) : Color.black.opacity(0.03)) : Color.clear))
     }
 
+    @ViewBuilder
     private var rowBorder: some View {
-        let strokeColor: Color
         if isSelected {
-            strokeColor = colorScheme == .dark ? Color.white.opacity(0.08) : Color.black.opacity(0.06)
-        } else {
-            strokeColor = Color.clear
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .stroke(
+                    LumiTheme.specularBorderGradient(for: colorScheme, isHovered: false),
+                    lineWidth: 0.5
+                )
         }
-        return RoundedRectangle(cornerRadius: 6, style: .continuous)
-            .stroke(strokeColor, lineWidth: 0.5)
     }
 }

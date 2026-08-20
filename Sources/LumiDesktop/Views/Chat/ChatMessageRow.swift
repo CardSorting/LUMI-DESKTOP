@@ -128,12 +128,9 @@ public struct ChatMessageRow: View {
                                     .font(.system(size: 11))
                                     .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
                             }
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(
-                                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                    .fill(LumiTheme.chatGptGreen.opacity(0.1))
-                            )
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .appleGlassCard(cornerRadius: 10, isHovered: false, accentColor: LumiTheme.chatGptGreen)
                         }
                         .buttonStyle(.plain)
                         .padding(.top, 4)
@@ -283,8 +280,7 @@ public struct ChatMessageRow: View {
                     .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
                     .padding(10)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(colorScheme == .dark ? Color.white.opacity(0.04) : Color.black.opacity(0.03))
-                    .cornerRadius(8)
+                    .appleGlassCard(cornerRadius: 10, isHovered: false)
             }
         }
     }

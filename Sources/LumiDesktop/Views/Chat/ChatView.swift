@@ -220,9 +220,7 @@ public struct ChatView: View {
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .background(
-                Capsule().fill(colorScheme == .dark ? Color.white.opacity(0.04) : Color.black.opacity(0.03))
-            )
+            .appleGlassPill(isHovered: false)
 
             // Product Studio Toggle Button
             Button(action: {
@@ -237,9 +235,12 @@ public struct ChatView: View {
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundColor(isStudioOpen ? .white : LumiTheme.chatGptGreen)
                 .padding(.horizontal, 9)
-                .padding(.vertical, 4)
+                .padding(.vertical, 4.5)
                 .background(
                     Capsule().fill(isStudioOpen ? LumiTheme.chatGptGreen : LumiTheme.chatGptGreen.opacity(0.12))
+                )
+                .overlay(
+                    Capsule().stroke(isStudioOpen ? LumiTheme.chatGptGreen : LumiTheme.chatGptGreen.opacity(0.3), lineWidth: 0.7)
                 )
             }
             .buttonStyle(.plain)
@@ -257,7 +258,7 @@ public struct ChatView: View {
                     .padding(6)
                     .background(
                         RoundedRectangle(cornerRadius: 6)
-                            .fill(isInspectorOpen ? LumiTheme.chatGptGreen.opacity(0.12) : Color.clear)
+                            .fill(isInspectorOpen ? LumiTheme.chatGptGreen.opacity(0.15) : Color.clear)
                     )
             }
             .buttonStyle(.plain)
@@ -265,6 +266,7 @@ public struct ChatView: View {
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 10)
+        .background(.ultraThinMaterial)
     }
 
     private var messageTimeline: some View {
@@ -320,13 +322,8 @@ public struct ChatView: View {
                     Image(systemName: "arrow.down")
                         .font(.system(size: 11, weight: .bold))
                         .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
-                        .padding(7)
-                        .background(
-                            Circle()
-                                .fill(colorScheme == .dark ? Color(red: 0.18, green: 0.18, blue: 0.20) : Color.white)
-                                .shadow(color: Color.black.opacity(0.2), radius: 6, x: 0, y: 2)
-                        )
-                        .overlay(Circle().stroke(LumiTheme.border(for: colorScheme), lineWidth: 0.8))
+                        .padding(8)
+                        .appleGlassPill(isHovered: false)
                 }
                 .buttonStyle(.plain)
                 .padding(.trailing, 18)

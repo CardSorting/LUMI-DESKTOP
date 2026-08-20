@@ -83,7 +83,14 @@ public struct CanvasArtifactView: View {
                 refinementDock(for: current)
             }
             .frame(minWidth: 420, idealWidth: 540, maxWidth: 720)
-            .background(colorScheme == .dark ? Color(red: 0.11, green: 0.11, blue: 0.13) : Color.white)
+            .background(
+                VisualEffectBlur(material: .sidebar, blendingMode: .behindWindow, state: .active)
+                    .overlay(
+                        colorScheme == .dark
+                            ? Color(red: 0.09, green: 0.09, blue: 0.11).opacity(0.85)
+                            : Color(white: 0.98).opacity(0.85)
+                    )
+            )
         }
     }
 
@@ -151,7 +158,7 @@ public struct CanvasArtifactView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
-        .background(colorScheme == .dark ? Color(red: 0.13, green: 0.13, blue: 0.15) : Color(red: 0.94, green: 0.94, blue: 0.96))
+        .background(.ultraThinMaterial)
     }
 
     private func secondaryToolbar(for current: CanvasArtifact) -> some View {
@@ -220,7 +227,7 @@ public struct CanvasArtifactView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 6)
-        .background(colorScheme == .dark ? Color(red: 0.12, green: 0.12, blue: 0.14) : Color(white: 0.98))
+        .background(.ultraThinMaterial)
     }
 
     private func codeModeBody(for current: CanvasArtifact) -> some View {
@@ -349,18 +356,11 @@ public struct CanvasArtifactView: View {
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
-            .background(
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(colorScheme == .dark ? Color(red: 0.14, green: 0.14, blue: 0.16) : Color.white)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 8)
-                    .stroke(LumiTheme.border(for: colorScheme), lineWidth: 0.6)
-            )
+            .appleGlassDock(cornerRadius: 8, isHovered: false)
             .padding(.horizontal, 12)
             .padding(.bottom, 8)
         }
-        .background(colorScheme == .dark ? Color(red: 0.12, green: 0.12, blue: 0.14) : Color(red: 0.96, green: 0.96, blue: 0.98))
+        .background(.ultraThinMaterial)
     }
 
     private func submitRefinement() {

@@ -65,7 +65,14 @@ public struct LiveVoiceKaraokeRoomView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(colorScheme == .dark ? Color(red: 0.11, green: 0.11, blue: 0.13) : Color.white)
+        .background(
+            VisualEffectBlur(material: .fullScreenUI, blendingMode: .behindWindow, state: .active)
+                .overlay(
+                    colorScheme == .dark
+                        ? Color(red: 0.08, green: 0.08, blue: 0.10).opacity(0.85)
+                        : Color.white.opacity(0.85)
+                )
+        )
         .onDisappear {
             speechService.stopListening()
             speechSynth.stopSpeaking()
@@ -159,6 +166,7 @@ public struct LiveVoiceKaraokeRoomView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
+        .background(.ultraThinMaterial)
     }
 
     // MARK: - Status Header Pill
@@ -176,7 +184,7 @@ public struct LiveVoiceKaraokeRoomView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 4.5)
-        .background(Capsule().fill(currentOrbStateColor.opacity(0.12)))
+        .appleGlassPill(accentColor: currentOrbStateColor)
     }
 
     // MARK: - Karaoke Display Area

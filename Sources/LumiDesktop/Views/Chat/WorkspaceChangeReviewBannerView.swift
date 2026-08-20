@@ -125,19 +125,12 @@ public struct WorkspaceChangeReviewBannerView: View {
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
-            .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(colorScheme == .dark ? Color(red: 0.14, green: 0.15, blue: 0.17) : Color(white: 0.96))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .stroke(LumiTheme.chatGptGreen.opacity(0.35), lineWidth: 1.0)
-            )
+            .appleGlassCard(cornerRadius: 12, isHovered: false, accentColor: LumiTheme.chatGptGreen)
 
             // Expandable File List Drawer
             if isExpanded {
                 VStack(spacing: 6) {
-                    Divider().opacity(0.3).padding(.vertical, 2)
+                    Divider().opacity(0.15).padding(.vertical, 2)
 
                     ForEach(modifiedFiles) { file in
                         Button(action: { onInspectDiff(file) }) {
@@ -177,10 +170,8 @@ public struct WorkspaceChangeReviewBannerView: View {
                 }
                 .padding(.horizontal, 12)
                 .padding(.bottom, 8)
-                .background(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(colorScheme == .dark ? Color(red: 0.13, green: 0.14, blue: 0.16) : Color(white: 0.97))
-                )
+                .appleGlassCard(cornerRadius: 12, isHovered: false)
+                .padding(.top, 4)
             }
         }
         .padding(.horizontal, 16)

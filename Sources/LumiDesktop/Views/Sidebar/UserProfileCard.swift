@@ -90,22 +90,15 @@ public struct UserProfileCard: View {
     }
 
     private var cardBackground: some View {
-        let darkColor = isHovered ? Color.white.opacity(0.06) : Color.white.opacity(0.02)
-        let lightColor = isHovered ? Color.black.opacity(0.04) : Color.black.opacity(0.015)
-        return RoundedRectangle(cornerRadius: 8, style: .continuous)
-            .fill(colorScheme == .dark ? darkColor : lightColor)
+        RoundedRectangle(cornerRadius: 8, style: .continuous)
+            .fill(isHovered ? .thinMaterial : .ultraThinMaterial)
     }
 
     private var cardBorder: some View {
-        let strokeColor: Color
-        if isHovered {
-            strokeColor = LumiTheme.chatGptGreen.opacity(0.3)
-        } else if colorScheme == .dark {
-            strokeColor = Color.white.opacity(0.06)
-        } else {
-            strokeColor = Color.black.opacity(0.04)
-        }
-        return RoundedRectangle(cornerRadius: 8, style: .continuous)
-            .stroke(strokeColor, lineWidth: 0.6)
+        RoundedRectangle(cornerRadius: 8, style: .continuous)
+            .stroke(
+                LumiTheme.specularBorderGradient(for: colorScheme, isHovered: isHovered, accentColor: LumiTheme.chatGptGreen),
+                lineWidth: isHovered ? 0.9 : 0.6
+            )
     }
 }
