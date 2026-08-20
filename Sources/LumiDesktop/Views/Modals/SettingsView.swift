@@ -53,14 +53,14 @@ public struct SettingsView: View {
 
                 // Segmented Tab Selector
                 Picker("", selection: $selectedTab) {
-                    Label("Model Providers", systemImage: "cpu").tag("models")
-                    Label("Voice", systemImage: "mic.fill").tag("voice")
-                    Label("Engine Sync", systemImage: "bolt.horizontal.fill").tag("engine")
+                    Label("Codex Models", systemImage: "cpu").tag("models")
                     Label("Account", systemImage: "person.crop.circle").tag("auth")
+                    Label("Voice & Audio", systemImage: "mic.fill").tag("voice")
+                    Label("Engine Sync", systemImage: "bolt.horizontal.fill").tag("engine")
                     Label("System", systemImage: "gearshape").tag("runtime")
                 }
                 .pickerStyle(.segmented)
-                .frame(width: 490)
+                .frame(width: 520)
 
                 Spacer()
 
@@ -350,35 +350,77 @@ public struct SettingsView: View {
 
     // MARK: - Auth Section
     private var authSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("AUTHENTICATION & OAUTH")
+        VStack(alignment: .leading, spacing: 12) {
+            Text("OPENAI CODEX OAUTH ACCOUNT")
                 .font(.system(size: 10.5, weight: .bold))
                 .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
 
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
-                        Text(authService.profile.name)
-                            .font(.system(size: 13, weight: .semibold))
-                        if authService.profile.isAuthenticated {
-                            Image(systemName: "checkmark.seal.fill")
-                                .foregroundColor(LumiTheme.chatGptGreen)
-                                .font(.system(size: 11))
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 6) {
+                            Text(authService.profile.name)
+                                .font(.system(size: 13, weight: .semibold))
+                            if authService.profile.isAuthenticated {
+                                Image(systemName: "checkmark.seal.fill")
+                                    .foregroundColor(LumiTheme.chatGptGreen)
+                                    .font(.system(size: 11))
+                            }
                         }
+                        Text(authService.profile.email)
+                            .font(.system(size: 11, design: .monospaced))
+                            .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
                     }
-                    Text(authService.profile.email)
-                        .font(.system(size: 11))
-                        .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
+
+                    Spacer()
+
+                    Text(authService.profile.planType)
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundColor(LumiTheme.chatGptGreen)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Capsule().fill(LumiTheme.chatGptGreen.opacity(0.12)))
                 }
 
-                Spacer()
+                Divider().opacity(0.15)
 
-                Text(authService.profile.planType)
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundColor(LumiTheme.chatGptGreen)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(Capsule().fill(LumiTheme.chatGptGreen.opacity(0.12)))
+                HStack(spacing: 8) {
+                    if authService.profile.isAuthenticated {
+                        Button(action: {
+                            authService.refreshStatus()
+                        }) {
+                            Label("Refresh Status", systemImage: "arrow.clockwise")
+                                .font(.system(size: 11.5))
+                        }
+
+                        Spacer()
+
+                        Button(action: {
+                            authService.logout()
+                        }) {
+                            Text("Sign Out")
+                                .font(.system(size: 11.5, weight: .medium))
+                                .foregroundColor(.red)
+                        }
+                    } else {
+                        Button(action: {
+                            authService.startBrowserLogin()
+                        }) {
+                            HStack(spacing: 4) {
+                                Image(systemName: "person.crop.circle.badge.plus")
+                                Text("Sign In with ChatGPT")
+                            }
+                            .font(.system(size: 11.5, weight: .semibold))
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 5)
+                            .background(Capsule().fill(LumiTheme.chatGptGreen))
+                        }
+                        .buttonStyle(.plain)
+
+                        Spacer()
+                    }
+                }
             }
             .padding(12)
             .background(

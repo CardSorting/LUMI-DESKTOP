@@ -1,12 +1,12 @@
 import SwiftUI
 
-/// Welcoming 3-step first-run onboarding wizard for non-technical users.
+/// Welcoming 3-step first-run onboarding wizard for LUMI AI Game Studio.
 public struct OnboardingWizardView: View {
     let onFinish: (AssistantPersona) -> Void
 
     @Environment(\.colorScheme) private var colorScheme
     @State private var currentStep: Int = 0
-    @State private var selectedPersona: AssistantPersona = .general
+    @State private var selectedPersona: AssistantPersona = .gameDirector
 
     public var body: some View {
         VStack(spacing: 0) {
@@ -67,7 +67,7 @@ public struct OnboardingWizardView: View {
                     }
                 }) {
                     HStack(spacing: 6) {
-                        Text(currentStep == 2 ? "Get Started" : "Continue")
+                        Text(currentStep == 2 ? "Enter Game Studio" : "Continue")
                             .font(.system(size: 13, weight: .semibold))
                         Image(systemName: "arrow.right")
                             .font(.system(size: 12, weight: .bold))
@@ -97,41 +97,41 @@ public struct OnboardingWizardView: View {
                 .fill(LinearGradient(colors: [LumiTheme.chatGptGreen, LumiTheme.lumiElectric], startPoint: .topLeading, endPoint: .bottomTrailing))
                 .frame(width: 64, height: 64)
                 .overlay(
-                    Image(systemName: "sparkles")
+                    Image(systemName: "gamecontroller.fill")
                         .font(.system(size: 30, weight: .bold))
                         .foregroundColor(.white)
                 )
                 .shadow(color: LumiTheme.chatGptGreen.opacity(0.4), radius: 12, x: 0, y: 4)
 
-            Text("Meet LUMI")
+            Text("Meet LUMI AI Game Studio")
                 .font(.system(size: 26, weight: .bold))
                 .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
 
-            Text("Your lightning-fast, private autonomous AI desktop companion. Engineered for clarity, deep thinking, and effortless everyday productivity.")
+            Text("Your autonomous AI Game Studio. Create, play, tune, and release 2D and 3D games in real-time purely with Voice (⌘⇧V) or Chat.")
                 .font(.system(size: 14))
                 .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
                 .multilineTextAlignment(.center)
                 .lineSpacing(4)
-                .frame(maxWidth: 440)
+                .frame(maxWidth: 460)
         }
         .padding(.horizontal, 20)
     }
 
-    // MARK: - Step 2: Public NPM Engine & Auto-Sync
+    // MARK: - Step 2: Game Studio Capabilities
     private var privateEngineStep: some View {
         VStack(spacing: 18) {
-            Image(systemName: "icloud.and.arrow.down.fill")
+            Image(systemName: "sparkles.tv.fill")
                 .font(.system(size: 48))
                 .foregroundColor(LumiTheme.chatGptGreen)
 
-            Text("Public NPM Engine & Auto-Sync")
+            Text("Next-Gen Autonomous Game Production")
                 .font(.system(size: 22, weight: .bold))
                 .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
 
             VStack(alignment: .leading, spacing: 12) {
-                benefitRow(icon: "arrow.triangle.2.circlepath", title: "Always Up to Date", description: "Auto-syncs public lumi-joy updates directly from npm without app reinstalls.")
-                benefitRow(icon: "bolt.fill", title: "Sub-Millisecond Speed", description: "Built with game-engine architecture for instant deterministic responses.")
-                benefitRow(icon: "clock.arrow.circlepath", title: "Time Travel & Undo", description: "Rewind any turn at any point with frame-perfect precision.")
+                benefitRow(icon: "mic.fill", title: "Pure Voice & Chat Driven", description: "Design mechanics, physics, and shaders simply by speaking (⌘⇧V) or chatting.")
+                benefitRow(icon: "bolt.fill", title: "60 FPS Game Engine Pipeline", description: "Phaser 3, Three.js 3D, Kaboom, Pixi, Babylon 3D, Raylib C++ WASM, and WebAudio.")
+                benefitRow(icon: "iphone.radiowaves.left.and.right", title: "1-Click Mobile Play & QR", description: "Play your games instantly on iPad or iPhone over local WiFi with touch controls.")
             }
             .frame(maxWidth: 460)
         }
@@ -141,11 +141,11 @@ public struct OnboardingWizardView: View {
     // MARK: - Step 3: Choose Persona
     private var personaStep: some View {
         VStack(spacing: 14) {
-            Text("Choose Your Assistant Style")
+            Text("Choose Your Lead AI Game Role")
                 .font(.system(size: 22, weight: .bold))
                 .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
 
-            Text("You can change this anytime from the sidebar or settings.")
+            Text("Select your primary AI collaborator. You can switch roles anytime.")
                 .font(.system(size: 12))
                 .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
 
@@ -161,7 +161,7 @@ public struct OnboardingWizardView: View {
 
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(persona.name)
-                                    .font(.system(size: 12.5, weight: .semibold))
+                                    .font(.system(size: 12, weight: .semibold))
                                     .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
                                 Text(persona.tagline)
                                     .font(.system(size: 10))

@@ -16,31 +16,31 @@ public struct EmptyChatSuggestionsView: View {
     private let prompts: [QuickPrompt] = [
         QuickPrompt(
             id: 1,
-            title: "Build an Application",
-            description: "Create a modern web app with interactive UI and live preview",
-            icon: "macwindow",
-            prompt: "Build a modern responsive web application with dark mode, interactive components, and clean typography."
+            title: "3D Cyberpunk Hover Racer",
+            description: "Three.js 3D physics, camera controls, speed boost & neon lighting",
+            icon: "cube.transparent",
+            prompt: "Create a 3D Cyberpunk Hovercraft Racer with Three.js, dynamic orbital cameras, speed boosts, and particle trails."
         ),
         QuickPrompt(
             id: 2,
-            title: "Create a Game",
-            description: "Scaffold a 2D or 3D game with physics and canvas rendering",
-            icon: "gamecontroller",
-            prompt: "Create a playable 2D arcade game with smooth player controls, collision detection, and score tracking."
+            title: "16-Bit Retro Platformer",
+            description: "Phaser 3 / Kaboom physics, double jumps, collectibles & enemy AI",
+            icon: "sparkles.tv.fill",
+            prompt: "Scaffold a playable 16-bit retro arcade platformer with smooth physics, coin collectibles, and chiptune sound effects."
         ),
         QuickPrompt(
             id: 3,
-            title: "Analyze & Query Data",
-            description: "Explore database schemas, SQL queries, and visual charts",
-            icon: "chart.bar",
-            prompt: "Build an interactive data dashboard with summary metrics, filterable tables, and charts."
+            title: "Raylib C++ WASM Dogfight",
+            description: "Native C++ WebAssembly space dogfight with laser cannons & shields",
+            icon: "gamecontroller.fill",
+            prompt: "Build a Raylib 5.0 C++ WASM Space Dogfight game with asteroid fields, laser blasters, and real-time physics tuning."
         ),
         QuickPrompt(
             id: 4,
-            title: "Architecture & Design",
-            description: "Draft technical specs, APIs, and product blueprints",
-            icon: "doc.text",
-            prompt: "Draft a clean technical architecture specification with API contracts and component breakdown."
+            title: "Isometric Roguelike Dungeon",
+            description: "2.5D grid combat, sword attacks, procedural rooms & loot chests",
+            icon: "shield.lefthalf.filled",
+            prompt: "Create a 2D isometric dungeon crawler RPG with grid movement, sword melee attacks, loot chests, and health HUD."
         )
     ]
 
@@ -53,19 +53,19 @@ public struct EmptyChatSuggestionsView: View {
                 ZStack {
                     Circle()
                         .fill(LumiTheme.chatGptGreen.opacity(0.12))
-                        .frame(width: 48, height: 48)
+                        .frame(width: 52, height: 52)
 
-                    Image(systemName: "sparkles")
-                        .font(.system(size: 22, weight: .semibold))
+                    Image(systemName: "gamecontroller.fill")
+                        .font(.system(size: 24, weight: .semibold))
                         .foregroundColor(LumiTheme.chatGptGreen)
                 }
 
                 VStack(spacing: 4) {
-                    Text("How can I help you today?")
-                        .font(.system(size: 20, weight: .semibold))
+                    Text("LUMI AI Game Studio")
+                        .font(.system(size: 22, weight: .bold))
                         .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
 
-                    Text("Start typing below or pick a topic to begin.")
+                    Text("Prompt your autonomous game engine with Voice (⌘⇧V) or Chat.")
                         .font(.system(size: 13))
                         .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
                 }

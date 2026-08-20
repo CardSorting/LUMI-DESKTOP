@@ -38,7 +38,39 @@ public struct SidebarView: View {
 
             // Scrollable Chat History List
             ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 8) {
+                    // Chat Sessions Header with New Chat Button
+                    HStack {
+                        Text("CHATS")
+                            .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                            .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+                            .tracking(0.6)
+
+                        Spacer()
+
+                        Button(action: {
+                            onNewChat()
+                            selectedDestination = .chat
+                        }) {
+                            HStack(spacing: 3) {
+                                Image(systemName: "plus")
+                                    .font(.system(size: 9, weight: .bold))
+                                Text("New Chat")
+                                    .font(.system(size: 10, weight: .semibold))
+                            }
+                            .foregroundColor(LumiTheme.chatGptGreen)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2.5)
+                            .background(
+                                Capsule().fill(LumiTheme.chatGptGreen.opacity(0.12))
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .help("Create New Chat (⌘N)")
+                    }
+                    .padding(.horizontal, 6)
+                    .padding(.top, 4)
+
                     // Pinned Chats
                     let pinned = filteredSessions.filter { $0.isPinned }
                     if !pinned.isEmpty {
@@ -57,7 +89,7 @@ public struct SidebarView: View {
                     }
                 }
                 .padding(.horizontal, 8)
-                .padding(.vertical, 8)
+                .padding(.vertical, 6)
             }
 
             Divider()
@@ -97,7 +129,7 @@ public struct SidebarView: View {
         VStack(spacing: 2) {
             navButton(
                 destination: .chat,
-                title: "Conversations",
+                title: "Game Chat",
                 icon: "bubble.left.and.bubble.right.fill",
                 accentColor: LumiTheme.chatGptGreen,
                 badgeText: "\(storage.sessions.count)"
@@ -105,23 +137,23 @@ public struct SidebarView: View {
 
             navButton(
                 destination: .modelProviders,
-                title: "Model Providers",
+                title: "AI Game Models",
                 icon: "cpu.fill",
                 accentColor: Color(red: 0.96, green: 0.62, blue: 0.15),
                 badgeText: "\(modelService.allAvailableModels.count)"
             )
 
             navButton(
-                destination: .projectsGallery,
-                title: "Universal Foundry",
-                icon: "square.grid.2x2.fill",
+                destination: .gameArcade,
+                title: "Game Arcade",
+                icon: "gamecontroller.fill",
                 accentColor: Color(red: 0.20, green: 0.70, blue: 0.95),
                 badgeText: "\(sandboxEngine.allProjects.count)"
             )
 
             navButton(
                 destination: .voiceRoom,
-                title: "Voice Studio",
+                title: "Voice Director",
                 icon: "mic.fill",
                 accentColor: Color(red: 0.75, green: 0.40, blue: 0.95),
                 badgeText: "Live"
@@ -299,7 +331,7 @@ public struct SidebarView: View {
                         storage.togglePin(id: session.id)
                     },
                     onDelete: {
-                        storage.deleteSession(id: session.id)
+                        handleDeleteSession(id: session.id)
                     },
                     onFork: {
                         let forked = storage.forkSession(from: session, at: nil)
@@ -324,10 +356,22 @@ public struct SidebarView: View {
                         exportSessionMarkdown(session)
                     }
                     Divider()
-                    Button(role: .destructive, action: { storage.deleteSession(id: session.id) }) {
+                    Button(role: .destructive, action: { handleDeleteSession(id: session.id) }) {
                         Text("Delete Thread")
                     }
                 }
+            }
+        }
+    }
+
+    private func handleDeleteSession(id: String) {
+        storage.deleteSession(id: id)
+        if selectedSessionId == id || !storage.sessions.contains(where: { $0.id == selectedSessionId }) {
+            if let next = storage.sessions.first {
+                selectedSessionId = next.id
+            } else {
+                let created = storage.createNewSession()
+                selectedSessionId = created.id
             }
         }
     }

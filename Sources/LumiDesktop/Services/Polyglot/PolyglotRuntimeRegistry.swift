@@ -10,20 +10,11 @@ public struct PolyglotRuntimeConfig: Identifiable, Hashable, Sendable {
     public let description: String
 }
 
-/// Catalog of all polyglot runtimes supported natively by LUMI Desktop's Headless Sandbox.
+/// Catalog of all game engine runtimes supported natively by LUMI AI Game Studio.
 public final class PolyglotRuntimeRegistry: Sendable {
     public static let shared = PolyglotRuntimeRegistry()
 
     public let runtimes: [String: PolyglotRuntimeConfig] = [
-        "raylib_cpp": PolyglotRuntimeConfig(
-            id: "raylib_cpp",
-            name: "Raylib 5.0 & C++ WASM",
-            language: "C++ 20 / WebAssembly",
-            framework: "Raylib 5.0 + WebGL2 Canvas",
-            headerScriptTags: "",
-            wasmDependencies: ["raylib_app.wasm"],
-            description: "High-performance C++ game programming substrate with Raylib graphics, audio, and physics pipelines"
-        ),
         "phaser_game": PolyglotRuntimeConfig(
             id: "phaser_game",
             name: "Phaser 3 Arcade Game",
@@ -35,14 +26,17 @@ public final class PolyglotRuntimeRegistry: Sendable {
             wasmDependencies: [],
             description: "World-class 2D game framework featuring arcade physics, tilemaps, particle emitters, and sound"
         ),
-        "godot_web": PolyglotRuntimeConfig(
-            id: "godot_web",
-            name: "Godot 4 WebGL Engine",
-            language: "GDScript / C++ WASM",
-            framework: "Godot 4 Web Node Graph",
-            headerScriptTags: "",
-            wasmDependencies: ["godot.wasm"],
-            description: "Industry-standard open-source game engine with Node hierarchy, GDScript logic, and WebGL2 rendering"
+        "threejs_3d": PolyglotRuntimeConfig(
+            id: "threejs_3d",
+            name: "Three.js 3D & Physics WebGL",
+            language: "WebGL / GLSL / JS",
+            framework: "Three.js r128 + OrbitControls",
+            headerScriptTags: """
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+            <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+            """,
+            wasmDependencies: [],
+            description: "3D scene graph, lighting, mesh shaders, particle systems, and camera controllers"
         ),
         "kaboom_game": PolyglotRuntimeConfig(
             id: "kaboom_game",
@@ -78,91 +72,58 @@ public final class PolyglotRuntimeRegistry: Sendable {
             wasmDependencies: [],
             description: "Next-generation 3D game engine with PBR materials, shadows, physics engines, and post-processing"
         ),
-        "threejs_3d": PolyglotRuntimeConfig(
-            id: "threejs_3d",
-            name: "Three.js 3D & Physics WebGL",
-            language: "WebGL / GLSL / JS",
-            framework: "Three.js r128 + OrbitControls",
+        "raylib_cpp": PolyglotRuntimeConfig(
+            id: "raylib_cpp",
+            name: "Raylib 5.0 & C++ WASM",
+            language: "C++ 20 / WebAssembly",
+            framework: "Raylib 5.0 + WebGL2 Canvas",
+            headerScriptTags: "",
+            wasmDependencies: ["raylib_app.wasm"],
+            description: "High-performance C++ game programming substrate with Raylib graphics, audio, and physics pipelines"
+        ),
+        "godot_web": PolyglotRuntimeConfig(
+            id: "godot_web",
+            name: "Godot 4 WebGL Engine",
+            language: "GDScript / C++ WASM",
+            framework: "Godot 4 Web Node Graph",
+            headerScriptTags: "",
+            wasmDependencies: ["godot.wasm"],
+            description: "Industry-standard open-source game engine with Node hierarchy, GDScript logic, and WebGL2 rendering"
+        ),
+        "arcade_synth": PolyglotRuntimeConfig(
+            id: "arcade_synth",
+            name: "2D Arcade & WebAudio Synth",
+            language: "Canvas 2D / WebAudio API",
+            framework: "Custom Canvas2D + Chiptune Audio",
+            headerScriptTags: "",
+            wasmDependencies: [],
+            description: "Zero-dependency pure Canvas2D arcade engine with procedural real-time WebAudio chiptune synthesizer"
+        ),
+        "isometric_rpg": PolyglotRuntimeConfig(
+            id: "isometric_rpg",
+            name: "2D Isometric RPG Engine",
+            language: "JavaScript / Canvas2D",
+            framework: "Isometric Grid Engine + State Manager",
+            headerScriptTags: "",
+            wasmDependencies: [],
+            description: "Isometric tilemap renderer with grid coordinate projection, hero movement, and procedural dungeon generation"
+        ),
+        "space_combat": PolyglotRuntimeConfig(
+            id: "space_combat",
+            name: "3D Space Combat Simulator",
+            language: "WebGL / Three.js / WebAudio",
+            framework: "Three.js r128 Flight Simulator",
             headerScriptTags: """
             <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-            <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
             """,
             wasmDependencies: [],
-            description: "3D scene graph, lighting, mesh shaders, particle systems, and camera controllers"
-        ),
-        "react": PolyglotRuntimeConfig(
-            id: "react",
-            name: "React 18 & JSX Standalone",
-            language: "JavaScript / JSX",
-            framework: "React 18.2 + Babel",
-            headerScriptTags: """
-            <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
-            <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-            <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-            """,
-            wasmDependencies: [],
-            description: "Modern component-driven UI with state hooks, virtual DOM, and live JSX transpilation"
-        ),
-        "vue": PolyglotRuntimeConfig(
-            id: "vue",
-            name: "Vue 3 Composition API",
-            language: "JavaScript",
-            framework: "Vue 3.3 ESM",
-            headerScriptTags: """
-            <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
-            """,
-            wasmDependencies: [],
-            description: "Progressive reactive framework with single-file reactivity, watchers, and computed props"
-        ),
-        "python_pyodide": PolyglotRuntimeConfig(
-            id: "python_pyodide",
-            name: "Python 3 & Pyodide WASM",
-            language: "Python 3.11 (WASM)",
-            framework: "Pyodide + NumPy + Pandas",
-            headerScriptTags: """
-            <script src="https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js"></script>
-            """,
-            wasmDependencies: ["pyodide.asm.wasm", "pyodide.asm.data"],
-            description: "Real in-browser Python 3 execution engine supporting Pandas dataframes and scientific computing"
-        ),
-        "ai_transformers": PolyglotRuntimeConfig(
-            id: "ai_transformers",
-            name: "Transformers.js & ONNX AI",
-            language: "JavaScript / WASM",
-            framework: "Transformers.js + ONNX Runtime",
-            headerScriptTags: """
-            <script type="module" src="https://cdn.jsdelivr.net/npm/@xenova/transformers@2.14.0"></script>
-            """,
-            wasmDependencies: ["ort-wasm-simd.wasm"],
-            description: "Client-side neural network embeddings, sentiment analysis, and tokenizers without external APIs"
-        ),
-        "sqlite_wasm": PolyglotRuntimeConfig(
-            id: "sqlite_wasm",
-            name: "SQLite WASM Relational Database",
-            language: "SQL & JavaScript",
-            framework: "sql.js (SQLite 3.42 WASM)",
-            headerScriptTags: """
-            <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
-            """,
-            wasmDependencies: ["sql-wasm.wasm"],
-            description: "Full relational SQLite database running inside the client browser with persistence & binary export"
-        ),
-        "graphql": PolyglotRuntimeConfig(
-            id: "graphql",
-            name: "GraphQL & Apollo Client Schema",
-            language: "GraphQL / TypeScript",
-            framework: "GraphQL.js + Visual Explorer",
-            headerScriptTags: """
-            <script src="https://cdn.jsdelivr.net/npm/graphql@16.8.1/index.min.js"></script>
-            """,
-            wasmDependencies: [],
-            description: "Declarative query schema, field resolvers, mutations, and embedded query console"
+            description: "6DOF space flight simulation with laser physics, asteroid field generators, and cockpit HUD shaders"
         )
     ]
 
     private init() {}
 
-    /// Resolves the optimal runtime configuration for a requested archetype or user prompt.
+    /// Resolves the optimal game engine runtime configuration for a requested archetype or user prompt.
     public func resolveRuntime(for prompt: String, archetype: ProductArchetype) -> PolyglotRuntimeConfig {
         let lower = prompt.lowercased()
 
@@ -172,28 +133,22 @@ public final class PolyglotRuntimeRegistry: Sendable {
             return runtimes["godot_web"]!
         } else if lower.contains("phaser") || archetype == .phaserGame {
             return runtimes["phaser_game"]!
-        } else if lower.contains("kaboom") || archetype == .kaboomGame {
+        } else if lower.contains("kaboom") || lower.contains("retro") || lower.contains("pixel") || archetype == .kaboomGame {
             return runtimes["kaboom_game"]!
-        } else if lower.contains("pixi") || archetype == .pixiJs {
+        } else if lower.contains("pixi") || lower.contains("bullet") || archetype == .pixiJs {
             return runtimes["pixi_js"]!
         } else if lower.contains("babylon") || archetype == .babylon3d {
             return runtimes["babylon_3d"]!
-        } else if lower.contains("python") || lower.contains("pandas") || lower.contains("numpy") || lower.contains("dataframe") || archetype == .pythonDataScience {
-            return runtimes["python_pyodide"]!
-        } else if lower.contains("react") || lower.contains("jsx") || lower.contains("next") || archetype == .reactApp {
-            return runtimes["react"]!
-        } else if lower.contains("vue") || lower.contains("nuxt") || archetype == .vueApp {
-            return runtimes["vue"]!
-        } else if lower.contains("ai") || lower.contains("embedding") || lower.contains("transformer") || lower.contains("sentiment") || archetype == .localAiMl {
-            return runtimes["ai_transformers"]!
-        } else if lower.contains("sql") || lower.contains("sqlite") || lower.contains("query") || archetype == .sqliteDatabase {
-            return runtimes["sqlite_wasm"]!
-        } else if lower.contains("3d") || lower.contains("three") || lower.contains("space") || archetype == .game3d {
+        } else if lower.contains("isometric") || lower.contains("rpg") || lower.contains("dungeon") || archetype == .isometricRpg {
+            return runtimes["isometric_rpg"]!
+        } else if lower.contains("space") || lower.contains("dogfight") || lower.contains("combat") || lower.contains("star") || archetype == .spaceCombat3d {
+            return runtimes["space_combat"]!
+        } else if lower.contains("3d") || lower.contains("three") || archetype == .game3d {
             return runtimes["threejs_3d"]!
-        } else if lower.contains("graphql") || lower.contains("apollo") || archetype == .graphQLApi {
-            return runtimes["graphql"]!
+        } else if lower.contains("synth") || lower.contains("chiptune") || archetype == .arcade2d {
+            return runtimes["arcade_synth"]!
         } else {
-            return runtimes["react"]!
+            return runtimes["phaser_game"]!
         }
     }
 }

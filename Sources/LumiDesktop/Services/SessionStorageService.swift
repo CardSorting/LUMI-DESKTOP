@@ -41,11 +41,12 @@ public final class SessionStorageService: ObservableObject {
         }
     }
 
-    public func createNewSession(workspaceDir: String = "/Users/bozoegg/Desktop/LUMI-NEW") -> Session {
+    public func createNewSession(workspaceDir: String? = nil) -> Session {
+        let dir = workspaceDir ?? NpmEngineSyncService.shared.managedEngineDirectory
         let newSession = Session(
             title: "New Chat",
             messages: [],
-            workspaceDirectory: workspaceDir
+            workspaceDirectory: dir
         )
         sessions.insert(newSession, at: 0)
         saveSessions()

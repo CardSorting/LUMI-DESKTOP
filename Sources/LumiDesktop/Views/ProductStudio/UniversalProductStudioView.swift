@@ -1,30 +1,28 @@
 import SwiftUI
 
 public enum StudioStageTab: String, CaseIterable {
-    case liveApp = "Live App"
-    case kanban = "Kanban"
+    case liveApp = "Live Game"
+    case kanban = "Game DAG"
     case blueprint = "Blueprint"
-    case database = "Database"
-    case apiPlayground = "APIs"
-    case mobileQr = "Mobile"
-    case release = "Release"
-    case projectsGallery = "Projects"
+    case database = "Highscores"
+    case apiPlayground = "SFX & Audio"
+    case mobileQr = "Mobile Arcade"
+    case release = "Export Game"
 
     public var icon: String {
         switch self {
-        case .liveApp: return "macwindow"
+        case .liveApp: return "play.circle.fill"
         case .kanban: return "square.grid.3x3.fill"
         case .blueprint: return "point.filled.topleft.down.curvedto.point.bottomright.up"
-        case .database: return "tablecells.fill"
-        case .apiPlayground: return "network"
+        case .database: return "trophy.fill"
+        case .apiPlayground: return "waveform.path"
         case .mobileQr: return "iphone.radiowaves.left.and.right"
         case .release: return "shippingbox.fill"
-        case .projectsGallery: return "square.grid.2x2"
         }
     }
 }
 
-/// Master Universal Product Studio coordinating the Live App Stage, Autonomous Kanban, Polyglot Runtime Specs, Database, APIs, and Project Grid.
+/// Master LUMI AI Game Studio coordinating the Live 60 FPS Viewport, Autonomous Game DAG, Audio, Highscores, and Mobile Arcade.
 public struct UniversalProductStudioView: View {
     @ObservedObject var sandboxEngine: UniversalSandboxEngine
     @ObservedObject var goalService: AutonomousGoalKanbanService
@@ -33,7 +31,7 @@ public struct UniversalProductStudioView: View {
 
     @Environment(\.colorScheme) private var colorScheme
     @State private var selectedTab: StudioStageTab = .liveApp
-    @State private var deviceFrame: DevicePreviewFrame = .desktop
+    @State private var deviceFrame: DevicePreviewFrame = .fullscreen
     @State private var showProjectGalleryModal: Bool = false
 
     public var body: some View {
@@ -88,20 +86,6 @@ public struct UniversalProductStudioView: View {
                     if let project = sandboxEngine.activeProject {
                         ReleaseCenterView(project: project)
                     }
-                case .projectsGallery:
-                    ProjectGridPaginationView(
-                        sandboxEngine: sandboxEngine,
-                        onSelectProject: { _ in
-                            withAnimation(LumiTheme.quickSpring) {
-                                selectedTab = .liveApp
-                            }
-                        },
-                        onClose: {
-                            withAnimation(LumiTheme.quickSpring) {
-                                selectedTab = .liveApp
-                            }
-                        }
-                    )
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -109,10 +93,15 @@ public struct UniversalProductStudioView: View {
         .frame(minWidth: 480, idealWidth: 620, maxWidth: 840)
         .background(colorScheme == .dark ? Color(red: 0.11, green: 0.11, blue: 0.13) : Color.white)
         .sheet(isPresented: $showProjectGalleryModal) {
-            ProjectGridPaginationView(
+            GameArcadeGalleryView(
                 sandboxEngine: sandboxEngine,
-                onSelectProject: { _ in
+                onPlayGame: { _ in
                     showProjectGalleryModal = false
+                    selectedTab = .liveApp
+                },
+                onRemixInChat: { _ in
+                    showProjectGalleryModal = false
+                    selectedTab = .liveApp
                 },
                 onClose: {
                     showProjectGalleryModal = false
@@ -141,9 +130,10 @@ public struct UniversalProductStudioView: View {
                                     .font(.system(size: 8, weight: .bold))
                                     .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
                             }
-                            Text("\(project.techStack.primaryFramework) · :\(project.localServerPort)")
+                            Text("\(project.gameplayDescription) · 60 FPS")
                                 .font(.system(size: 10))
                                 .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
+                                .lineLimit(1)
                         }
                     }
                     .padding(.horizontal, 6)
@@ -153,12 +143,12 @@ public struct UniversalProductStudioView: View {
                             .fill(colorScheme == .dark ? Color.white.opacity(0.04) : Color.black.opacity(0.03))
                     )
                 } else {
-                    Text("Product Studio")
+                    Text("AI Game Studio")
                         .font(.system(size: 13, weight: .bold))
                 }
             }
             .buttonStyle(.plain)
-            .help("Click to switch project")
+            .help("Click to switch game")
 
             Spacer()
 

@@ -33,7 +33,7 @@ public struct ModelCatalogModalView: View {
             // Models List
             ScrollView {
                 VStack(spacing: 12) {
-                    ForEach(LumiModel.allPredefined) { model in
+                    ForEach(ModelProviderService.coreCodexModels) { model in
                         VStack(alignment: .leading, spacing: 6) {
                             HStack {
                                 Text(model.name)

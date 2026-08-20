@@ -22,74 +22,99 @@ public final class LumiProcessRunner: Sendable {
 
     /// Auto-detects standard Node.js binary location on macOS.
     public func resolveNodePath() -> String {
-        // Check if node is bundled inside application Resources
+        let fileManager = FileManager.default
+
+        // 1. Check if node is bundled inside application Resources
         if let resourceURL = Bundle.main.resourceURL {
             let bundledNode = resourceURL.appendingPathComponent("node").path
-            if FileManager.default.isExecutableFile(atPath: bundledNode) {
+            if fileManager.isExecutableFile(atPath: bundledNode) {
                 return bundledNode
             }
         }
 
-        let candidates = [
+        // 2. Standard macOS Homebrew / Local paths
+        let standardCandidates = [
             "/opt/homebrew/bin/node",
             "/usr/local/bin/node",
-            "~/.nvm/versions/node/$(ls ~/.nvm/versions/node 2>/dev/null | tail -n 1)/bin/node",
             "/usr/bin/node"
         ]
-
-        let fileManager = FileManager.default
-        for path in candidates {
-            let expanded = NSString(string: path).expandingTildeInPath
-            if fileManager.isExecutableFile(atPath: expanded) {
-                return expanded
+        for path in standardCandidates {
+            if fileManager.isExecutableFile(atPath: path) {
+                return path
             }
         }
-        return "/usr/local/bin/node"
+
+        // 3. Scan NVM versions dynamically
+        let nvmBasePath = NSString(string: "~/.nvm/versions/node").expandingTildeInPath
+        if let versions = try? fileManager.contentsOfDirectory(atPath: nvmBasePath) {
+            let sortedVersions = versions.sorted()
+            for ver in sortedVersions.reversed() {
+                let candidate = "\(nvmBasePath)/\(ver)/bin/node"
+                if fileManager.isExecutableFile(atPath: candidate) {
+                    return candidate
+                }
+            }
+        }
+
+        return "/opt/homebrew/bin/node"
     }
 
-    /// Resolves the LUMI engine directory prioritizing the auto-synced public NPM engine (`lumi-joy`) or active developer workspace.
+    /// Resolves the LUMI engine directory prioritizing the synced managed NPM engine (`~/Library/Application Support/LumiDesktop/engine`) or active developer workspace.
     public func resolveEngineLocation() -> EngineLocation {
         let fileManager = FileManager.default
         let engineSource = UserDefaults.standard.string(forKey: "lumi_engine_source") ?? "npm"
+        let syncService = NpmEngineSyncService.shared
+        let managedEntrypoint = syncService.managedEntrypointPath
 
-        // 1. Developer Workspace Override (if selected or custom workspace configured)
-        if engineSource == "workspace" || UserDefaults.standard.bool(forKey: "lumi_use_dev_workspace") {
-            let customPath = UserDefaults.standard.string(forKey: "lumi_workspace_path") ?? "/Users/bozoegg/Desktop/LUMI-NEW"
-            let expanded = NSString(string: customPath).expandingTildeInPath
-            let distPath = (expanded as NSString).appendingPathComponent("dist/index.js")
-            let srcPath = (expanded as NSString).appendingPathComponent("src/index.ts")
-
-            if fileManager.fileExists(atPath: distPath) {
+        // 1. Managed Public NPM Engine (~/Library/Application Support/LumiDesktop/engine) — Default & Synced
+        if engineSource == "npm" || engineSource == "synced" {
+            if fileManager.fileExists(atPath: managedEntrypoint) {
+                let ver = syncService.installedVersion
                 return EngineLocation(
-                    workingDirectory: expanded,
-                    entrypointArguments: [distPath],
+                    workingDirectory: syncService.managedEngineDirectory,
+                    entrypointArguments: [managedEntrypoint],
                     isBundled: false,
-                    description: "Developer Workspace (Compiled: \(distPath))"
-                )
-            } else if fileManager.fileExists(atPath: srcPath) {
-                return EngineLocation(
-                    workingDirectory: expanded,
-                    entrypointArguments: ["--import", "tsx", srcPath],
-                    isBundled: false,
-                    description: "Developer Workspace (TypeScript: \(srcPath))"
+                    description: "Synced NPM Engine (lumi-joy@\(ver))"
                 )
             }
         }
 
-        // 2. Managed Public NPM Engine (~/Library/Application Support/LumiDesktop/engine)
-        let syncService = NpmEngineSyncService.shared
-        let managedEntrypoint = syncService.managedEntrypointPath
+        // 2. Developer Workspace (/Users/bozoegg/Desktop/LUMI-NEW) — Only when explicitly configured for local workspace dev
+        if engineSource == "workspace" {
+            let devPath = UserDefaults.standard.string(forKey: "lumi_workspace_path") ?? "/Users/bozoegg/Desktop/LUMI-NEW"
+            let expanded = NSString(string: devPath).expandingTildeInPath
+            let devDist = "\(expanded)/dist/index.js"
+            let devSrc = "\(expanded)/src/index.ts"
+
+            if fileManager.fileExists(atPath: devDist) {
+                return EngineLocation(
+                    workingDirectory: expanded,
+                    entrypointArguments: [devDist],
+                    isBundled: false,
+                    description: "Live Developer Workspace (Compiled: \(devDist))"
+                )
+            } else if fileManager.fileExists(atPath: devSrc) {
+                return EngineLocation(
+                    workingDirectory: expanded,
+                    entrypointArguments: ["--import", "tsx", devSrc],
+                    isBundled: false,
+                    description: "Live Developer Workspace (TypeScript: \(devSrc))"
+                )
+            }
+        }
+
+        // 3. Fallback to managed entrypoint if it exists
         if fileManager.fileExists(atPath: managedEntrypoint) {
             let ver = syncService.installedVersion
             return EngineLocation(
                 workingDirectory: syncService.managedEngineDirectory,
                 entrypointArguments: [managedEntrypoint],
                 isBundled: false,
-                description: "Public NPM Engine (lumi-joy@\(ver))"
+                description: "Synced NPM Engine (lumi-joy@\(ver))"
             )
         }
 
-        // 3. Check Global NPM Binary or Global Node Module
+        // 4. Global NPM Binary
         let globalCandidates = [
             "/opt/homebrew/bin/lumi",
             "/usr/local/bin/lumi",
@@ -107,32 +132,16 @@ public final class LumiProcessRunner: Sendable {
             }
         }
 
-        // 4. Fallback to developer workspace /Users/bozoegg/Desktop/LUMI-NEW if present
-        let devPath = "/Users/bozoegg/Desktop/LUMI-NEW"
-        let devDist = "\(devPath)/dist/index.js"
-        let devSrc = "\(devPath)/src/index.ts"
-        if fileManager.fileExists(atPath: devDist) {
-            return EngineLocation(
-                workingDirectory: devPath,
-                entrypointArguments: [devDist],
-                isBundled: false,
-                description: "Local Workspace Fallback (/Users/bozoegg/Desktop/LUMI-NEW/dist)"
-            )
-        } else if fileManager.fileExists(atPath: devSrc) {
-            return EngineLocation(
-                workingDirectory: devPath,
-                entrypointArguments: ["--import", "tsx", devSrc],
-                isBundled: false,
-                description: "Local Workspace Fallback (/Users/bozoegg/Desktop/LUMI-NEW/src)"
-            )
-        }
-
-        // 5. Managed Engine Directory Bootstrap fallback
+        // 5. Final fallback
+        let devPath = UserDefaults.standard.string(forKey: "lumi_workspace_path") ?? "/Users/bozoegg/Desktop/LUMI-NEW"
+        let expanded = NSString(string: devPath).expandingTildeInPath
+        let devDist = "\(expanded)/dist/index.js"
+        let devSrc = "\(expanded)/src/index.ts"
         return EngineLocation(
             workingDirectory: syncService.managedEngineDirectory,
-            entrypointArguments: [managedEntrypoint],
+            entrypointArguments: fileManager.fileExists(atPath: managedEntrypoint) ? [managedEntrypoint] : (fileManager.fileExists(atPath: devDist) ? [devDist] : ["--import", "tsx", devSrc]),
             isBundled: false,
-            description: "Auto-Sync Public NPM Engine (~/Library/Application Support/LumiDesktop/engine)"
+            description: "Managed NPM Synced Engine"
         )
     }
 
@@ -141,6 +150,7 @@ public final class LumiProcessRunner: Sendable {
         workingDirectory: String,
         arguments: [String],
         environment: [String: String] = [:],
+        timeoutSeconds: Double = 90.0,
         onStdoutChunk: (@Sendable (String) -> Void)? = nil,
         onStderrChunk: (@Sendable (String) -> Void)? = nil
     ) async throws -> ProcessOutput {
@@ -200,7 +210,17 @@ public final class LumiProcessRunner: Sendable {
 
                 do {
                     try process.run()
+
+                    // Safety watchdog timer: allow generous time for full LLM agent execution (90s)
+                    let timeoutWorkItem = DispatchWorkItem {
+                        if process.isRunning {
+                            process.terminate()
+                        }
+                    }
+                    DispatchQueue.global().asyncAfter(deadline: .now() + timeoutSeconds, execute: timeoutWorkItem)
+
                     process.waitUntilExit()
+                    timeoutWorkItem.cancel()
 
                     stdoutPipe.fileHandleForReading.readabilityHandler = nil
                     stderrPipe.fileHandleForReading.readabilityHandler = nil

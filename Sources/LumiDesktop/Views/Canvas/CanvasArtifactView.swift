@@ -1,16 +1,15 @@
 import SwiftUI
 import AppKit
+import WebKit
 
 public enum CanvasViewMode: String, CaseIterable {
     case preview = "Preview"
     case code = "Code"
-    case diff = "Diff"
 
     public var icon: String {
         switch self {
         case .preview: return "eye.fill"
         case .code: return "curlybraces"
-        case .diff: return "square.split.2x1"
         }
     }
 }
@@ -20,38 +19,44 @@ public struct CanvasArtifact: Identifiable, Hashable {
     public var title: String
     public var language: String
     public var content: String
+    public var previewUrl: String?
+    public var localServerPort: Int?
     public var previousContent: String?
     public var isEditable: Bool
 
-    public init(title: String = "Untitled Artifact", language: String = "text", content: String, previousContent: String? = nil, isEditable: Bool = true) {
+    public init(
+        title: String = "Untitled Artifact",
+        language: String = "html",
+        content: String,
+        previewUrl: String? = nil,
+        localServerPort: Int? = nil,
+        previousContent: String? = nil,
+        isEditable: Bool = true
+    ) {
         self.title = title
         self.language = language
         self.content = content
+        self.previewUrl = previewUrl
+        self.localServerPort = localServerPort
         self.previousContent = previousContent
         self.isEditable = isEditable
     }
 }
 
-/// Interactive side-by-side Canvas panel inspired by Claude Artifacts 2.0 and ChatGPT Canvas.
+/// Claude Artifacts 2.0 side-by-side interactive canvas panel.
+/// Runs live interactive HTML5/Canvas2D/WebGL games in Preview mode and syntax-highlighted code in Code mode.
 public struct CanvasArtifactView: View {
     @Binding var artifact: CanvasArtifact?
     var onRefineArtifact: ((String) -> Void)? = nil
     let onClose: () -> Void
 
     @Environment(\.colorScheme) private var colorScheme
-    @State private var viewMode: CanvasViewMode = .code
+    @State private var viewMode: CanvasViewMode = .preview
     @State private var isCopied: Bool = false
     @State private var showLineNumbers: Bool = true
     @State private var fontSize: CGFloat = 12.5
     @State private var refinementPrompt: String = ""
-    @State private var searchQuery: String = ""
-
-    private let refineChips = [
-        "✨ Polish Design",
-        "📱 Make Responsive",
-        "🛡️ Add Type Safety",
-        "💬 Add Comments"
-    ]
+    @State private var reloadTrigger: UUID = UUID()
 
     public var body: some View {
         if let current = artifact {
@@ -59,22 +64,19 @@ public struct CanvasArtifactView: View {
                 // Top Master Header Bar
                 headerBar(for: current)
 
-                Divider().opacity(0.3)
-
-                // Secondary Toolbar (View Mode Segment + Font Size + Search)
-                secondaryToolbar(for: current)
-
                 Divider().opacity(0.2)
 
-                // Main Stage Body
+                // Secondary Toolbar (Claude View Mode Switcher + Actions)
+                secondaryToolbar(for: current)
+
+                Divider().opacity(0.15)
+
+                // Main Stage Body (Live Interactive Preview OR Clean Code Viewer)
                 ZStack {
-                    switch viewMode {
-                    case .preview:
+                    if viewMode == .preview {
                         previewModeBody(for: current)
-                    case .code:
+                    } else {
                         codeModeBody(for: current)
-                    case .diff:
-                        diffModeBody(for: current)
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -82,40 +84,96 @@ public struct CanvasArtifactView: View {
                 // Bottom Inline AI Refinement Dock
                 refinementDock(for: current)
             }
-            .frame(minWidth: 420, idealWidth: 540, maxWidth: 720)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(
                 VisualEffectBlur(material: .sidebar, blendingMode: .behindWindow, state: .active)
                     .overlay(
                         colorScheme == .dark
-                            ? Color(red: 0.09, green: 0.09, blue: 0.11).opacity(0.85)
-                            : Color(white: 0.98).opacity(0.85)
+                            ? Color(red: 0.08, green: 0.08, blue: 0.10).opacity(0.95)
+                            : Color(white: 0.98).opacity(0.95)
                     )
             )
         }
     }
 
+    // MARK: - Header Bar
+
     private func headerBar(for current: CanvasArtifact) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: languageIcon(for: current.language))
-                .font(.system(size: 14, weight: .semibold))
+            // Back to Chat Button
+            Button(action: onClose) {
+                HStack(spacing: 5) {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 11, weight: .bold))
+                    Text("Chat")
+                        .font(.system(size: 12, weight: .semibold))
+                }
                 .foregroundColor(LumiTheme.chatGptGreen)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 4.5)
+                .background(
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(LumiTheme.chatGptGreen.opacity(0.12))
+                )
+            }
+            .buttonStyle(.plain)
+            .help("Back to Chat Conversation")
+
+            ZStack {
+                Circle()
+                    .fill(LumiTheme.chatGptGreen.opacity(0.15))
+                    .frame(width: 26, height: 26)
+                Image(systemName: "gamecontroller.fill")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundColor(LumiTheme.chatGptGreen)
+            }
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(current.title)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: 13, weight: .bold))
                     .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
                     .lineLimit(1)
 
-                Text("\(current.language.uppercased()) · \(current.content.components(separatedBy: .newlines).count) lines")
-                    .font(.system(size: 10, design: .monospaced))
-                    .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+                Text("ARTIFACT · 60 FPS INTERACTIVE")
+                    .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                    .foregroundColor(LumiTheme.chatGptGreen)
             }
 
             Spacer()
 
             // Header Actions
             HStack(spacing: 6) {
-                // Copy Button
+                // Restart / Reload Game Preview Button
+                Button(action: { reloadTrigger = UUID() }) {
+                    Image(systemName: "arrow.clockwise")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
+                        .padding(5)
+                        .background(
+                            RoundedRectangle(cornerRadius: 6)
+                                .fill(colorScheme == .dark ? Color.white.opacity(0.06) : Color.black.opacity(0.04))
+                        )
+                }
+                .buttonStyle(.plain)
+                .help("Restart Game Preview")
+
+                // Open in Safari Button
+                if let urlString = current.previewUrl, let url = URL(string: urlString) {
+                    Button(action: { NSWorkspace.shared.open(url) }) {
+                        Image(systemName: "safari")
+                            .font(.system(size: 12))
+                            .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
+                            .padding(5)
+                            .background(
+                                RoundedRectangle(cornerRadius: 6)
+                                    .fill(colorScheme == .dark ? Color.white.opacity(0.06) : Color.black.opacity(0.04))
+                            )
+                    }
+                    .buttonStyle(.plain)
+                    .help("Open in Browser (\(urlString))")
+                }
+
+                // Copy Code Button
                 Button(action: copyContent) {
                     HStack(spacing: 4) {
                         Image(systemName: isCopied ? "checkmark" : "doc.on.doc")
@@ -127,24 +185,10 @@ public struct CanvasArtifactView: View {
                     .padding(.vertical, 4)
                     .background(
                         RoundedRectangle(cornerRadius: 6)
-                            .fill(colorScheme == .dark ? Color.white.opacity(0.08) : Color.black.opacity(0.05))
+                            .fill(colorScheme == .dark ? Color.white.opacity(0.06) : Color.black.opacity(0.04))
                     )
                 }
                 .buttonStyle(.plain)
-
-                // Export Button
-                Button(action: exportToFile) {
-                    Image(systemName: "square.and.arrow.down")
-                        .font(.system(size: 12))
-                        .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
-                        .padding(5)
-                        .background(
-                            RoundedRectangle(cornerRadius: 6)
-                                .fill(colorScheme == .dark ? Color.white.opacity(0.08) : Color.black.opacity(0.05))
-                        )
-                }
-                .buttonStyle(.plain)
-                .help("Export to File")
 
                 // Close Button
                 Button(action: onClose) {
@@ -154,16 +198,18 @@ public struct CanvasArtifactView: View {
                         .padding(5)
                 }
                 .buttonStyle(.plain)
+                .help("Close Artifact")
             }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
-        .background(.ultraThinMaterial)
     }
+
+    // MARK: - Secondary Toolbar
 
     private func secondaryToolbar(for current: CanvasArtifact) -> some View {
         HStack(spacing: 10) {
-            // View Mode Segmented Control
+            // Claude-Style Segmented View Mode Switcher
             HStack(spacing: 2) {
                 ForEach(CanvasViewMode.allCases, id: \.self) { mode in
                     Button(action: {
@@ -171,15 +217,15 @@ public struct CanvasArtifactView: View {
                             viewMode = mode
                         }
                     }) {
-                        HStack(spacing: 4) {
+                        HStack(spacing: 5) {
                             Image(systemName: mode.icon)
-                                .font(.system(size: 10))
+                                .font(.system(size: 10.5))
                             Text(mode.rawValue)
-                                .font(.system(size: 11, weight: .medium))
+                                .font(.system(size: 11.5, weight: viewMode == mode ? .bold : .medium))
                         }
                         .foregroundColor(viewMode == mode ? LumiTheme.chatGptGreen : LumiTheme.textSecondary(for: colorScheme))
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3.5)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
                         .background(
                             Capsule().fill(viewMode == mode ? LumiTheme.chatGptGreen.opacity(0.15) : Color.clear)
                         )
@@ -188,47 +234,56 @@ public struct CanvasArtifactView: View {
                 }
             }
             .padding(2)
-            .background(Capsule().fill(colorScheme == .dark ? Color.white.opacity(0.04) : Color.black.opacity(0.03)))
+            .background(Capsule().fill(colorScheme == .dark ? Color.white.opacity(0.05) : Color.black.opacity(0.03)))
 
             Spacer()
 
-            // Font Scaler
-            HStack(spacing: 4) {
-                Button(action: { fontSize = max(9.0, fontSize - 1.0) }) {
-                    Text("A-")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
-                        .padding(.horizontal, 5)
-                        .padding(.vertical, 2)
+            if viewMode == .code {
+                // Line count
+                Text("\(current.content.components(separatedBy: .newlines).count) lines")
+                    .font(.system(size: 10.5, design: .monospaced))
+                    .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+
+                // Line numbers toggle
+                Button(action: { showLineNumbers.toggle() }) {
+                    Image(systemName: showLineNumbers ? "list.number" : "list.bullet")
+                        .font(.system(size: 11))
+                        .foregroundColor(showLineNumbers ? LumiTheme.chatGptGreen : LumiTheme.textSecondary(for: colorScheme))
+                        .padding(4)
                 }
                 .buttonStyle(.plain)
-
-                Button(action: { fontSize = min(20.0, fontSize + 1.0) }) {
-                    Text("A+")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
-                        .padding(.horizontal, 5)
-                        .padding(.vertical, 2)
+                .help("Toggle Line Numbers")
+            } else {
+                HStack(spacing: 4) {
+                    Circle().fill(Color.green).frame(width: 6, height: 6)
+                    Text("60 FPS LIVE")
+                        .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                        .foregroundColor(LumiTheme.chatGptGreen)
                 }
-                .buttonStyle(.plain)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2.5)
+                .background(Capsule().fill(LumiTheme.chatGptGreen.opacity(0.12)))
             }
-            .padding(2)
-            .background(RoundedRectangle(cornerRadius: 6).fill(colorScheme == .dark ? Color.white.opacity(0.04) : Color.black.opacity(0.03)))
-
-            // Line numbers toggle
-            Button(action: { showLineNumbers.toggle() }) {
-                Image(systemName: showLineNumbers ? "list.number" : "list.bullet")
-                    .font(.system(size: 11))
-                    .foregroundColor(showLineNumbers ? LumiTheme.chatGptGreen : LumiTheme.textSecondary(for: colorScheme))
-                    .padding(4)
-            }
-            .buttonStyle(.plain)
-            .help("Toggle Line Numbers")
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 6)
-        .background(.ultraThinMaterial)
     }
+
+    // MARK: - Preview Mode (Live Interactive WKWebView)
+
+    private func previewModeBody(for current: CanvasArtifact) -> some View {
+        ZStack {
+            if let previewUrlString = current.previewUrl, let url = URL(string: previewUrlString) {
+                ArtifactWebKitRepresentable(url: url, htmlContent: current.content, reloadTrigger: reloadTrigger)
+            } else {
+                ArtifactHtmlStringRepresentable(htmlString: current.content, reloadTrigger: reloadTrigger)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.black)
+    }
+
+    // MARK: - Code Mode (Syntax Highlighted Code)
 
     private func codeModeBody(for current: CanvasArtifact) -> some View {
         ScrollView([.vertical, .horizontal]) {
@@ -245,7 +300,7 @@ public struct CanvasArtifactView: View {
                     .padding(.leading, 12)
                     .padding(.trailing, 10)
                     .padding(.vertical, 12)
-                    .background(colorScheme == .dark ? Color.black.opacity(0.18) : Color.black.opacity(0.02))
+                    .background(colorScheme == .dark ? Color.black.opacity(0.22) : Color.black.opacity(0.03))
 
                     Divider().opacity(0.2)
                 }
@@ -259,88 +314,22 @@ public struct CanvasArtifactView: View {
                     .textSelection(.enabled)
             }
         }
-        .background(colorScheme == .dark ? Color(red: 0.09, green: 0.09, blue: 0.10) : Color.white)
+        .background(colorScheme == .dark ? Color(red: 0.05, green: 0.05, blue: 0.07) : Color.white)
     }
 
-    private func previewModeBody(for current: CanvasArtifact) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                if current.language.lowercased() == "md" || current.language.lowercased() == "markdown" {
-                    MarkdownContentView(current.content)
-                } else {
-                    Text(current.content)
-                        .font(.system(size: fontSize + 1))
-                        .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
-                        .lineSpacing(6)
-                }
-            }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .background(colorScheme == .dark ? Color(red: 0.09, green: 0.09, blue: 0.10) : Color.white)
-    }
-
-    private func diffModeBody(for current: CanvasArtifact) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 2) {
-                let lines = current.content.components(separatedBy: .newlines)
-                ForEach(Array(lines.enumerated()), id: \.offset) { idx, line in
-                    HStack(spacing: 8) {
-                        Text("\(idx + 1)")
-                            .font(.system(size: 11, design: .monospaced))
-                            .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
-                            .frame(width: 28, alignment: .trailing)
-
-                        Text(line)
-                            .font(.system(size: fontSize, design: .monospaced))
-                            .foregroundColor(line.hasPrefix("+") ? Color.green : (line.hasPrefix("-") ? Color.red : LumiTheme.textPrimary(for: colorScheme)))
-                    }
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 2)
-                    .background(
-                        line.hasPrefix("+") ? Color.green.opacity(0.1) : (line.hasPrefix("-") ? Color.red.opacity(0.1) : Color.clear)
-                    )
-                }
-            }
-            .padding(.vertical, 8)
-        }
-        .background(colorScheme == .dark ? Color(red: 0.09, green: 0.09, blue: 0.10) : Color.white)
-    }
+    // MARK: - Bottom Inline Refinement Dock
 
     private func refinementDock(for current: CanvasArtifact) -> some View {
         VStack(spacing: 6) {
-            Divider().opacity(0.3)
+            Divider().opacity(0.2)
 
-            // Quick Refinement Chips
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
-                    ForEach(refineChips, id: \.self) { chip in
-                        Button(action: {
-                            refinementPrompt = "Please \(chip.lowercased()) on '\(current.title)'"
-                            submitRefinement()
-                        }) {
-                            Text(chip)
-                                .font(.system(size: 10.5, weight: .medium))
-                                .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 4)
-                                .background(
-                                    Capsule().fill(colorScheme == .dark ? Color.white.opacity(0.06) : Color.black.opacity(0.04))
-                                )
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(.horizontal, 12)
-            }
-
-            // Inline Prompt Textfield
+            // Clean Inline Prompt Bar
             HStack(spacing: 8) {
                 Image(systemName: "sparkles")
                     .font(.system(size: 12))
                     .foregroundColor(LumiTheme.chatGptGreen)
 
-                TextField("Ask LUMI to refine or update this artifact...", text: $refinementPrompt)
+                TextField("Ask LUMI to modify or remix this game...", text: $refinementPrompt)
                     .textFieldStyle(.plain)
                     .font(.system(size: 12))
                     .onSubmit(submitRefinement)
@@ -348,7 +337,7 @@ public struct CanvasArtifactView: View {
                 if !refinementPrompt.isEmpty {
                     Button(action: submitRefinement) {
                         Image(systemName: "arrow.up.circle.fill")
-                            .font(.system(size: 16))
+                            .font(.system(size: 17))
                             .foregroundColor(LumiTheme.chatGptGreen)
                     }
                     .buttonStyle(.plain)
@@ -356,11 +345,17 @@ public struct CanvasArtifactView: View {
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
-            .appleGlassDock(cornerRadius: 8, isHovered: false)
+            .background(
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(colorScheme == .dark ? Color.white.opacity(0.05) : Color.black.opacity(0.03))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 8)
+                    .stroke(LumiTheme.border(for: colorScheme), lineWidth: 0.7)
+            )
             .padding(.horizontal, 12)
             .padding(.bottom, 8)
         }
-        .background(.ultraThinMaterial)
     }
 
     private func submitRefinement() {
@@ -380,27 +375,59 @@ public struct CanvasArtifactView: View {
             withAnimation(LumiTheme.quickSpring) { isCopied = false }
         }
     }
+}
 
-    private func exportToFile() {
-        guard let current = artifact else { return }
-        let savePanel = NSSavePanel()
-        savePanel.nameFieldStringValue = "\(current.title).\(current.language)"
-        savePanel.canCreateDirectories = true
+// MARK: - Embedded WebKit Representables for Artifact Preview
 
-        if savePanel.runModal() == .OK, let url = savePanel.url {
-            try? current.content.write(to: url, atomically: true, encoding: .utf8)
+public struct ArtifactWebKitRepresentable: NSViewRepresentable {
+    let url: URL
+    let htmlContent: String
+    let reloadTrigger: UUID
+
+    public func makeNSView(context: Context) -> WKWebView {
+        let config = WKWebViewConfiguration()
+        config.preferences.setValue(true, forKey: "allowFileAccessFromFileURLs")
+        config.setValue(true, forKey: "allowUniversalAccessFromFileURLs")
+
+        let webView = WKWebView(frame: .zero, configuration: config)
+        webView.setValue(false, forKey: "drawsBackground")
+        if !htmlContent.isEmpty {
+            webView.loadHTMLString(htmlContent, baseURL: url)
+        } else if url.isFileURL {
+            webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
+        } else {
+            webView.load(URLRequest(url: url))
         }
+        return webView
     }
 
-    private func languageIcon(for lang: String) -> String {
-        switch lang.lowercased() {
-        case "swift": return "swift"
-        case "ts", "typescript", "js", "javascript": return "curlybraces"
-        case "py", "python": return "chevron.left.forwardslash.chevron.right"
-        case "html", "css": return "globe"
-        case "md", "markdown": return "doc.richtext"
-        default: return "doc.text.fill"
+    public func updateNSView(_ nsView: WKWebView, context: Context) {
+        if !htmlContent.isEmpty {
+            nsView.loadHTMLString(htmlContent, baseURL: url)
+        } else if url.isFileURL {
+            nsView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
+        } else {
+            nsView.load(URLRequest(url: url))
         }
     }
 }
 
+public struct ArtifactHtmlStringRepresentable: NSViewRepresentable {
+    let htmlString: String
+    let reloadTrigger: UUID
+
+    public func makeNSView(context: Context) -> WKWebView {
+        let config = WKWebViewConfiguration()
+        config.preferences.setValue(true, forKey: "allowFileAccessFromFileURLs")
+        config.setValue(true, forKey: "allowUniversalAccessFromFileURLs")
+
+        let webView = WKWebView(frame: .zero, configuration: config)
+        webView.setValue(false, forKey: "drawsBackground")
+        webView.loadHTMLString(htmlString, baseURL: nil)
+        return webView
+    }
+
+    public func updateNSView(_ nsView: WKWebView, context: Context) {
+        nsView.loadHTMLString(htmlString, baseURL: nil)
+    }
+}

@@ -39,7 +39,7 @@ cat > "$CONTENTS_DIR/Info.plist" << 'EOF'
     <key>CFBundleName</key>
     <string>LUMI</string>
     <key>CFBundleDisplayName</key>
-    <string>LUMI Agent OS</string>
+    <string>LUMI AI Game Studio</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>

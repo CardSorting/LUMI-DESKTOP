@@ -74,7 +74,7 @@ public struct ChatInputDock: View {
                     // Multi-line editor
                     ZStack(alignment: .topLeading) {
                         if promptText.isEmpty && !speechService.isListening {
-                            Text("Message LUMI... (Return to send, Shift+Return for newline)")
+                            Text("Prompt AI Game Studio with voice (⌘⇧V) or chat... (Return to send)")
                                 .font(.system(size: 13))
                                 .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
                                 .padding(.horizontal, 2)
@@ -118,7 +118,7 @@ public struct ChatInputDock: View {
                         // Inline text field
                         ZStack(alignment: .leading) {
                             if promptText.isEmpty && !speechService.isListening {
-                                Text("Ask LUMI anything, speak with voice, or drop files...")
+                                Text("Prompt AI Game Studio with voice (⌘⇧V) or chat...")
                                     .font(.system(size: 13))
                                     .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
                                     .allowsHitTesting(false)

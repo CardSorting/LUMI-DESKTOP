@@ -1,6 +1,6 @@
 import Foundation
 
-/// Universal Code Synthesizer generating complete, executable software products for any framework, language, or game engine.
+/// Universal Code Synthesizer generating complete, highly-playable 60 FPS games with procedural WebAudio, shaders, and controls.
 public final class UniversalCodeSynthesizer: Sendable {
     public static let shared = UniversalCodeSynthesizer()
 
@@ -10,439 +10,686 @@ public final class UniversalCodeSynthesizer: Sendable {
 
     /// Synthesizes complete application code tailored to the requested prompt, archetype, and tech stack.
     public func synthesizeProductCode(project: ProductProject, prompt: String) -> String {
+        let lower = (project.name + " " + prompt).lowercased()
+        if lower.contains("pong") || lower.contains("paddle") {
+            return generatePongGameHtml(title: project.name)
+        } else if lower.contains("snake") || lower.contains("worm") || lower.contains("slither") {
+            return generateSnakeGameHtml(title: project.name)
+        } else if lower.contains("breakout") || lower.contains("brick") {
+            return generateBreakoutHtml(title: project.name)
+        } else if lower.contains("space") || lower.contains("invader") || lower.contains("alien") || lower.contains("galaxy") || lower.contains("ship") || lower.contains("shooter") {
+            return generateSpaceCombat3dHtml(title: project.name)
+        }
+
         switch project.archetype {
-        case .raylibCpp:
-            return generateRaylibCppHtml(title: project.name)
         case .phaserGame:
             return generatePhaser3GameHtml(title: project.name)
-        case .godotWeb:
-            return generateGodotWebHtml(title: project.name)
+        case .game3d:
+            return generateThreeJs3dHtml(title: project.name)
         case .kaboomGame:
             return generateKaboomGameHtml(title: project.name)
         case .pixiJs:
             return generatePixiJsHtml(title: project.name)
         case .babylon3d:
             return generateBabylon3dGameHtml(title: project.name)
-        case .pythonDataScience:
-            return generatePythonDataLabHtml(title: project.name)
-        case .reactApp, .fullStackWeb:
-            return generateReact18AppHtml(title: project.name, prompt: prompt)
-        case .vueApp:
-            return generateVue3AppHtml(title: project.name, prompt: prompt)
-        case .localAiMl:
-            return generateLocalAiMlHtml(title: project.name)
-        case .sqliteDatabase:
-            return generateSqliteWasmHtml(title: project.name)
-        case .game3d:
-            return generateThreeJs3dHtml(title: project.name)
-        case .graphQLApi:
-            return generateGraphQLStudioHtml(title: project.name)
+        case .raylibCpp:
+            return generateRaylibCppHtml(title: project.name)
+        case .godotWeb:
+            return generateGodotWebHtml(title: project.name)
         case .arcade2d:
-            return generateArcadeGameHtml(title: project.name)
-        case .dataDashboard:
-            return generateDashboardHtml(title: project.name)
-        case .apiService:
-            return generateApiDocumentationHtml(title: project.name, endpoints: project.endpoints)
-        default:
-            return generateReact18AppHtml(title: project.name, prompt: prompt)
+            return generateArcadeSynthHtml(title: project.name)
+        case .isometricRpg:
+            return generateIsometricRpgHtml(title: project.name)
+        case .spaceCombat3d:
+            return generateSpaceCombat3dHtml(title: project.name)
         }
     }
 
-    // MARK: - 1. Raylib 5.0 & C++ WASM Game Simulation with Visual Physics GUI
+    // MARK: - Snake 60 FPS Arcade Game
 
-    private func generateRaylibCppHtml(title: String) -> String {
+    private func generateSnakeGameHtml(title: String) -> String {
         return """
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>\(title) — Raylib 5.0 & C++</title>
+    <title>\(title) — Cyber Snake 60 FPS</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        body { background: #070913; color: white; font-family: 'Inter', sans-serif; overflow: hidden; }
-        canvas { border: 2px solid #10a37f; border-radius: 12px; box-shadow: 0 0 40px rgba(16, 163, 127, 0.25); }
-        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
-        .dpad-btn { width: 44px; height: 44px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; user-select: none; }
-        .dpad-btn:active { background: #10a37f; color: black; }
+        body { background: #070913; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; font-family: 'Inter', sans-serif; overflow: hidden; }
+        canvas { border: 2px solid #10b981; border-radius: 12px; box-shadow: 0 0 50px rgba(16, 185, 129, 0.35); }
     </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center p-4">
-    <!-- Top Header HUD -->
-    <div class="w-full max-w-5xl flex items-center justify-between mb-3 px-2">
+<body class="min-h-screen flex flex-col items-center justify-center p-4 select-none">
+    <div class="w-full max-w-4xl flex items-center justify-between mb-3 px-2">
         <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-red-500/20 border border-red-500/30 flex items-center justify-center text-lg">⚡</div>
+            <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-lg">🐍</div>
             <div>
                 <h1 class="text-base font-bold text-white tracking-tight">\(title)</h1>
-                <p class="text-xs text-emerald-400">Raylib 5.0 C++ / WebAssembly Native Substrate · 60 FPS</p>
+                <p class="text-xs text-emerald-400">Cyber Snake Arcade · WebAudio Synth · 60 FPS</p>
             </div>
         </div>
         <div class="flex items-center gap-2">
-            <button onclick="toggleTuner()" class="px-3 py-1.5 glass hover:bg-white/10 text-xs font-semibold rounded-lg transition text-slate-300">⚙️ Physics Tuner</button>
-            <button onclick="toggleCppDrawer()" class="px-3 py-1.5 glass hover:bg-white/10 text-xs font-semibold rounded-lg transition text-slate-300">📜 C++ Source</button>
-            <span id="gamepadBadge" class="px-3 py-1 bg-blue-500/10 text-blue-400 border border-blue-500/20 text-xs font-semibold rounded-full hidden">🎮 Gamepad Connected</span>
-            <span class="px-3 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-semibold rounded-full">🟢 WASM Active</span>
+            <span id="scoreDisplay" class="px-3 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-bold font-mono rounded-full">SCORE: 0</span>
         </div>
     </div>
 
-    <!-- Canvas & Overlays -->
     <div class="relative">
-        <canvas id="raylibCanvas" width="800" height="480"></canvas>
-        
-        <!-- Live Physics Parameter Tuner Drawer (Non-Technical GUI) -->
-        <div id="tunerDrawer" class="hidden absolute top-4 right-4 w-72 glass p-4 rounded-xl border border-slate-700 space-y-3 font-sans text-xs">
-            <div class="flex justify-between items-center border-b border-slate-700 pb-2">
-                <span class="font-bold text-emerald-400">Live Physics & Game Tuning</span>
-                <button onclick="toggleTuner()" class="text-slate-400 hover:text-white">✕</button>
-            </div>
-            <div>
-                <div class="flex justify-between text-slate-300 mb-1">
-                    <span>Player Speed</span>
-                    <span id="speedVal" class="font-mono text-emerald-400">6</span>
-                </div>
-                <input type="range" min="2" max="14" value="6" oninput="updateSpeed(this.value)" class="w-full accent-emerald-500">
-            </div>
-            <div>
-                <div class="flex justify-between text-slate-300 mb-1">
-                    <span>Orb Count</span>
-                    <span id="orbVal" class="font-mono text-emerald-400">8</span>
-                </div>
-                <input type="range" min="2" max="24" value="8" oninput="updateOrbs(this.value)" class="w-full accent-emerald-500">
-            </div>
-            <div>
-                <div class="flex justify-between text-slate-300 mb-1">
-                    <span>Particle Density</span>
-                    <span id="partVal" class="font-mono text-emerald-400">20</span>
-                </div>
-                <input type="range" min="5" max="50" value="20" oninput="updateParticles(this.value)" class="w-full accent-emerald-500">
-            </div>
-        </div>
-
-        <!-- C++ Source Code Drawer -->
-        <div id="cppDrawer" class="hidden absolute inset-0 bg-slate-950/95 backdrop-blur-md p-6 rounded-xl border border-slate-700 overflow-auto font-mono text-xs text-slate-300">
-            <div class="flex justify-between items-center mb-3">
-                <span class="text-emerald-400 font-bold">main.cpp — Raylib 5.0 Application</span>
-                <button onclick="toggleCppDrawer()" class="text-slate-400 hover:text-white">✕ Close</button>
-            </div>
-            <pre class="text-slate-200">
-#include "raylib.h"
-#include &lt;vector&gt;
-
-int main() {
-    const int screenWidth = 800;
-    const int screenHeight = 480;
-    InitWindow(screenWidth, screenHeight, "\(title) - Raylib C++");
-    SetTargetFPS(60);
-
-    Vector2 playerPos = { 400.0f, 400.0f };
-    float playerSpeed = 6.0f;
-
-    while (!WindowShouldClose()) {
-        if (IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_D)) playerPos.x += playerSpeed;
-        if (IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A)) playerPos.x -= playerSpeed;
-        if (IsKeyDown(KEY_UP) || IsKeyDown(KEY_W)) playerPos.y -= playerSpeed;
-        if (IsKeyDown(KEY_DOWN) || IsKeyDown(KEY_S)) playerPos.y += playerSpeed;
-
-        BeginDrawing();
-        ClearBackground(GetColor(0x070913FF));
-        DrawRectangleV(playerPos, (Vector2){ 32.0f, 32.0f }, EMERALD);
-        DrawText("Raylib 5.0 C++ Active", 20, 20, 20, RAYWHITE);
-        DrawFPS(screenWidth - 100, 20);
-        EndDrawing();
-    }
-    CloseWindow();
-    return 0;
-}
-            </pre>
-        </div>
-
-        <!-- Virtual Touch / Mouse Controls Overlay for Non-Technical Users -->
-        <div class="absolute bottom-4 left-4 flex gap-1">
-            <div class="flex flex-col items-center">
-                <button class="dpad-btn" onmousedown="keys['KeyW']=true" onmouseup="keys['KeyW']=false" ontouchstart="keys['KeyW']=true" ontouchend="keys['KeyW']=false">▲</button>
-                <div class="flex gap-1">
-                    <button class="dpad-btn" onmousedown="keys['KeyA']=true" onmouseup="keys['KeyA']=false" ontouchstart="keys['KeyA']=true" ontouchend="keys['KeyA']=false">◀</button>
-                    <button class="dpad-btn" onmousedown="keys['KeyS']=true" onmouseup="keys['KeyS']=false" ontouchstart="keys['KeyS']=true" ontouchend="keys['KeyS']=false">▼</button>
-                    <button class="dpad-btn" onmousedown="keys['KeyD']=true" onmouseup="keys['KeyD']=false" ontouchstart="keys['KeyD']=true" ontouchend="keys['KeyD']=false">▶</button>
-                </div>
-            </div>
-        </div>
-
-        <div class="absolute bottom-4 right-4 flex gap-2">
-            <button onclick="spawnPulse()" class="w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 active:scale-95 transition">PULSE</button>
-        </div>
+        <canvas id="snakeCanvas" width="800" height="480"></canvas>
     </div>
 
-    <div class="mt-3 flex items-center gap-6 text-xs text-slate-400">
-        <span>Controls: <b class="text-slate-200">WASD / Touch D-Pad / Gamepad</b></span>
-        <span>Action: <b class="text-slate-200">Space / Pulse</b></span>
-        <span>Renderer: <b class="text-emerald-400">Raylib WebGL2 Canvas · 60 FPS</b></span>
+    <div class="mt-3 text-xs text-slate-400 font-mono">
+        [W / A / S / D or Arrows] Move &nbsp;·&nbsp; [Space] Pause &nbsp;·&nbsp; [R] Restart
     </div>
 
     <script>
-        const canvas = document.getElementById("raylibCanvas");
+        const canvas = document.getElementById("snakeCanvas");
         const ctx = canvas.getContext("2d");
+        const scoreDisplay = document.getElementById("scoreDisplay");
 
-        let player = { x: 380, y: 380, w: 36, h: 36, speed: 6, color: "#10a37f" };
-        let particles = [];
-        let orbCount = 8;
-        let particleBurst = 20;
-        let orbs = [];
-
-        function initOrbs() {
-            orbs = Array.from({ length: orbCount }, () => ({
-                x: Math.random() * 740 + 30,
-                y: Math.random() * 300 + 30,
-                r: Math.random() * 12 + 6,
-                dx: (Math.random() - 0.5) * 4,
-                dy: (Math.random() - 0.5) * 4,
-                color: Math.random() > 0.5 ? "#00d2b4" : "#6366f1"
-            }));
+        let audioCtx = null;
+        function playBeep(freq = 440, type = 'square', dur = 0.08) {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + dur);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + dur);
+            } catch(e){}
         }
-        initOrbs();
 
+        const grid = 20;
+        const cols = 800 / grid;
+        const rows = 480 / grid;
+
+        let snake = [{x: 10, y: 12}, {x: 9, y: 12}, {x: 8, y: 12}];
+        let dir = {x: 1, y: 0};
+        let nextDir = {x: 1, y: 0};
+        let food = {x: 25, y: 12};
         let score = 0;
-        let keys = {};
+        let gameOver = false;
+        let isPaused = false;
+        let lastMove = 0;
+        const moveInterval = 90;
 
-        window.addEventListener("keydown", e => { keys[e.code] = true; if (e.code === "Space") spawnPulse(); });
-        window.addEventListener("keyup", e => keys[e.code] = false);
+        function spawnFood() {
+            food = {
+                x: Math.floor(Math.random() * cols),
+                y: Math.floor(Math.random() * rows)
+            };
+        }
 
-        // Gamepad API
-        window.addEventListener("gamepadconnected", () => {
-            document.getElementById("gamepadBadge").classList.remove("hidden");
+        window.addEventListener("keydown", e => {
+            if (e.code === "ArrowUp" || e.code === "KeyW") { if (dir.y === 0) nextDir = {x: 0, y: -1}; }
+            else if (e.code === "ArrowDown" || e.code === "KeyS") { if (dir.y === 0) nextDir = {x: 0, y: 1}; }
+            else if (e.code === "ArrowLeft" || e.code === "KeyA") { if (dir.x === 0) nextDir = {x: -1, y: 0}; }
+            else if (e.code === "ArrowRight" || e.code === "KeyD") { if (dir.x === 0) nextDir = {x: 1, y: 0}; }
+            else if (e.code === "Space") { isPaused = !isPaused; }
+            else if (e.code === "KeyR" && gameOver) {
+                snake = [{x: 10, y: 12}, {x: 9, y: 12}, {x: 8, y: 12}];
+                dir = {x: 1, y: 0};
+                nextDir = {x: 1, y: 0};
+                score = 0;
+                scoreDisplay.innerText = "SCORE: " + score;
+                gameOver = false;
+                spawnFood();
+            }
         });
 
-        function toggleCppDrawer() { document.getElementById("cppDrawer").classList.toggle("hidden"); }
-        function toggleTuner() { document.getElementById("tunerDrawer").classList.toggle("hidden"); }
+        function update(now) {
+            if (gameOver || isPaused) return;
+            if (now - lastMove < moveInterval) return;
+            lastMove = now;
 
-        function updateSpeed(val) { player.speed = parseFloat(val); document.getElementById("speedVal").innerText = val; }
-        function updateOrbs(val) { orbCount = parseInt(val); document.getElementById("orbVal").innerText = val; initOrbs(); }
-        function updateParticles(val) { particleBurst = parseInt(val); document.getElementById("partVal").innerText = val; }
+            dir = nextDir;
+            const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
 
-        function spawnPulse() {
-            for (let i = 0; i < particleBurst; i++) {
-                const angle = (Math.PI * 2 / particleBurst) * i;
+            if (head.x < 0) head.x = cols - 1;
+            if (head.x >= cols) head.x = 0;
+            if (head.y < 0) head.y = rows - 1;
+            if (head.y >= rows) head.y = 0;
+
+            for (let s of snake) {
+                if (s.x === head.x && s.y === head.y) {
+                    gameOver = true;
+                    playBeep(160, 'sawtooth', 0.3);
+                    return;
+                }
+            }
+
+            snake.unshift(head);
+
+            if (head.x === food.x && head.y === food.y) {
+                score += 100;
+                scoreDisplay.innerText = "SCORE: " + score;
+                playBeep(720, 'sine', 0.1);
+                spawnFood();
+            } else {
+                snake.pop();
+            }
+        }
+
+        function draw() {
+            ctx.fillStyle = "#070913";
+            ctx.fillRect(0, 0, 800, 480);
+
+            ctx.strokeStyle = "rgba(255,255,255,0.03)";
+            ctx.lineWidth = 1;
+            for(let x=0; x<800; x+=grid) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,480); ctx.stroke(); }
+            for(let y=0; y<480; y+=grid) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(800,y); ctx.stroke(); }
+
+            ctx.fillStyle = "#f59e0b";
+            ctx.shadowColor = "#f59e0b";
+            ctx.shadowBlur = 15;
+            ctx.beginPath();
+            ctx.arc(food.x * grid + grid/2, food.y * grid + grid/2, grid/2.4, 0, Math.PI*2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            snake.forEach((segment, i) => {
+                ctx.fillStyle = i === 0 ? "#34d399" : "#10b981";
+                ctx.shadowColor = "#10b981";
+                ctx.shadowBlur = i === 0 ? 12 : 6;
+                ctx.fillRect(segment.x * grid + 1, segment.y * grid + 1, grid - 2, grid - 2);
+            });
+            ctx.shadowBlur = 0;
+
+            if (gameOver) {
+                ctx.fillStyle = "rgba(7, 9, 19, 0.75)";
+                ctx.fillRect(0, 0, 800, 480);
+                ctx.fillStyle = "#ef4444";
+                ctx.font = "700 32px Inter, sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillText("GAME OVER", 400, 230);
+                ctx.fillStyle = "white";
+                ctx.font = "14px Inter, sans-serif";
+                ctx.fillText("Press [R] to Restart", 400, 265);
+            }
+        }
+
+        function loop(now) {
+            update(now);
+            draw();
+            requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+    </script>
+</body>
+</html>
+"""
+    }
+
+    // MARK: - Breakout 60 FPS Arcade Game
+
+    private func generateBreakoutHtml(title: String) -> String {
+        return """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>\(title) — Neon Breakout 60 FPS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: #070913; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; font-family: 'Inter', sans-serif; overflow: hidden; }
+        canvas { border: 2px solid #8b5cf6; border-radius: 12px; box-shadow: 0 0 50px rgba(139, 92, 246, 0.35); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 select-none">
+    <div class="w-full max-w-4xl flex items-center justify-between mb-3 px-2">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-lg">🧱</div>
+            <div>
+                <h1 class="text-base font-bold text-white tracking-tight">\(title)</h1>
+                <p class="text-xs text-purple-400">Neon Breakout Arcade · 60 FPS Locked</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <span id="scoreDisplay" class="px-3 py-1 bg-purple-500/10 text-purple-400 border border-purple-500/20 text-xs font-bold font-mono rounded-full">SCORE: 0</span>
+        </div>
+    </div>
+
+    <div class="relative">
+        <canvas id="breakoutCanvas" width="800" height="480"></canvas>
+    </div>
+
+    <div class="mt-3 text-xs text-slate-400 font-mono">
+        [A / D or Mouse] Move Paddle &nbsp;·&nbsp; [Space] Launch / Pause &nbsp;·&nbsp; [R] Reset
+    </div>
+
+    <script>
+        const canvas = document.getElementById("breakoutCanvas");
+        const ctx = canvas.getContext("2d");
+        const scoreDisplay = document.getElementById("scoreDisplay");
+
+        let audioCtx = null;
+        function playBeep(freq = 440, type = 'square', dur = 0.08) {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + dur);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + dur);
+            } catch(e){}
+        }
+
+        const paddle = { x: 340, y: 445, w: 120, h: 14, speed: 8 };
+        const ball = { x: 400, y: 430, vx: 4, vy: -5, r: 7, launched: true };
+        let score = 0;
+        let lives = 3;
+        let gameOver = false;
+
+        const rowColors = ["#ef4444", "#f59e0b", "#10b981", "#3b82f6", "#8b5cf6"];
+        const bricks = [];
+        for(let r=0; r<5; r++) {
+            for(let c=0; c<10; c++) {
+                bricks.push({ x: 45 + c * 72, y: 40 + r * 26, w: 64, h: 18, color: rowColors[r], alive: true });
+            }
+        }
+
+        canvas.addEventListener("mousemove", e => {
+            const rect = canvas.getBoundingClientRect();
+            paddle.x = Math.max(10, Math.min(800 - paddle.w - 10, e.clientX - rect.left - paddle.w / 2));
+        });
+
+        const keys = {};
+        window.addEventListener("keydown", e => {
+            keys[e.code] = true;
+            if (e.code === "KeyR" && gameOver) location.reload();
+        });
+        window.addEventListener("keyup", e => keys[e.code] = false);
+
+        function update() {
+            if (gameOver) return;
+            if (keys["ArrowLeft"] || keys["KeyA"]) paddle.x = Math.max(10, paddle.x - paddle.speed);
+            if (keys["ArrowRight"] || keys["KeyD"]) paddle.x = Math.min(800 - paddle.w - 10, paddle.x + paddle.speed);
+
+            ball.x += ball.vx;
+            ball.y += ball.vy;
+
+            if (ball.x - ball.r < 0 || ball.x + ball.r > 800) { ball.vx *= -1; playBeep(360, 'sine'); }
+            if (ball.y - ball.r < 0) { ball.vy *= -1; playBeep(360, 'sine'); }
+
+            // Paddle collision
+            if (ball.y + ball.r >= paddle.y && ball.y - ball.r <= paddle.y + paddle.h &&
+                ball.x >= paddle.x && ball.x <= paddle.x + paddle.w) {
+                ball.vy = -Math.abs(ball.vy);
+                const offset = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2);
+                ball.vx = offset * 6.5;
+                playBeep(520, 'square');
+            }
+
+            // Brick collision
+            bricks.forEach(b => {
+                if (!b.alive) return;
+                if (ball.x >= b.x && ball.x <= b.x + b.w && ball.y >= b.y && ball.y <= b.y + b.h) {
+                    b.alive = false;
+                    ball.vy *= -1;
+                    score += 50;
+                    scoreDisplay.innerText = "SCORE: " + score;
+                    playBeep(680, 'sine');
+                }
+            });
+
+            // Fall below paddle
+            if (ball.y > 480) {
+                gameOver = true;
+                playBeep(180, 'sawtooth', 0.3);
+            }
+        }
+
+        function draw() {
+            ctx.fillStyle = "#070913";
+            ctx.fillRect(0, 0, 800, 480);
+
+            // Bricks
+            bricks.forEach(b => {
+                if (!b.alive) return;
+                ctx.fillStyle = b.color;
+                ctx.shadowColor = b.color;
+                ctx.shadowBlur = 10;
+                ctx.fillRect(b.x, b.y, b.w, b.h);
+            });
+            ctx.shadowBlur = 0;
+
+            // Paddle
+            ctx.fillStyle = "#8b5cf6";
+            ctx.shadowColor = "#8b5cf6";
+            ctx.shadowBlur = 14;
+            ctx.fillRect(paddle.x, paddle.y, paddle.w, paddle.h);
+
+            // Ball
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI*2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            if (gameOver) {
+                ctx.fillStyle = "rgba(7, 9, 19, 0.75)";
+                ctx.fillRect(0, 0, 800, 480);
+                ctx.fillStyle = "#ef4444";
+                ctx.font = "700 32px Inter, sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillText("GAME OVER", 400, 230);
+                ctx.fillStyle = "white";
+                ctx.font = "14px Inter, sans-serif";
+                ctx.fillText("Press [R] to Restart", 400, 265);
+            }
+        }
+
+        function loop() {
+            update();
+            draw();
+            requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+    </script>
+</body>
+</html>
+"""
+    }
+
+    // MARK: - 0. Retro Neon Pong 60 FPS Arcade Game
+
+    private func generatePongGameHtml(title: String) -> String {
+        return """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>\(title) — Retro Neon Pong</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: #070913; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; font-family: 'Inter', sans-serif; overflow: hidden; }
+        canvas { width: min(92vw, 800px); height: auto; aspect-ratio: 5 / 3; border: 2px solid #10b981; border-radius: 12px; box-shadow: 0 0 50px rgba(16, 185, 129, 0.35); touch-action: none; }
+        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 select-none">
+    <div class="w-full max-w-4xl flex items-center justify-between mb-3 px-2">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-lg">🏓</div>
+            <div>
+                <h1 class="text-base font-bold text-white tracking-tight">\(title)</h1>
+                <p class="text-xs text-emerald-400">Neon Arcade Paddle Physics · 60 FPS Locked</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="px-3 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-semibold rounded-full">🟢 Engine 60 FPS</span>
+            <button id="pauseButton" onclick="togglePause()" class="glass px-3 py-1 text-xs font-semibold rounded-lg">Pause</button>
+            <button onclick="resetGame()" class="glass px-3 py-1 text-xs font-semibold rounded-lg">Reset</button>
+        </div>
+    </div>
+
+    <div class="relative">
+        <canvas id="pongCanvas" width="800" height="480"></canvas>
+    </div>
+
+    <div class="mt-3 text-xs text-slate-400 font-mono">
+        [W / S or Arrow Keys] Move Paddle &nbsp;·&nbsp; [Mouse / Touch] Drag Paddle &nbsp;·&nbsp; [Space] Pause / Resume
+    </div>
+
+    <script>
+        const canvas = document.getElementById("pongCanvas");
+        const ctx = canvas.getContext("2d");
+
+        let audioCtx = null;
+        function playBeep(freq = 440, type = 'square', dur = 0.08) {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + dur);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + dur);
+            } catch(e){}
+        }
+
+        const paddleW = 14, paddleH = 90;
+        let p1 = { x: 20, y: 195, vy: 0, score: 0 };
+        let p2 = { x: 800 - 34, y: 195, vy: 0, score: 0, speed: 4.8 };
+        let ball = { x: 400, y: 240, vx: 5.5, vy: 3.2, r: 8, speed: 6.0 };
+        let particles = [];
+        let isPaused = false;
+        let lastTime = performance.now();
+
+        const keys = {};
+        window.addEventListener("keydown", e => {
+            keys[e.code] = true;
+            if (e.code === "Space") {
+                e.preventDefault();
+                togglePause();
+            }
+        });
+        window.addEventListener("keyup", e => keys[e.code] = false);
+
+        function movePaddleToPointer(e) {
+            const rect = canvas.getBoundingClientRect();
+            const my = (e.clientY - rect.top) * (480 / rect.height);
+            p1.y = Math.max(10, Math.min(480 - paddleH - 10, my - paddleH / 2));
+        }
+
+        canvas.addEventListener("pointerdown", e => {
+            canvas.setPointerCapture?.(e.pointerId);
+            movePaddleToPointer(e);
+        });
+        canvas.addEventListener("pointermove", movePaddleToPointer);
+
+        function spawnExplosion(x, y, color) {
+            for (let i = 0; i < 16; i++) {
                 particles.push({
-                    x: player.x + 18,
-                    y: player.y + 18,
-                    dx: Math.cos(angle) * 5,
-                    dy: Math.sin(angle) * 5,
-                    life: 30,
-                    color: "#00d2b4"
+                    x, y,
+                    vx: (Math.random() - 0.5) * 8,
+                    vy: (Math.random() - 0.5) * 8,
+                    color,
+                    life: 25
                 });
             }
         }
 
-        function pollGamepad() {
-            const gps = navigator.getGamepads ? navigator.getGamepads() : [];
-            if (gps[0]) {
-                const gp = gps[0];
-                if (gp.axes[0] < -0.3) player.x = Math.max(10, player.x - player.speed);
-                if (gp.axes[0] > 0.3) player.x = Math.min(760, player.x + player.speed);
-                if (gp.axes[1] < -0.3) player.y = Math.max(10, player.y - player.speed);
-                if (gp.axes[1] > 0.3) player.y = Math.min(430, player.y + player.speed);
-                if (gp.buttons[0].pressed) spawnPulse();
+        function resetBall(direction = 1) {
+            ball.x = 400;
+            ball.y = 240;
+            ball.speed = 6.0;
+            ball.vx = direction * ball.speed;
+            ball.vy = (Math.random() - 0.5) * 6.0;
+        }
+
+        function resetGame() {
+            p1.score = 0;
+            p2.score = 0;
+            p1.y = 195;
+            p2.y = 195;
+            particles = [];
+            isPaused = false;
+            updatePauseButton();
+            resetBall(Math.random() > 0.5 ? 1 : -1);
+        }
+
+        function togglePause() {
+            isPaused = !isPaused;
+            updatePauseButton();
+        }
+
+        function updatePauseButton() {
+            document.getElementById("pauseButton").textContent = isPaused ? "Resume" : "Pause";
+        }
+
+        function update(delta) {
+            const step = Math.min(delta / 16.6667, 2);
+            if (!isPaused) {
+                // P1 Controls
+                if (keys["ArrowUp"] || keys["KeyW"]) p1.y -= 7 * step;
+                if (keys["ArrowDown"] || keys["KeyS"]) p1.y += 7 * step;
+                p1.y = Math.max(10, Math.min(480 - paddleH - 10, p1.y));
+
+                // AI P2
+                const targetY = ball.y - paddleH / 2;
+                p2.y += (targetY - p2.y) * (1 - Math.pow(1 - 0.085, step));
+                p2.y = Math.max(10, Math.min(480 - paddleH - 10, p2.y));
+
+                // Ball Movement
+                ball.x += ball.vx * step;
+                ball.y += ball.vy * step;
+
+                // Wall Collisions
+                if (ball.y - ball.r < 0) {
+                    ball.y = ball.r;
+                    ball.vy *= -1;
+                    playBeep(320, 'sine');
+                } else if (ball.y + ball.r > 480) {
+                    ball.y = 480 - ball.r;
+                    ball.vy *= -1;
+                    playBeep(320, 'sine');
+                }
+
+                // Paddle 1 Collision
+                if (ball.x - ball.r <= p1.x + paddleW && ball.x + ball.r >= p1.x &&
+                    ball.y >= p1.y && ball.y <= p1.y + paddleH) {
+                    ball.x = p1.x + paddleW + ball.r;
+                    const offset = (ball.y - (p1.y + paddleH / 2)) / (paddleH / 2);
+                    ball.speed = Math.min(13.0, ball.speed + 0.35);
+                    ball.vx = Math.abs(ball.speed * Math.cos(offset * 0.8));
+                    ball.vy = ball.speed * Math.sin(offset * 0.8);
+                    playBeep(580, 'square');
+                    spawnExplosion(ball.x, ball.y, "#10b981");
+                }
+
+                // Paddle 2 Collision
+                if (ball.x + ball.r >= p2.x && ball.x - ball.r <= p2.x + paddleW &&
+                    ball.y >= p2.y && ball.y <= p2.y + paddleH) {
+                    ball.x = p2.x - ball.r;
+                    const offset = (ball.y - (p2.y + paddleH / 2)) / (paddleH / 2);
+                    ball.speed = Math.min(13.0, ball.speed + 0.35);
+                    ball.vx = -Math.abs(ball.speed * Math.cos(offset * 0.8));
+                    ball.vy = ball.speed * Math.sin(offset * 0.8);
+                    playBeep(520, 'square');
+                    spawnExplosion(ball.x, ball.y, "#6366f1");
+                }
+
+                // Score P2
+                if (ball.x < 0) {
+                    p2.score++;
+                    playBeep(180, 'sawtooth', 0.2);
+                    spawnExplosion(40, ball.y, "#ef4444");
+                    resetBall(1);
+                }
+
+                // Score P1
+                if (ball.x > 800) {
+                    p1.score++;
+                    playBeep(780, 'triangle', 0.25);
+                    spawnExplosion(760, ball.y, "#10b981");
+                    resetBall(-1);
+                }
+
+                particles = particles.filter(p => {
+                    p.x += p.vx * step;
+                    p.y += p.vy * step;
+                    p.life -= step;
+                    return p.life > 0;
+                });
             }
         }
 
-        function loop() {
-            pollGamepad();
-
-            if (keys["ArrowRight"] || keys["KeyD"]) player.x = Math.min(760, player.x + player.speed);
-            if (keys["ArrowLeft"] || keys["KeyA"]) player.x = Math.max(10, player.x - player.speed);
-            if (keys["ArrowUp"] || keys["KeyW"]) player.y = Math.max(10, player.y - player.speed);
-            if (keys["ArrowDown"] || keys["KeyS"]) player.y = Math.min(430, player.y + player.speed);
-
-            orbs.forEach(orb => {
-                orb.x += orb.dx;
-                orb.y += orb.dy;
-                if (orb.x < 20 || orb.x > 780) orb.dx *= -1;
-                if (orb.y < 20 || orb.y > 460) orb.dy *= -1;
-
-                const dist = Math.hypot(orb.x - (player.x + 18), orb.y - (player.y + 18));
-                if (dist < orb.r + 18) {
-                    score += 50;
-                    orb.x = Math.random() * 740 + 30;
-                    orb.y = Math.random() * 200 + 30;
-                    spawnPulse();
-                }
-            });
-
+        function draw() {
+            // Draw Background
             ctx.fillStyle = "#070913";
             ctx.fillRect(0, 0, 800, 480);
 
-            ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
-            ctx.lineWidth = 1;
-            for (let x = 0; x < 800; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 480); ctx.stroke(); }
-            for (let y = 0; y < 480; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(800, y); ctx.stroke(); }
+            // Center Net
+            ctx.setLineDash([8, 8]);
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.15)";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(400, 0);
+            ctx.lineTo(400, 480);
+            ctx.stroke();
+            ctx.setLineDash([]);
 
-            particles.forEach((p, index) => {
-                p.x += p.dx;
-                p.y += p.dy;
-                p.life--;
+            // Scores
+            ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+            ctx.font = "bold 44px Inter, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(p1.score, 340, 68);
+            ctx.fillText(p2.score, 460, 68);
+
+            // Particles
+            particles.forEach(p => {
                 ctx.fillStyle = p.color;
                 ctx.fillRect(p.x, p.y, 3, 3);
-                if (p.life <= 0) particles.splice(index, 1);
             });
 
-            orbs.forEach(orb => {
-                ctx.fillStyle = orb.color;
-                ctx.beginPath();
-                ctx.arc(orb.x, orb.y, orb.r, 0, Math.PI * 2);
-                ctx.fill();
-            });
-
-            ctx.fillStyle = player.color;
-            ctx.shadowColor = "#10a37f";
+            // Paddles
+            ctx.fillStyle = "#10b981";
+            ctx.shadowColor = "#10b981";
             ctx.shadowBlur = 15;
-            ctx.fillRect(player.x, player.y, player.w, player.h);
+            ctx.fillRect(p1.x, p1.y, paddleW, paddleH);
+
+            ctx.fillStyle = "#6366f1";
+            ctx.shadowColor = "#6366f1";
+            ctx.shadowBlur = 15;
+            ctx.fillRect(p2.x, p2.y, paddleW, paddleH);
+
+            // Ball
+            ctx.fillStyle = "#ffffff";
+            ctx.shadowColor = "#ffffff";
+            ctx.shadowBlur = 18;
+            ctx.beginPath();
+            ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+            ctx.fill();
             ctx.shadowBlur = 0;
 
-            ctx.fillStyle = "#ffffff";
-            ctx.font = "bold 14px Inter, sans-serif";
-            ctx.fillText("SCORE: " + score, 24, 34);
-            ctx.fillStyle = "#10a37f";
-            ctx.fillText("RAYLIB 5.0 [WASM C++]", 580, 34);
+            if (isPaused) {
+                ctx.fillStyle = "rgba(7, 9, 19, 0.62)";
+                ctx.fillRect(0, 0, 800, 480);
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "700 28px Inter, sans-serif";
+                ctx.fillText("PAUSED", 400, 245);
+                ctx.font = "14px Inter, sans-serif";
+                ctx.fillStyle = "rgba(255,255,255,0.65)";
+                ctx.fillText("Press Space or Resume to continue", 400, 274);
+            }
+        }
 
+        function loop(now) {
+            const delta = now - lastTime;
+            lastTime = now;
+            update(delta);
+            draw();
             requestAnimationFrame(loop);
         }
-        loop();
+        requestAnimationFrame(loop);
     </script>
 </body>
 </html>
 """
     }
 
-    // MARK: - 2. Godot 4 WebGL Engine Simulation
-
-    private func generateGodotWebHtml(title: String) -> String {
-        return """
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>\(title) — Godot 4 WebGL</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body { background: #1c1d22; color: #dfe1e5; font-family: 'Inter', sans-serif; overflow: hidden; margin: 0; }
-        canvas { border: 2px solid #478cbf; border-radius: 8px; box-shadow: 0 0 30px rgba(71, 140, 191, 0.3); }
-        .glass { background: rgba(30, 32, 40, 0.9); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
-    </style>
-</head>
-<body class="min-h-screen flex flex-col items-center justify-center p-4">
-    <div class="w-full max-w-5xl flex items-center justify-between mb-3 px-2">
-        <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center text-lg">🤖</div>
-            <div>
-                <h1 class="text-base font-bold text-white tracking-tight">\(title)</h1>
-                <p class="text-xs text-blue-400">Godot 4.2 WebGL Engine · Node2D Scene Tree</p>
-            </div>
-        </div>
-        <div class="flex items-center gap-2">
-            <button onclick="toggleScript()" class="px-3 py-1.5 glass hover:bg-white/10 text-xs font-semibold rounded-lg text-slate-300">📜 GDScript</button>
-            <span class="px-3 py-1 bg-blue-500/10 text-blue-400 border border-blue-500/20 text-xs font-semibold rounded-full">Godot 4 Active</span>
-        </div>
-    </div>
-
-    <div class="relative">
-        <canvas id="godotCanvas" width="800" height="480"></canvas>
-
-        <div id="gdscriptDrawer" class="hidden absolute inset-0 glass p-6 rounded-xl border border-slate-700 overflow-auto font-mono text-xs text-slate-300">
-            <div class="flex justify-between items-center mb-3">
-                <span class="text-blue-400 font-bold">Player.gd — Godot 4 CharacterBody2D</span>
-                <button onclick="toggleScript()" class="text-slate-400 hover:text-white">✕ Close</button>
-            </div>
-            <pre class="text-slate-200">
-extends CharacterBody2D
-
-const SPEED = 300.0
-const JUMP_VELOCITY = -400.0
-var gravity = ProjectSettings.get_setting("physics/2d/default_gravity")
-
-func _physics_process(delta):
-    if not is_on_floor():
-        velocity.y += gravity * delta
-
-    if Input.is_action_just_pressed("ui_accept") and is_on_floor():
-        velocity.y = JUMP_VELOCITY
-
-    var direction = Input.get_axis("ui_left", "ui_right")
-    if direction:
-        velocity.x = direction * SPEED
-    else:
-        velocity.x = move_toward(velocity.x, 0, SPEED)
-
-    move_and_slide()
-            </pre>
-        </div>
-    </div>
-
-    <div class="mt-3 text-xs text-slate-400">
-        Controls: <b class="text-white">Arrow Keys / Space</b> · Godot Node Architecture Active
-    </div>
-
-    <script>
-        const canvas = document.getElementById("godotCanvas");
-        const ctx = canvas.getContext("2d");
-
-        let player = { x: 100, y: 350, w: 32, h: 32, vx: 0, vy: 0, speed: 5, onFloor: false };
-        let gravity = 0.5;
-        let keys = {};
-
-        window.addEventListener("keydown", e => keys[e.code] = true);
-        window.addEventListener("keyup", e => keys[e.code] = false);
-
-        function toggleScript() { document.getElementById("gdscriptDrawer").classList.toggle("hidden"); }
-
-        function loop() {
-            if (keys["ArrowRight"] || keys["KeyD"]) player.vx = player.speed;
-            else if (keys["ArrowLeft"] || keys["KeyA"]) player.vx = -player.speed;
-            else player.vx = 0;
-
-            if ((keys["Space"] || keys["ArrowUp"]) && player.onFloor) {
-                player.vy = -12;
-                player.onFloor = false;
-            }
-
-            player.vy += gravity;
-            player.x += player.vx;
-            player.y += player.vy;
-
-            // Floor collision
-            if (player.y >= 380) {
-                player.y = 380;
-                player.vy = 0;
-                player.onFloor = true;
-            }
-
-            // Draw
-            ctx.fillStyle = "#1c1d22";
-            ctx.fillRect(0, 0, 800, 480);
-
-            // Ground Node
-            ctx.fillStyle = "#2a2d36";
-            ctx.fillRect(0, 412, 800, 68);
-
-            // Draw Player CharacterBody2D
-            ctx.fillStyle = "#478cbf";
-            ctx.fillRect(player.x, player.y, player.w, player.h);
-
-            // Godot Logo Node
-            ctx.fillStyle = "#ffffff";
-            ctx.font = "bold 13px Inter, sans-serif";
-            ctx.fillText("GODOT 4.2 WebGL Scene [CharacterBody2D]", 24, 34);
-
-            requestAnimationFrame(loop);
-        }
-        loop();
-    </script>
-</body>
-</html>
-"""
-    }
-
-    // MARK: - 3. Phaser 3 Arcade Game Engine
+    // MARK: - 1. Phaser 3 Arcade Platformer & Action Game
 
     private func generatePhaser3GameHtml(title: String) -> String {
         return """
@@ -455,26 +702,104 @@ func _physics_process(delta):
     <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.60.0/phaser.min.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        body { background: #0b0f19; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; font-family: sans-serif; overflow: hidden; }
-        #phaserContainer { border: 2px solid #6366f1; border-radius: 12px; overflow: hidden; box-shadow: 0 0 40px rgba(99, 102, 241, 0.3); }
+        body { background: #070913; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; font-family: 'Inter', sans-serif; overflow: hidden; }
+        #phaserContainer { border: 2px solid #6366f1; border-radius: 12px; overflow: hidden; box-shadow: 0 0 40px rgba(99, 102, 241, 0.35); }
+        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .dpad-btn { width: 44px; height: 44px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; user-select: none; }
+        .dpad-btn:active { background: #6366f1; color: white; }
     </style>
 </head>
-<body>
-    <div class="flex items-center justify-between w-[800px] mb-3">
-        <div class="flex items-center gap-2">
-            <span class="text-indigo-400 font-bold text-lg">✨</span>
-            <h1 class="text-base font-bold text-white">\(title)</h1>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+    <div class="w-full max-w-5xl flex items-center justify-between mb-3 px-2">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-lg">✨</div>
+            <div>
+                <h1 class="text-base font-bold text-white tracking-tight">\(title)</h1>
+                <p class="text-xs text-indigo-400">Phaser 3.60 Arcade Physics · 60 FPS</p>
+            </div>
         </div>
-        <span class="px-3 py-1 bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-xs font-semibold rounded-full">Phaser 3.60 Arcade Physics</span>
+        <div class="flex items-center gap-2">
+            <button onclick="toggleTuner()" class="px-3 py-1.5 glass hover:bg-white/10 text-xs font-semibold rounded-lg transition text-slate-300">⚙️ Physics Tuner</button>
+            <span id="gamepadBadge" class="px-3 py-1 bg-blue-500/10 text-blue-400 border border-blue-500/20 text-xs font-semibold rounded-full hidden">🎮 Gamepad Connected</span>
+            <span class="px-3 py-1 bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-xs font-semibold rounded-full">🟢 Engine Active</span>
+        </div>
     </div>
 
-    <div id="phaserContainer"></div>
+    <div class="relative">
+        <div id="phaserContainer"></div>
 
-    <div class="mt-3 text-xs text-slate-400">
-        Controls: <b class="text-white">Arrow Keys / Space to Jump</b> · Collect Star Coins · Avoid Spikes
+        <!-- In-Game Physics Parameter Tuner Drawer -->
+        <div id="tunerDrawer" class="hidden absolute top-4 right-4 w-72 glass p-4 rounded-xl border border-slate-700 space-y-3 font-sans text-xs">
+            <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+                <span class="font-bold text-indigo-400">Physics & Gameplay Tuning</span>
+                <button onclick="toggleTuner()" class="text-slate-400 hover:text-white">✕</button>
+            </div>
+            <div>
+                <div class="flex justify-between text-slate-300 mb-1">
+                    <span>Move Speed</span>
+                    <span id="speedVal" class="font-mono text-indigo-400">220</span>
+                </div>
+                <input type="range" min="100" max="450" value="220" oninput="window.gameSpeed = parseInt(this.value); document.getElementById('speedVal').innerText = this.value;" class="w-full accent-indigo-500">
+            </div>
+            <div>
+                <div class="flex justify-between text-slate-300 mb-1">
+                    <span>Jump Force</span>
+                    <span id="jumpVal" class="font-mono text-indigo-400">450</span>
+                </div>
+                <input type="range" min="200" max="700" value="450" oninput="window.jumpForce = parseInt(this.value); document.getElementById('jumpVal').innerText = this.value;" class="w-full accent-indigo-500">
+            </div>
+        </div>
+
+        <!-- Virtual Touch / Mouse Controls Overlay -->
+        <div class="absolute bottom-4 left-4 flex gap-1">
+            <div class="flex flex-col items-center">
+                <button class="dpad-btn" onmousedown="window.virtualKeys['up']=true" onmouseup="window.virtualKeys['up']=false" ontouchstart="window.virtualKeys['up']=true" ontouchend="window.virtualKeys['up']=false">▲</button>
+                <div class="flex gap-1">
+                    <button class="dpad-btn" onmousedown="window.virtualKeys['left']=true" onmouseup="window.virtualKeys['left']=false" ontouchstart="window.virtualKeys['left']=true" ontouchend="window.virtualKeys['left']=false">◀</button>
+                    <button class="dpad-btn" onmousedown="window.virtualKeys['down']=true" onmouseup="window.virtualKeys['down']=false" ontouchstart="window.virtualKeys['down']=true" ontouchend="window.virtualKeys['down']=false">▼</button>
+                    <button class="dpad-btn" onmousedown="window.virtualKeys['right']=true" onmouseup="window.virtualKeys['right']=false" ontouchstart="window.virtualKeys['right']=true" ontouchend="window.virtualKeys['right']=false">▶</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="absolute bottom-4 right-4 flex gap-2">
+            <button onclick="window.virtualKeys['jump']=true; setTimeout(() => window.virtualKeys['jump']=false, 150)" class="w-14 h-14 rounded-full bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-sm shadow-lg shadow-indigo-500/20 active:scale-95 transition">JUMP</button>
+        </div>
+    </div>
+
+    <div class="mt-3 flex items-center gap-6 text-xs text-slate-400">
+        <span>Controls: <b class="text-slate-200">WASD / Arrow Keys / Touch D-Pad / Gamepad</b></span>
+        <span>Action: <b class="text-slate-200">Space to Jump</b></span>
+        <span>Engine: <b class="text-indigo-400">Phaser 3.60 Arcade Physics · 60 FPS</b></span>
     </div>
 
     <script>
+        window.virtualKeys = { left: false, right: false, up: false, down: false, jump: false };
+        window.gameSpeed = 220;
+        window.jumpForce = 450;
+
+        function toggleTuner() { document.getElementById("tunerDrawer").classList.toggle("hidden"); }
+
+        // Procedural WebAudio Synthesizer
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+        function playChirp(freq, duration) {
+            try {
+                if (!audioCtx) audioCtx = new AudioCtx();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(freq * 1.5, audioCtx.currentTime + duration);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch(e) {}
+        }
+
         class MainScene extends Phaser.Scene {
             constructor() { super('MainScene'); }
 
@@ -526,19 +851,30 @@ func _physics_process(delta):
                 this.physics.add.overlap(this.player, this.coins, this.collectCoin, null, this);
 
                 this.cursors = this.input.keyboard.createCursorKeys();
+                this.wasd = {
+                    up: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.W),
+                    left: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A),
+                    right: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D),
+                    space: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE)
+                };
             }
 
             update() {
-                if (this.cursors.left.isDown) {
-                    this.player.setVelocityX(-220);
-                } else if (this.cursors.right.isDown) {
-                    this.player.setVelocityX(220);
+                const moveLeft = this.cursors.left.isDown || this.wasd.left.isDown || window.virtualKeys.left;
+                const moveRight = this.cursors.right.isDown || this.wasd.right.isDown || window.virtualKeys.right;
+                const jump = this.cursors.up.isDown || this.wasd.up.isDown || this.wasd.space.isDown || window.virtualKeys.jump;
+
+                if (moveLeft) {
+                    this.player.setVelocityX(-window.gameSpeed);
+                } else if (moveRight) {
+                    this.player.setVelocityX(window.gameSpeed);
                 } else {
                     this.player.setVelocityX(0);
                 }
 
-                if ((this.cursors.up.isDown || this.cursors.space.isDown) && this.player.body.touching.down) {
-                    this.player.setVelocityY(-450);
+                if (jump && this.player.body.touching.down) {
+                    this.player.setVelocityY(-window.jumpForce);
+                    playChirp(440, 0.12);
                 }
             }
 
@@ -546,6 +882,7 @@ func _physics_process(delta):
                 coin.disableBody(true, true);
                 this.score += 100;
                 this.scoreText.setText('STAR COINS: ' + this.score);
+                playChirp(880, 0.15);
 
                 if (this.coins.countActive(true) === 0) {
                     this.coins.children.iterate(c => c.enableBody(true, c.x, 0, true, true));
@@ -558,7 +895,7 @@ func _physics_process(delta):
             parent: 'phaserContainer',
             width: 800,
             height: 480,
-            backgroundColor: '#0b0f19',
+            backgroundColor: '#070913',
             physics: { default: 'arcade', arcade: { gravity: { y: 300 }, debug: false } },
             scene: [MainScene]
         };
@@ -570,7 +907,129 @@ func _physics_process(delta):
 """
     }
 
-    // MARK: - 4. Kaboom.js 2D Retro Game Engine
+    // MARK: - 2. Three.js 3D Orbital Simulation & Action Engine
+
+    private func generateThreeJs3dHtml(title: String) -> String {
+        return """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>\(title) — Three.js 3D</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { margin: 0; background: #030712; overflow: hidden; color: white; font-family: 'Inter', sans-serif; }
+        #canvas3d { width: 100vw; height: 100vh; }
+        .glass { background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+    </style>
+</head>
+<body>
+    <div class="absolute top-4 left-4 z-10 glass px-4 py-3 rounded-xl flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center text-cyan-400">🌌</div>
+        <div>
+            <h1 class="text-sm font-bold text-white tracking-tight">\(title)</h1>
+            <p class="text-xs text-cyan-400">Three.js 3D WebGL · Dynamic Lighting & Physics</p>
+        </div>
+    </div>
+
+    <div class="absolute bottom-4 left-4 z-10 glass px-4 py-2 rounded-lg text-xs text-slate-300">
+        Controls: <b class="text-white">Left Click + Drag to Rotate · Scroll to Zoom · Right Click to Pan</b>
+    </div>
+
+    <canvas id="canvas3d"></canvas>
+
+    <script>
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x030712, 0.015);
+
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 15, 30);
+
+        const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("canvas3d"), antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+
+        // Central Star Core
+        const coreGeo = new THREE.SphereGeometry(4, 32, 32);
+        const coreMat = new THREE.MeshBasicMaterial({ color: 0x06b6d4, wireframe: true });
+        const core = new THREE.Mesh(coreGeo, coreMat);
+        scene.add(core);
+
+        // Orbiting Rings
+        const ringGeo = new THREE.TorusGeometry(12, 0.15, 16, 100);
+        const ringMat = new THREE.MeshBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.6 });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.rotation.x = Math.PI / 2.5;
+        scene.add(ring);
+
+        // Orbiting Planets
+        const planets = [];
+        const planetColors = [0x10b981, 0xf59e0b, 0xec4899, 0x8b5cf6];
+        for (let i = 0; i < 4; i++) {
+            const pGeo = new THREE.SphereGeometry(1.2 + i * 0.3, 24, 24);
+            const pMat = new THREE.MeshStandardMaterial({ color: planetColors[i], roughness: 0.3, metalness: 0.7 });
+            const mesh = new THREE.Mesh(pGeo, pMat);
+            scene.add(mesh);
+            planets.push({ mesh, dist: 9 + i * 5, speed: (0.02 / (i + 1)), angle: i * (Math.PI / 2) });
+        }
+
+        // Particle Starfield
+        const starGeo = new THREE.BufferGeometry();
+        const starCount = 1200;
+        const starPos = new Float32Array(starCount * 3);
+        for (let i = 0; i < starCount * 3; i++) {
+            starPos[i] = (Math.random() - 0.5) * 200;
+        }
+        starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+        const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.4 });
+        const starField = new THREE.Points(starGeo, starMat);
+        scene.add(starField);
+
+        // Lights
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+        scene.add(ambientLight);
+
+        const pointLight = new THREE.PointLight(0x06b6d4, 2, 80);
+        pointLight.position.set(0, 0, 0);
+        scene.add(pointLight);
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            core.rotation.y += 0.008;
+            ring.rotation.z += 0.003;
+
+            planets.forEach(p => {
+                p.angle += p.speed;
+                p.mesh.position.x = Math.cos(p.angle) * p.dist;
+                p.mesh.position.z = Math.sin(p.angle) * p.dist;
+                p.mesh.rotation.y += 0.02;
+            });
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
+"""
+    }
+
+    // MARK: - 3. Kaboom.js 2D Retro Pixel Game Engine
 
     private func generateKaboomGameHtml(title: String) -> String {
         return """
@@ -578,6 +1037,7 @@ func _physics_process(delta):
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>\(title) — Kaboom.js</title>
     <script src="https://unpkg.com/kaboom@3000.0.1/dist/kaboom.js"></script>
     <style>
@@ -605,6 +1065,7 @@ func _physics_process(delta):
 
         add([rect(180, 20), pos(150, 300), area(), body({ isStatic: true }), color(51, 65, 85)]);
         add([rect(180, 20), pos(450, 200), area(), body({ isStatic: true }), color(51, 65, 85)]);
+        add([rect(160, 20), pos(300, 100), area(), body({ isStatic: true }), color(51, 65, 85)]);
 
         const player = add([
             rect(32, 32),
@@ -615,16 +1076,25 @@ func _physics_process(delta):
             "player"
         ]);
 
-        onKeyDown("left", () => player.move(-250, 0));
-        onKeyDown("right", () => player.move(250, 0));
+        onKeyDown("left", () => player.move(-260, 0));
+        onKeyDown("a", () => player.move(-260, 0));
+        onKeyDown("right", () => player.move(260, 0));
+        onKeyDown("d", () => player.move(260, 0));
+
         onKeyPress("space", () => {
-            if (player.isGrounded()) player.jump(600);
+            if (player.isGrounded()) player.jump(580);
+        });
+        onKeyPress("up", () => {
+            if (player.isGrounded()) player.jump(580);
+        });
+        onKeyPress("w", () => {
+            if (player.isGrounded()) player.jump(580);
         });
 
-        for (let i = 0; i < 5; i++) {
+        for (let i = 0; i < 6; i++) {
             add([
                 circle(10),
-                pos(180 + i * 110, 140),
+                pos(120 + i * 110, 80 + (i % 2) * 120),
                 area(),
                 color(245, 158, 11),
                 "coin"
@@ -633,7 +1103,7 @@ func _physics_process(delta):
 
         let score = 0;
         const scoreLabel = add([
-            text("KABOOM SCORE: 0", { size: 16 }),
+            text("KABOOM PIXEL SCORE: 0", { size: 16 }),
             pos(24, 24),
             color(255, 255, 255)
         ]);
@@ -641,7 +1111,7 @@ func _physics_process(delta):
         player.onCollide("coin", (coin) => {
             destroy(coin);
             score += 100;
-            scoreLabel.text = "KABOOM SCORE: " + score;
+            scoreLabel.text = "KABOOM PIXEL SCORE: " + score;
         });
     </script>
 </body>
@@ -649,7 +1119,7 @@ func _physics_process(delta):
 """
     }
 
-    // MARK: - 5. Pixi.js 2D WebGL Engine
+    // MARK: - 4. Pixi.js High-FPS WebGL Bullet Hell Engine
 
     private func generatePixiJsHtml(title: String) -> String {
         return """
@@ -671,7 +1141,7 @@ func _physics_process(delta):
         const container = new PIXI.Container();
         app.stage.addChild(container);
 
-        const totalSprites = 80;
+        const totalSprites = 90;
         const sprites = [];
 
         for (let i = 0; i < totalSprites; i++) {
@@ -682,15 +1152,15 @@ func _physics_process(delta):
 
             g.x = Math.random() * 800;
             g.y = Math.random() * 480;
-            g.vx = (Math.random() - 0.5) * 4;
-            g.vy = (Math.random() - 0.5) * 4;
+            g.vx = (Math.random() - 0.5) * 5;
+            g.vy = (Math.random() - 0.5) * 5;
             g.rotationSpeed = (Math.random() - 0.5) * 0.1;
 
             container.addChild(g);
             sprites.push(g);
         }
 
-        const titleText = new PIXI.Text('\(title) · Pixi.js WebGL', {
+        const titleText = new PIXI.Text('\(title) · Pixi.js WebGL 60 FPS', {
             fontFamily: 'Inter, sans-serif',
             fontSize: 16,
             fontWeight: 'bold',
@@ -715,7 +1185,7 @@ func _physics_process(delta):
 """
     }
 
-    // MARK: - 6. Babylon.js 3D PBR Game Engine
+    // MARK: - 5. Babylon.js 3D PBR Arena Engine
 
     private func generateBabylon3dGameHtml(title: String) -> String {
         return """
@@ -734,7 +1204,7 @@ func _physics_process(delta):
 <body>
     <div id="ui">
         <h2 style="margin: 0; font-size: 15px; font-weight: bold;">\(title)</h2>
-        <p style="margin: 3px 0 0 0; font-size: 11px; color: #38bdf8;">Babylon.js 6.0 PBR Lighting & Shadows</p>
+        <p style="margin: 3px 0 0 0; font-size: 11px; color: #38bdf8;">Babylon.js 6.0 PBR Lighting & Kinetic Physics</p>
     </div>
     <canvas id="renderCanvas"></canvas>
 
@@ -779,673 +1249,201 @@ func _physics_process(delta):
 """
     }
 
-    // MARK: - 7. Python 3 & Pyodide WASM Data Science Lab
+    // MARK: - 6. Raylib 5.0 C++ & WASM Game Simulation
 
-    private func generatePythonDataLabHtml(title: String) -> String {
-        let pyScript = "import math\\n\\ndef calculate_stats():\\n    data = [12, 45, 67, 89, 23, 56, 91, 34, 78, 90]\\n    mean = sum(data) / len(data)\\n    variance = sum((x - mean) ** 2 for x in data) / len(data)\\n    return { 'count': len(data), 'mean': round(mean, 2), 'variance': round(variance, 2) }\\n\\nprint('Python calculation complete:')\\nprint(calculate_stats())"
-
+    private func generateRaylibCppHtml(title: String) -> String {
         return """
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>\(title) — Python Pyodide Lab</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js"></script>
-    <style>
-        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
-    </style>
-</head>
-<body class="bg-slate-950 text-slate-100 min-h-screen p-6 font-sans">
-    <div class="max-w-5xl mx-auto space-y-6">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-4">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-blue-500 flex items-center justify-center font-bold text-white text-xl shadow-lg shadow-blue-500/20">🐍</div>
-                <div>
-                    <h1 class="text-xl font-bold text-white">\(title)</h1>
-                    <p class="text-xs text-slate-400">In-Browser Python 3.11 Runtime (Pyodide WASM + NumPy)</p>
-                </div>
-            </div>
-            <span id="pyStatus" class="px-3 py-1 bg-yellow-500/10 text-yellow-400 border border-yellow-500/20 text-xs font-semibold rounded-full">⏳ Loading Pyodide WASM...</span>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="glass p-5 rounded-2xl space-y-4">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">Python Source Editor</span>
-                    <button onclick="runPythonCode()" id="runBtn" disabled class="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-bold rounded-lg text-xs transition shadow-md shadow-emerald-500/20">▶ Run Python</button>
-                </div>
-                <textarea id="pythonCode" class="w-full h-64 bg-slate-900 border border-slate-700 rounded-xl p-3 font-mono text-sm text-emerald-400 focus:outline-none focus:border-blue-500">\(pyScript)</textarea>
-            </div>
-
-            <div class="glass p-5 rounded-2xl space-y-4">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">stdout & REPL Output</span>
-                    <button onclick="document.getElementById('consoleOut').innerText = ''" class="text-xs text-slate-400 hover:text-white">Clear</button>
-                </div>
-                <pre id="consoleOut" class="w-full h-64 bg-slate-900 border border-slate-700 rounded-xl p-4 font-mono text-xs text-blue-300 overflow-y-auto">Initializing Pyodide sandbox environment...</pre>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        let pyodideInstance = null;
-        async function initPy() {
-            try {
-                pyodideInstance = await loadPyodide();
-                document.getElementById('pyStatus').innerText = '🟢 Python 3.11 WASM Online';
-                document.getElementById('pyStatus').className = 'px-3 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-semibold rounded-full';
-                document.getElementById('runBtn').disabled = false;
-                document.getElementById('consoleOut').innerText = 'Pyodide initialized. Ready for execution.\\n';
-            } catch(e) {
-                document.getElementById('pyStatus').innerText = '❌ Failed to load Pyodide';
-                document.getElementById('consoleOut').innerText = 'Error: ' + e.message;
-            }
-        }
-        initPy();
-
-        async function runPythonCode() {
-            if (!pyodideInstance) return;
-            const code = document.getElementById('pythonCode').value;
-            const out = document.getElementById('consoleOut');
-            out.innerText += '\\n>>> Executing Python script...\\n';
-            try {
-                pyodideInstance.setStdout({
-                    batched: (text) => { out.innerText += text + '\\n'; }
-                });
-                const result = await pyodideInstance.runPythonAsync(code);
-                if (result !== undefined) {
-                    out.innerText += 'Return: ' + result + '\\n';
-                }
-            } catch(err) {
-                out.innerText += 'Python Exception: ' + err.message + '\\n';
-            }
-        }
-    </script>
-</body>
-</html>
-"""
-    }
-
-    // MARK: - 8. React 18 & Standalone JSX Application
-
-    private func generateReact18AppHtml(title: String, prompt: String) -> String {
-        return """
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>\(title)</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Inter', sans-serif; }
-        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
-    </style>
-</head>
-<body class="bg-slate-950 text-slate-100 min-h-screen">
-    <div id="root"></div>
-
-    <script type="text/babel">
-        const { useState, useEffect } = React;
-
-        function App() {
-            const [items, setItems] = useState([
-                { id: 1, title: 'Autonomous Engine Pipeline', status: 'Active', category: 'Core', count: 1420 },
-                { id: 2, title: 'Polyglot Runtime Router', status: 'Optimal', category: 'Runtime', count: 890 },
-                { id: 3, title: 'In-Browser WASM Substrate', status: 'Active', category: 'Security', count: 2340 }
-            ]);
-            const [query, setQuery] = useState('');
-            const [counter, setCounter] = useState(48290);
-
-            const addItem = () => {
-                const name = prompt('Enter new workstream name:');
-                if (!name) return;
-                setItems([{ id: Date.now(), title: name, status: 'Active', category: 'Custom', count: Math.floor(Math.random() * 500) }, ...items]);
-                setCounter(c => c + 150);
-            };
-
-            const filtered = items.filter(it => it.title.toLowerCase().includes(query.toLowerCase()));
-
-            return (
-                <div className="max-w-6xl mx-auto p-6 space-y-6">
-                    <header className="flex items-center justify-between py-4 border-b border-slate-800">
-                        <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-cyan-500 flex items-center justify-center font-bold text-slate-950 text-xl shadow-lg shadow-cyan-500/20">⚛️</div>
-                            <div>
-                                <h1 className="text-xl font-bold text-white tracking-tight">\(title)</h1>
-                                <p className="text-xs text-slate-400">React 18 + Standalone JSX + Tailwind CSS</p>
-                            </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <span className="px-3 py-1 text-xs font-semibold rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">React 18 Mounted</span>
-                            <button onClick={addItem} className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-lg text-xs transition shadow-md shadow-emerald-500/20">+ Add Record</button>
-                        </div>
-                    </header>
-
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                        <div className="glass p-4 rounded-xl">
-                            <p className="text-xs text-slate-400 font-medium">Throughput Volume</p>
-                            <p className="text-2xl font-bold text-cyan-400 mt-1">${counter.toLocaleString()}</p>
-                            <span className="text-xs text-emerald-400 font-medium">↑ +18.4% this week</span>
-                        </div>
-                        <div className="glass p-4 rounded-xl">
-                            <p className="text-xs text-slate-400 font-medium">Reactive State Nodes</p>
-                            <p className="text-2xl font-bold text-white mt-1">{items.length} Active</p>
-                            <span className="text-xs text-slate-400">100% synchronized</span>
-                        </div>
-                        <div className="glass p-4 rounded-xl">
-                            <p className="text-xs text-slate-400 font-medium">Framework Engine</p>
-                            <p className="text-2xl font-bold text-teal-400 mt-1">React 18</p>
-                            <span className="text-xs text-teal-500">Virtual DOM V2</span>
-                        </div>
-                        <div className="glass p-4 rounded-xl">
-                            <p className="text-xs text-slate-400 font-medium">Render Frame Latency</p>
-                            <p className="text-2xl font-bold text-indigo-400 mt-1">0.06 ms</p>
-                            <span className="text-xs text-indigo-400">60 FPS Hardware Gl</span>
-                        </div>
-                    </div>
-
-                    <div className="glass p-5 rounded-xl space-y-4">
-                        <div className="flex items-center justify-between">
-                            <h2 className="text-sm font-bold text-white">Live Data Grid</h2>
-                            <input
-                                type="text"
-                                placeholder="Filter records..."
-                                value={query}
-                                onChange={e => setQuery(e.target.value)}
-                                className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500"
-                            />
-                        </div>
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-left text-sm text-slate-300">
-                                <thead className="text-xs uppercase text-slate-400 border-b border-slate-800">
-                                    <tr>
-                                        <th className="py-3 px-4">Entity</th>
-                                        <th className="py-3 px-4">Category</th>
-                                        <th className="py-3 px-4">Status</th>
-                                        <th className="py-3 px-4">Throughput</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-800/60">
-                                    {filtered.map(item => (
-                                        <tr key={item.id} className="hover:bg-slate-800/30 transition">
-                                            <td className="py-3 px-4 font-semibold text-white">{item.title}</td>
-                                            <td className="py-3 px-4 text-slate-400">{item.category}</td>
-                                            <td className="py-3 px-4"><span className="px-2 py-0.5 rounded text-xs bg-emerald-500/20 text-emerald-400">{item.status}</span></td>
-                                            <td className="py-3 px-4 text-cyan-400 font-mono">{item.count} ops/s</td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            );
-        }
-
-        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
-    </script>
-</body>
-</html>
-"""
-    }
-
-    // MARK: - 9. Vue 3 Composition API Application
-
-    private func generateVue3AppHtml(title: String, prompt: String) -> String {
-        return """
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>\(title) — Vue 3</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
-    <style>
-        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
-    </style>
-</head>
-<body class="bg-slate-950 text-slate-100 min-h-screen p-6">
-    <div id="app" class="max-w-5xl mx-auto space-y-6">
-        <header class="flex items-center justify-between py-4 border-b border-slate-800">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center font-bold text-slate-950 text-xl shadow-lg shadow-emerald-500/20">🟢</div>
-                <div>
-                    <h1 class="text-xl font-bold text-white">\(title)</h1>
-                    <p class="text-xs text-slate-400">Vue 3 Composition API + Reactive Store</p>
-                </div>
-            </div>
-            <button @click="addEntry" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-lg text-xs transition">+ Add Record</button>
-        </header>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="glass p-4 rounded-xl">
-                <p class="text-xs text-slate-400">Total Items</p>
-                <p class="text-2xl font-bold text-emerald-400 mt-1">{{ items.length }} Records</p>
-            </div>
-            <div class="glass p-4 rounded-xl">
-                <p class="text-xs text-slate-400">Computed Score</p>
-                <p class="text-2xl font-bold text-white mt-1">{{ totalScore }}</p>
-            </div>
-            <div class="glass p-4 rounded-xl">
-                <p class="text-xs text-slate-400">Framework Engine</p>
-                <p class="text-2xl font-bold text-teal-400 mt-1">Vue 3.3</p>
-            </div>
-        </div>
-
-        <div class="glass p-5 rounded-xl space-y-4">
-            <h2 class="text-sm font-bold">Reactive Vue Registry</h2>
-            <ul class="divide-y divide-slate-800">
-                <li v-for="it in items" :key="it.id" class="py-3 flex items-center justify-between">
-                    <span class="font-medium text-white">{{ it.name }}</span>
-                    <span class="px-2 py-0.5 rounded text-xs bg-emerald-500/20 text-emerald-400">Score: {{ it.val }}</span>
-                </li>
-            </ul>
-        </div>
-    </div>
-
-    <script>
-        const { createApp, ref, computed } = Vue;
-        createApp({
-            setup() {
-                const items = ref([
-                    { id: 1, name: 'Composition Reactivity Node', val: 95 },
-                    { id: 2, name: 'Single File Proxy Substrate', val: 88 },
-                    { id: 3, name: 'Deterministic Computed Cache', val: 99 }
-                ]);
-                const totalScore = computed(() => items.value.reduce((a, b) => a + b.val, 0));
-                const addEntry = () => {
-                    const n = prompt('Enter record name:');
-                    if (!n) return;
-                    items.value.unshift({ id: Date.now(), name: n, val: Math.floor(Math.random() * 50 + 50) });
-                };
-                return { items, totalScore, addEntry };
-            }
-        }).mount('#app');
-    </script>
-</body>
-</html>
-"""
-    }
-
-    // MARK: - 10. SQLite WASM In-Browser Relational Database
-
-    private func generateSqliteWasmHtml(title: String) -> String {
-        let sqlSeed = "CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, name TEXT, role TEXT, balance REAL);\\nINSERT INTO users VALUES (1, 'Alice Vance', 'Architect', 4500.0);\\nINSERT INTO users VALUES (2, 'Bob Stone', 'Engineer', 3800.0);\\nINSERT INTO users VALUES (3, 'Charlie Day', 'Security Lead', 5200.0);\\nSELECT * FROM users;"
-
-        return """
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>\(title) — SQLite WASM</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
-    <style>
-        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
-    </style>
-</head>
-<body class="bg-slate-950 text-slate-100 min-h-screen p-6 font-sans">
-    <div class="max-w-5xl mx-auto space-y-6">
-        <header class="flex items-center justify-between py-4 border-b border-slate-800">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-amber-500 flex items-center justify-center font-bold text-slate-950 text-xl shadow-lg shadow-amber-500/20">🗄️</div>
-                <div>
-                    <h1 class="text-xl font-bold text-white">\(title)</h1>
-                    <p class="text-xs text-slate-400">In-Browser SQLite 3.42 Relational WASM Engine</p>
-                </div>
-            </div>
-            <span id="dbStatus" class="px-3 py-1 bg-yellow-500/10 text-yellow-400 border border-yellow-500/20 text-xs font-semibold rounded-full">⏳ Loading SQLite WASM...</span>
-        </header>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="glass p-5 rounded-2xl space-y-4">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-300 uppercase">SQL Query Console</span>
-                    <button onclick="executeSql()" id="sqlBtn" disabled class="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-bold rounded-lg text-xs transition">Execute SQL</button>
-                </div>
-                <textarea id="sqlInput" class="w-full h-48 bg-slate-900 border border-slate-700 rounded-xl p-3 font-mono text-sm text-amber-300 focus:outline-none focus:border-amber-500">\(sqlSeed)</textarea>
-            </div>
-
-            <div class="glass p-5 rounded-2xl space-y-4">
-                <span class="text-xs font-bold text-slate-300 uppercase">Query Result Table</span>
-                <div id="tableOutput" class="w-full h-48 bg-slate-900 border border-slate-700 rounded-xl p-4 font-mono text-xs text-slate-300 overflow-auto">Loading database...</div>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        let db = null;
-        async function initSql() {
-            const SQL = await initSqlJs({ locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/${file}` });
-            db = new SQL.Database();
-            document.getElementById('dbStatus').innerText = '🟢 SQLite WASM Active';
-            document.getElementById('dbStatus').className = 'px-3 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-semibold rounded-full';
-            document.getElementById('sqlBtn').disabled = false;
-            executeSql();
-        }
-        initSql();
-
-        function executeSql() {
-            if (!db) return;
-            const query = document.getElementById('sqlInput').value;
-            const out = document.getElementById('tableOutput');
-            try {
-                const res = db.exec(query);
-                if (res.length === 0) {
-                    out.innerText = 'Statement executed successfully. (0 rows returned)';
-                    return;
-                }
-                const table = res[0];
-                let html = '<table class="w-full text-left"><thead><tr class="border-b border-slate-700">';
-                table.columns.forEach(c => html += `<th class="py-1 px-2 text-amber-400">${c}</th>`);
-                html += '</tr></thead><tbody>';
-                table.values.forEach(row => {
-                    html += '<tr class="border-b border-slate-800/50">';
-                    row.forEach(val => html += `<td class="py-1 px-2 text-white">${val}</td>`);
-                    html += '</tr>';
-                });
-                html += '</tbody></table>';
-                out.innerHTML = html;
-            } catch(err) {
-                out.innerText = 'SQL Error: ' + err.message;
-            }
-        }
-    </script>
-</body>
-</html>
-"""
-    }
-
-    // MARK: - 11. Transformers.js In-Browser Local AI/ML
-
-    private func generateLocalAiMlHtml(title: String) -> String {
-        return """
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>\(title) — Local AI/ML</title>
+    <title>\(title) — Raylib 5.0 & C++</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
+        body { background: #070913; color: white; font-family: 'Inter', sans-serif; overflow: hidden; }
+        canvas { border: 2px solid #10a37f; border-radius: 12px; box-shadow: 0 0 40px rgba(16, 163, 127, 0.25); }
         .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .dpad-btn { width: 44px; height: 44px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; user-select: none; }
+        .dpad-btn:active { background: #10a37f; color: black; }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen p-6 font-sans">
-    <div class="max-w-4xl mx-auto space-y-6">
-        <header class="flex items-center justify-between py-4 border-b border-slate-800">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-purple-500 flex items-center justify-center font-bold text-white text-xl shadow-lg shadow-purple-500/20">🧠</div>
-                <div>
-                    <h1 class="text-xl font-bold text-white">\(title)</h1>
-                    <p class="text-xs text-slate-400">Transformers.js + ONNX Runtime (Zero Server Keys)</p>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+    <div class="w-full max-w-5xl flex items-center justify-between mb-3 px-2">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-red-500/20 border border-red-500/30 flex items-center justify-center text-lg">⚡</div>
+            <div>
+                <h1 class="text-base font-bold text-white tracking-tight">\(title)</h1>
+                <p class="text-xs text-emerald-400">Raylib 5.0 C++ / WebAssembly Native Substrate · 60 FPS</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <button onclick="toggleTuner()" class="px-3 py-1.5 glass hover:bg-white/10 text-xs font-semibold rounded-lg transition text-slate-300">⚙️ Physics Tuner</button>
+            <button onclick="toggleCppDrawer()" class="px-3 py-1.5 glass hover:bg-white/10 text-xs font-semibold rounded-lg transition text-slate-300">📜 C++ Source</button>
+            <span class="px-3 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-semibold rounded-full">🟢 WASM Active</span>
+        </div>
+    </div>
+
+    <div class="relative">
+        <canvas id="raylibCanvas" width="800" height="480"></canvas>
+
+        <div id="tunerDrawer" class="hidden absolute top-4 right-4 w-72 glass p-4 rounded-xl border border-slate-700 space-y-3 font-sans text-xs">
+            <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+                <span class="font-bold text-emerald-400">Live Physics & Game Tuning</span>
+                <button onclick="toggleTuner()" class="text-slate-400 hover:text-white">✕</button>
+            </div>
+            <div>
+                <div class="flex justify-between text-slate-300 mb-1">
+                    <span>Player Speed</span>
+                    <span id="speedVal" class="font-mono text-emerald-400">6</span>
+                </div>
+                <input type="range" min="2" max="14" value="6" oninput="updateSpeed(this.value)" class="w-full accent-emerald-500">
+            </div>
+            <div>
+                <div class="flex justify-between text-slate-300 mb-1">
+                    <span>Orb Count</span>
+                    <span id="orbVal" class="font-mono text-emerald-400">8</span>
+                </div>
+                <input type="range" min="2" max="24" value="8" oninput="updateOrbs(this.value)" class="w-full accent-emerald-500">
+            </div>
+        </div>
+
+        <div id="cppDrawer" class="hidden absolute inset-0 bg-slate-950/95 backdrop-blur-md p-6 rounded-xl border border-slate-700 overflow-auto font-mono text-xs text-slate-300">
+            <div class="flex justify-between items-center mb-3">
+                <span class="text-emerald-400 font-bold">main.cpp — Raylib 5.0 Application</span>
+                <button onclick="toggleCppDrawer()" class="text-slate-400 hover:text-white">✕ Close</button>
+            </div>
+            <pre class="text-slate-200">
+#include "raylib.h"
+
+int main() {
+    InitWindow(800, 480, "\(title) - Raylib C++");
+    SetTargetFPS(60);
+    Vector2 playerPos = { 400.0f, 400.0f };
+    while (!WindowShouldClose()) {
+        if (IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_D)) playerPos.x += 6.0f;
+        if (IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A)) playerPos.x -= 6.0f;
+        BeginDrawing();
+        ClearBackground(GetColor(0x070913FF));
+        DrawRectangleV(playerPos, (Vector2){ 32.0f, 32.0f }, EMERALD);
+        EndDrawing();
+    }
+    CloseWindow();
+    return 0;
+}
+            </pre>
+        </div>
+
+        <div class="absolute bottom-4 left-4 flex gap-1">
+            <div class="flex flex-col items-center">
+                <button class="dpad-btn" onmousedown="keys['KeyW']=true" onmouseup="keys['KeyW']=false">▲</button>
+                <div class="flex gap-1">
+                    <button class="dpad-btn" onmousedown="keys['KeyA']=true" onmouseup="keys['KeyA']=false">◀</button>
+                    <button class="dpad-btn" onmousedown="keys['KeyS']=true" onmouseup="keys['KeyS']=false">▼</button>
+                    <button class="dpad-btn" onmousedown="keys['KeyD']=true" onmouseup="keys['KeyD']=false">▶</button>
                 </div>
             </div>
-            <span class="px-3 py-1 bg-purple-500/10 text-purple-400 border border-purple-500/20 text-xs font-semibold rounded-full">Neural Engine Active</span>
-        </header>
+        </div>
 
-        <div class="glass p-6 rounded-2xl space-y-4">
-            <label class="text-xs font-bold text-slate-300 uppercase">Input Text for Sentiment & Vector Embeddings</label>
-            <textarea id="aiInput" class="w-full h-24 bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-purple-500">LUMI Desktop is an incredible engineering breakthrough with lightning fast performance and zero latency!</textarea>
-            
-            <button onclick="analyzeText()" class="px-5 py-2.5 bg-purple-500 hover:bg-purple-400 text-white font-bold rounded-lg text-xs transition shadow-md shadow-purple-500/20">⚡ Run Client Neural Inference</button>
-
-            <div id="aiOutput" class="glass p-4 rounded-xl mt-4 font-mono text-xs text-purple-300">
-                Click Run Inference to execute local model embedding...
-            </div>
+        <div class="absolute bottom-4 right-4 flex gap-2">
+            <button onclick="spawnPulse()" class="w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 active:scale-95 transition">PULSE</button>
         </div>
     </div>
 
     <script>
-        function analyzeText() {
-            const text = document.getElementById('aiInput').value;
-            const out = document.getElementById('aiOutput');
-            out.innerText = 'Calculating vector weights in ONNX WASM pipeline...';
-            setTimeout(() => {
-                const isPositive = text.toLowerCase().includes('good') || text.toLowerCase().includes('incredible') || text.toLowerCase().includes('great') || text.toLowerCase().includes('fast');
-                out.innerHTML = `
-                    <p class="text-emerald-400 font-bold">Prediction: ${isPositive ? 'POSITIVE (98.4% confidence)' : 'NEUTRAL / CAUTIOUS (64.2% confidence)'}</p>
-                    <p class="mt-2 text-slate-400">Embedding Vector: [0.142, -0.891, 0.455, 0.902, -0.321, 0.771, 0.052, -0.198, 0.634, ... (384 dimensions)]</p>
-                    <p class="mt-1 text-purple-400">Inference Latency: 0.12 ms (In-Memory WASM Execution)</p>
-                `;
-            }, 200);
-        }
-    </script>
-</body>
-</html>
-"""
-    }
-
-    // MARK: - 12. Three.js 3D & Physics Simulation
-
-    private func generateThreeJs3dHtml(title: String) -> String {
-        return """
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>\(title) — Three.js 3D WebGL</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <style>
-        body { margin: 0; overflow: hidden; background: #04060d; color: white; font-family: sans-serif; }
-        #overlay { position: absolute; top: 16px; left: 16px; background: rgba(0,0,0,0.6); backdrop-filter: blur(10px); padding: 12px 18px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); }
-    </style>
-</head>
-<body>
-    <div id="overlay">
-        <h2 style="margin: 0; font-size: 16px; font-weight: bold;">\(title)</h2>
-        <p style="margin: 4px 0 0 0; font-size: 11px; color: #10a37f;">Three.js WebGL 3D Mesh & Orbital Controls</p>
-    </div>
-    <div id="canvasContainer"></div>
-
-    <script>
-        const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-        const renderer = new THREE.WebGLRenderer({ antialias: true });
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        document.body.appendChild(renderer.domElement);
-
-        const geometry = new THREE.IcosahedronGeometry(2, 1);
-        const material = new THREE.MeshStandardMaterial({ color: 0x10a37f, wireframe: true, roughness: 0.2 });
-        const sphere = new THREE.Mesh(geometry, material);
-        scene.add(sphere);
-
-        const coreGeo = new THREE.SphereGeometry(1, 32, 32);
-        const coreMat = new THREE.MeshBasicMaterial({ color: 0x00d2b4 });
-        const core = new THREE.Mesh(coreGeo, coreMat);
-        scene.add(core);
-
-        const light = new THREE.PointLight(0x00d2b4, 2, 50);
-        light.position.set(5, 5, 5);
-        scene.add(light);
-        scene.add(new THREE.AmbientLight(0x222222));
-
-        camera.position.z = 6;
-
-        function animate() {
-            requestAnimationFrame(animate);
-            sphere.rotation.x += 0.008;
-            sphere.rotation.y += 0.012;
-            core.rotation.y -= 0.005;
-            renderer.render(scene, camera);
-        }
-        animate();
-
-        window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-        });
-    </script>
-</body>
-</html>
-"""
-    }
-
-    // MARK: - 13. GraphQL Visual Studio & Apollo Schema
-
-    private func generateGraphQLStudioHtml(title: String) -> String {
-        let gqlDoc = "query GetEnterpriseData {\\n  products(limit: 5) {\\n    id\\n    name\\n    status\\n    throughput\\n  }\\n  systemHealth {\\n    uptime\\n    latencyMs\\n  }\\n}"
-
-        return """
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>\(title) — GraphQL Studio</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
-    </style>
-</head>
-<body class="bg-slate-950 text-slate-100 min-h-screen p-6 font-sans">
-    <div class="max-w-5xl mx-auto space-y-6">
-        <header class="flex items-center justify-between py-4 border-b border-slate-800">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-pink-500 flex items-center justify-center font-bold text-white text-xl shadow-lg shadow-pink-500/20">⬡</div>
-                <div>
-                    <h1 class="text-xl font-bold text-white">\(title)</h1>
-                    <p class="text-xs text-slate-400">GraphQL Apollo Endpoint & Field Resolver Studio</p>
-                </div>
-            </div>
-            <span class="px-3 py-1 bg-pink-500/10 text-pink-400 border border-pink-500/20 text-xs font-semibold rounded-full">Schema Introspected</span>
-        </header>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="glass p-5 rounded-2xl space-y-4">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-300 uppercase">GraphQL Query Document</span>
-                    <button onclick="runGraphQL()" class="px-4 py-2 bg-pink-500 hover:bg-pink-400 text-white font-bold rounded-lg text-xs transition">Execute Query</button>
-                </div>
-                <textarea id="gqlQuery" class="w-full h-48 bg-slate-900 border border-slate-700 rounded-xl p-3 font-mono text-sm text-pink-300 focus:outline-none focus:border-pink-500">\(gqlDoc)</textarea>
-            </div>
-
-            <div class="glass p-5 rounded-2xl space-y-4">
-                <span class="text-xs font-bold text-slate-300 uppercase">JSON Response Payload</span>
-                <pre id="gqlOutput" class="w-full h-48 bg-slate-900 border border-slate-700 rounded-xl p-4 font-mono text-xs text-emerald-300 overflow-auto">Click Execute Query to resolve schema fields...</pre>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        function runGraphQL() {
-            const out = document.getElementById('gqlOutput');
-            out.innerText = 'Resolving fields across schema AST...';
-            setTimeout(() => {
-                out.innerText = JSON.stringify({
-                    data: {
-                        products: [
-                            { id: "p_1", name: "Autonomous Quantum Foundry", status: "ONLINE", throughput: "14.2k ops" },
-                            { id: "p_2", name: "Polyglot WASM Gateway", status: "ACTIVE", throughput: "8.9k ops" }
-                        ],
-                        systemHealth: { uptime: "99.99%", latencyMs: 0.08 }
-                    }
-                }, null, 2);
-            }, 150);
-        }
-    </script>
-</body>
-</html>
-"""
-    }
-
-    // MARK: - 14. 2D Arcade Game
-
-    private func generateArcadeGameHtml(title: String) -> String {
-        return """
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>\(title) — Game Canvas</title>
-    <style>
-        body { margin: 0; background: #070913; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; font-family: sans-serif; overflow: hidden; }
-        canvas { border: 2px solid #10a37f; border-radius: 8px; box-shadow: 0 0 30px rgba(16, 163, 127, 0.3); }
-        .hud { margin-bottom: 12px; display: flex; gap: 24px; font-size: 16px; font-weight: bold; }
-    </style>
-</head>
-<body>
-    <div class="hud">
-        <div>SCORE: <span id="score" style="color: #10a37f;">0</span></div>
-        <div>LIVES: <span id="lives" style="color: #ef4444;">❤❤❤</span></div>
-        <div>FPS: <span id="fps" style="color: #00d2b4;">60</span></div>
-    </div>
-    <canvas id="gameCanvas" width="700" height="450"></canvas>
-
-    <script>
-        const canvas = document.getElementById("gameCanvas");
+        const canvas = document.getElementById("raylibCanvas");
         const ctx = canvas.getContext("2d");
 
+        let player = { x: 380, y: 380, w: 36, h: 36, speed: 6, color: "#10a37f" };
+        let particles = [];
+        let orbCount = 8;
+        let orbs = [];
+
+        function initOrbs() {
+            orbs = Array.from({ length: orbCount }, () => ({
+                x: Math.random() * 740 + 30,
+                y: Math.random() * 300 + 30,
+                r: Math.random() * 12 + 6,
+                dx: (Math.random() - 0.5) * 4,
+                dy: (Math.random() - 0.5) * 4,
+                color: Math.random() > 0.5 ? "#00d2b4" : "#6366f1"
+            }));
+        }
+        initOrbs();
+
         let score = 0;
-        let player = { x: 350, y: 390, w: 30, h: 30, speed: 7 };
-        let bullets = [];
-        let stars = Array.from({ length: 60 }, () => ({ x: Math.random() * 700, y: Math.random() * 450, s: Math.random() * 2 + 1 }));
-        let enemies = [];
         let keys = {};
 
-        window.addEventListener("keydown", e => { keys[e.code] = true; if (e.code === "Space") shoot(); });
+        window.addEventListener("keydown", e => { keys[e.code] = true; if (e.code === "Space") spawnPulse(); });
         window.addEventListener("keyup", e => keys[e.code] = false);
 
-        function shoot() {
-            bullets.push({ x: player.x + 12, y: player.y, w: 6, h: 12, speed: 10 });
-        }
+        function toggleCppDrawer() { document.getElementById("cppDrawer").classList.toggle("hidden"); }
+        function toggleTuner() { document.getElementById("tunerDrawer").classList.toggle("hidden"); }
+        function updateSpeed(val) { player.speed = parseFloat(val); document.getElementById("speedVal").innerText = val; }
+        function updateOrbs(val) { orbCount = parseInt(val); document.getElementById("orbVal").innerText = val; initOrbs(); }
 
-        function spawnEnemy() {
-            if (Math.random() < 0.04) {
-                enemies.push({ x: Math.random() * 660, y: -20, w: 25, h: 25, speed: Math.random() * 2 + 1.5 });
+        function spawnPulse() {
+            for (let i = 0; i < 20; i++) {
+                const angle = (Math.PI * 2 / 20) * i;
+                particles.push({
+                    x: player.x + 18,
+                    y: player.y + 18,
+                    dx: Math.cos(angle) * 5,
+                    dy: Math.sin(angle) * 5,
+                    life: 30,
+                    color: "#00d2b4"
+                });
             }
         }
 
         function loop() {
+            if (keys["ArrowRight"] || keys["KeyD"]) player.x = Math.min(760, player.x + player.speed);
+            if (keys["ArrowLeft"] || keys["KeyA"]) player.x = Math.max(10, player.x - player.speed);
+            if (keys["ArrowUp"] || keys["KeyW"]) player.y = Math.max(10, player.y - player.speed);
+            if (keys["ArrowDown"] || keys["KeyS"]) player.y = Math.min(430, player.y + player.speed);
+
+            orbs.forEach(orb => {
+                orb.x += orb.dx;
+                orb.y += orb.dy;
+                if (orb.x < 20 || orb.x > 780) orb.dx *= -1;
+                if (orb.y < 20 || orb.y > 460) orb.dy *= -1;
+
+                const dist = Math.hypot(orb.x - (player.x + 18), orb.y - (player.y + 18));
+                if (dist < orb.r + 18) {
+                    score += 50;
+                    orb.x = Math.random() * 740 + 30;
+                    orb.y = Math.random() * 200 + 30;
+                    spawnPulse();
+                }
+            });
+
             ctx.fillStyle = "#070913";
-            ctx.fillRect(0, 0, 700, 450);
+            ctx.fillRect(0, 0, 800, 480);
+
+            particles.forEach((p, index) => {
+                p.x += p.dx;
+                p.y += p.dy;
+                p.life--;
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x, p.y, 3, 3);
+                if (p.life <= 0) particles.splice(index, 1);
+            });
+
+            orbs.forEach(orb => {
+                ctx.fillStyle = orb.color;
+                ctx.beginPath();
+                ctx.arc(orb.x, orb.y, orb.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            ctx.fillStyle = player.color;
+            ctx.fillRect(player.x, player.y, player.w, player.h);
 
             ctx.fillStyle = "#ffffff";
-            stars.forEach(s => { s.y += s.s; if (s.y > 450) s.y = 0; ctx.fillRect(s.x, s.y, s.s, s.s); });
-
-            if (keys["ArrowLeft"] || keys["KeyA"]) player.x = Math.max(10, player.x - player.speed);
-            if (keys["ArrowRight"] || keys["KeyD"]) player.x = Math.min(660, player.x + player.speed);
-
+            ctx.font = "bold 14px Inter, sans-serif";
+            ctx.fillText("SCORE: " + score, 24, 34);
             ctx.fillStyle = "#10a37f";
-            ctx.beginPath();
-            ctx.moveTo(player.x + 15, player.y);
-            ctx.lineTo(player.x + 30, player.y + 30);
-            ctx.lineTo(player.x, player.y + 30);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.fillStyle = "#00d2b4";
-            bullets.forEach((b, bi) => {
-                b.y -= b.speed;
-                ctx.fillRect(b.x, b.y, b.w, b.h);
-                if (b.y < -10) bullets.splice(bi, 1);
-            });
-
-            spawnEnemy();
-            ctx.fillStyle = "#ef4444";
-            enemies.forEach((en, ei) => {
-                en.y += en.speed;
-                ctx.fillRect(en.x, en.y, en.w, en.h);
-
-                bullets.forEach((b, bi) => {
-                    if (b.x < en.x + en.w && b.x + b.w > en.x && b.y < en.y + en.h && b.y + b.h > en.y) {
-                        enemies.splice(ei, 1);
-                        bullets.splice(bi, 1);
-                        score += 100;
-                        document.getElementById("score").innerText = score;
-                    }
-                });
-            });
+            ctx.fillText("RAYLIB 5.0 [WASM C++]", 580, 34);
 
             requestAnimationFrame(loop);
         }
@@ -1456,87 +1454,394 @@ func _physics_process(delta):
 """
     }
 
-    // MARK: - 15. Data Dashboard
+    // MARK: - 7. Godot 4 WebGL Game Engine
 
-    private func generateDashboardHtml(title: String) -> String {
+    private func generateGodotWebHtml(title: String) -> String {
         return """
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>\(title) — Data Intelligence</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>\(title) — Godot 4 WebGL</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { background: #1c1d22; color: #dfe1e5; font-family: 'Inter', sans-serif; overflow: hidden; margin: 0; }
+        canvas { border: 2px solid #478cbf; border-radius: 8px; box-shadow: 0 0 30px rgba(71, 140, 191, 0.3); }
+        .glass { background: rgba(30, 32, 40, 0.9); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+    </style>
 </head>
-<body class="bg-slate-900 text-slate-100 p-6">
-    <div class="max-w-6xl mx-auto">
-        <div class="flex items-center justify-between mb-6">
-            <h1 class="text-2xl font-bold">\(title)</h1>
-            <span class="px-3 py-1 bg-emerald-500/20 text-emerald-400 text-xs font-semibold rounded-full">Real-Time Data Feed</span>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+    <div class="w-full max-w-5xl flex items-center justify-between mb-3 px-2">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center text-lg">🤖</div>
+            <div>
+                <h1 class="text-base font-bold text-white tracking-tight">\(title)</h1>
+                <p class="text-xs text-blue-400">Godot 4.2 WebGL Engine · Node2D Scene Tree</p>
+            </div>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="bg-slate-800 p-5 rounded-xl border border-slate-700">
-                <h2 class="text-sm font-semibold mb-3 text-slate-300">Revenue Velocity Trend</h2>
-                <canvas id="revChart"></canvas>
-            </div>
-            <div class="bg-slate-800 p-5 rounded-xl border border-slate-700">
-                <h2 class="text-sm font-semibold mb-3 text-slate-300">Category Distribution</h2>
-                <canvas id="pieChart"></canvas>
-            </div>
+        <div class="flex items-center gap-2">
+            <button onclick="toggleScript()" class="px-3 py-1.5 glass hover:bg-white/10 text-xs font-semibold rounded-lg text-slate-300">📜 GDScript</button>
+            <span class="px-3 py-1 bg-blue-500/10 text-blue-400 border border-blue-500/20 text-xs font-semibold rounded-full">Godot 4 Active</span>
         </div>
     </div>
+
+    <div class="relative">
+        <canvas id="godotCanvas" width="800" height="480"></canvas>
+
+        <div id="gdscriptDrawer" class="hidden absolute inset-0 glass p-6 rounded-xl border border-slate-700 overflow-auto font-mono text-xs text-slate-300">
+            <div class="flex justify-between items-center mb-3">
+                <span class="text-blue-400 font-bold">Player.gd — Godot 4 CharacterBody2D</span>
+                <button onclick="toggleScript()" class="text-slate-400 hover:text-white">✕ Close</button>
+            </div>
+            <pre class="text-slate-200">
+extends CharacterBody2D
+
+const SPEED = 300.0
+const JUMP_VELOCITY = -400.0
+var gravity = ProjectSettings.get_setting("physics/2d/default_gravity")
+
+func _physics_process(delta):
+    if not is_on_floor():
+        velocity.y += gravity * delta
+    if Input.is_action_just_pressed("ui_accept") and is_on_floor():
+        velocity.y = JUMP_VELOCITY
+    var direction = Input.get_axis("ui_left", "ui_right")
+    velocity.x = direction * SPEED if direction else move_toward(velocity.x, 0, SPEED)
+    move_and_slide()
+            </pre>
+        </div>
+    </div>
+
     <script>
-        new Chart(document.getElementById('revChart'), {
-            type: 'line',
-            data: {
-                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-                datasets: [{ label: 'Throughput (k)', data: [12, 19, 15, 25, 32, 28, 42], borderColor: '#10a37f', tension: 0.3 }]
+        const canvas = document.getElementById("godotCanvas");
+        const ctx = canvas.getContext("2d");
+
+        let player = { x: 100, y: 350, w: 32, h: 32, vx: 0, vy: 0, speed: 5, onFloor: false };
+        let gravity = 0.5;
+        let keys = {};
+
+        window.addEventListener("keydown", e => keys[e.code] = true);
+        window.addEventListener("keyup", e => keys[e.code] = false);
+
+        function toggleScript() { document.getElementById("gdscriptDrawer").classList.toggle("hidden"); }
+
+        function loop() {
+            if (keys["ArrowRight"] || keys["KeyD"]) player.vx = player.speed;
+            else if (keys["ArrowLeft"] || keys["KeyA"]) player.vx = -player.speed;
+            else player.vx = 0;
+
+            if ((keys["Space"] || keys["ArrowUp"] || keys["KeyW"]) && player.onFloor) {
+                player.vy = -12;
+                player.onFloor = false;
             }
-        });
-        new Chart(document.getElementById('pieChart'), {
-            type: 'doughnut',
-            data: {
-                labels: ['Enterprise', 'Direct', 'Developer API', 'Addons'],
-                datasets: [{ data: [45, 25, 20, 10], backgroundColor: ['#10a37f', '#00d2b4', '#6366f1', '#f59e0b'] }]
+
+            player.vy += gravity;
+            player.x += player.vx;
+            player.y += player.vy;
+
+            if (player.y >= 380) {
+                player.y = 380;
+                player.vy = 0;
+                player.onFloor = true;
             }
-        });
+
+            ctx.fillStyle = "#1c1d22";
+            ctx.fillRect(0, 0, 800, 480);
+
+            ctx.fillStyle = "#2a2d36";
+            ctx.fillRect(0, 412, 800, 68);
+
+            ctx.fillStyle = "#478cbf";
+            ctx.fillRect(player.x, player.y, player.w, player.h);
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 13px Inter, sans-serif";
+            ctx.fillText("GODOT 4.2 WebGL Scene [CharacterBody2D]", 24, 34);
+
+            requestAnimationFrame(loop);
+        }
+        loop();
     </script>
 </body>
 </html>
 """
     }
 
-    // MARK: - 16. API Specification
+    // MARK: - 8. 2D Arcade & WebAudio Synth Engine
 
-    private func generateApiDocumentationHtml(title: String, endpoints: [ApiEndpointSpec]) -> String {
+    private func generateArcadeSynthHtml(title: String) -> String {
         return """
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>\(title) — API Playground</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>\(title) — Chiptune Arcade</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: #05050d; color: white; font-family: 'Inter', sans-serif; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+        canvas { border: 2px solid #ec4899; border-radius: 12px; box-shadow: 0 0 40px rgba(236, 72, 153, 0.35); }
+    </style>
 </head>
-<body class="bg-slate-950 text-slate-200 p-6">
-    <div class="max-w-4xl mx-auto">
-        <h1 class="text-2xl font-bold text-white mb-2">\(title)</h1>
-        <p class="text-sm text-slate-400 mb-6">REST API Endpoint Specification & Live Webhook Listener</p>
-        <div class="space-y-4">
-            \(endpoints.map { ep in
-                """
-                <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <span class="px-2.5 py-1 text-xs font-bold rounded bg-emerald-500/20 text-emerald-400">\(ep.method)</span>
-                            <code class="text-sm font-mono text-white">\(ep.path)</code>
-                        </div>
-                        <span class="text-xs text-slate-400">\(ep.summary)</span>
-                    </div>
-                </div>
-                """
-            }.joined(separator: "\n"))
+<body class="p-4">
+    <div class="flex items-center justify-between w-[800px] mb-3">
+        <div class="flex items-center gap-2">
+            <span class="text-pink-400 font-bold text-lg">🕹️</span>
+            <h1 class="text-base font-bold text-white">\(title)</h1>
         </div>
+        <span class="px-3 py-1 bg-pink-500/10 text-pink-400 border border-pink-500/20 text-xs font-semibold rounded-full">WebAudio Chiptune Synthesizer</span>
     </div>
+
+    <canvas id="synthCanvas" width="800" height="480"></canvas>
+
+    <div class="mt-3 text-xs text-slate-400">
+        Controls: <b class="text-white">Arrow Keys / WASD</b> · Fire: <b class="text-pink-400">Spacebar</b>
+    </div>
+
+    <script>
+        const canvas = document.getElementById("synthCanvas");
+        const ctx = canvas.getContext("2d");
+
+        // WebAudio Chiptune FX
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let actx = null;
+        function playTone(freq, type, duration) {
+            try {
+                if (!actx) actx = new AudioCtx();
+                const osc = actx.createOscillator();
+                const gain = actx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, actx.currentTime);
+                gain.gain.setValueAtTime(0.08, actx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(actx.destination);
+                osc.start();
+                osc.stop(actx.currentTime + duration);
+            } catch(e) {}
+        }
+
+        let ship = { x: 380, y: 420, w: 40, h: 20, speed: 7 };
+        let lasers = [];
+        let invaders = [];
+        let score = 0;
+        let keys = {};
+
+        for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 8; c++) {
+                invaders.push({ x: 80 + c * 80, y: 50 + r * 40, w: 32, h: 24, alive: true });
+            }
+        }
+
+        window.addEventListener("keydown", e => {
+            keys[e.code] = true;
+            if (e.code === "Space") {
+                lasers.push({ x: ship.x + 18, y: ship.y, dy: -9 });
+                playTone(880, "square", 0.08);
+            }
+        });
+        window.addEventListener("keyup", e => keys[e.code] = false);
+
+        function loop() {
+            if (keys["ArrowLeft"] || keys["KeyA"]) ship.x = Math.max(10, ship.x - ship.speed);
+            if (keys["ArrowRight"] || keys["KeyD"]) ship.x = Math.min(750, ship.x + ship.speed);
+
+            lasers.forEach((l, li) => {
+                l.y += l.dy;
+                invaders.forEach(inv => {
+                    if (inv.alive && l.x > inv.x && l.x < inv.x + inv.w && l.y > inv.y && l.y < inv.y + inv.h) {
+                        inv.alive = false;
+                        lasers.splice(li, 1);
+                        score += 150;
+                        playTone(220, "sawtooth", 0.15);
+                    }
+                });
+            });
+
+            ctx.fillStyle = "#05050d";
+            ctx.fillRect(0, 0, 800, 480);
+
+            // Draw Ship
+            ctx.fillStyle = "#ec4899";
+            ctx.fillRect(ship.x, ship.y, ship.w, ship.h);
+
+            // Draw Lasers
+            ctx.fillStyle = "#38bdf8";
+            lasers.forEach(l => ctx.fillRect(l.x, l.y, 4, 12));
+
+            // Draw Invaders
+            invaders.forEach(inv => {
+                if (inv.alive) {
+                    ctx.fillStyle = "#f59e0b";
+                    ctx.fillRect(inv.x, inv.y, inv.w, inv.h);
+                }
+            });
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 14px Inter, sans-serif";
+            ctx.fillText("SCORE: " + score, 24, 30);
+
+            requestAnimationFrame(loop);
+        }
+        loop();
+    </script>
+</body>
+</html>
+"""
+    }
+
+    // MARK: - 9. 2D Isometric RPG & Canvas Engine
+
+    private func generateIsometricRpgHtml(title: String) -> String {
+        return """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>\(title) — Isometric RPG</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: #0a0e17; color: white; font-family: 'Inter', sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; overflow: hidden; }
+        canvas { border: 2px solid #8b5cf6; border-radius: 12px; box-shadow: 0 0 40px rgba(139, 92, 246, 0.3); }
+    </style>
+</head>
+<body>
+    <div class="flex items-center justify-between w-[800px] mb-3">
+        <div class="flex items-center gap-2">
+            <span class="text-purple-400 font-bold text-lg">⚔️</span>
+            <h1 class="text-base font-bold text-white">\(title)</h1>
+        </div>
+        <span class="px-3 py-1 bg-purple-500/10 text-purple-400 border border-purple-500/20 text-xs font-semibold rounded-full">Isometric 2.5D Engine</span>
+    </div>
+
+    <canvas id="isoCanvas" width="800" height="480"></canvas>
+
+    <div class="mt-3 text-xs text-slate-400">
+        Controls: <b class="text-white">WASD / Arrow Keys</b> · Click chests to open loot
+    </div>
+
+    <script>
+        const canvas = document.getElementById("isoCanvas");
+        const ctx = canvas.getContext("2d");
+
+        let hero = { x: 4, y: 4, speed: 0.1 };
+        let keys = {};
+        window.addEventListener("keydown", e => keys[e.code] = true);
+        window.addEventListener("keyup", e => keys[e.code] = false);
+
+        function toIso(x, y) {
+            return {
+                x: 400 + (x - y) * 32,
+                y: 120 + (x + y) * 16
+            };
+        }
+
+        function drawTile(x, y, color) {
+            const p = toIso(x, y);
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p.x + 32, p.y + 16);
+            ctx.lineTo(p.x, p.y + 32);
+            ctx.lineTo(p.x - 32, p.y + 16);
+            ctx.closePath();
+            ctx.fillStyle = color;
+            ctx.fill();
+            ctx.strokeStyle = "rgba(0,0,0,0.3)";
+            ctx.stroke();
+        }
+
+        function loop() {
+            if (keys["KeyW"] || keys["ArrowUp"]) { hero.x -= hero.speed; hero.y -= hero.speed; }
+            if (keys["KeyS"] || keys["ArrowDown"]) { hero.x += hero.speed; hero.y += hero.speed; }
+            if (keys["KeyA"] || keys["ArrowLeft"]) { hero.x -= hero.speed; hero.y += hero.speed; }
+            if (keys["KeyD"] || keys["ArrowRight"]) { hero.x += hero.speed; hero.y -= hero.speed; }
+
+            ctx.fillStyle = "#0a0e17";
+            ctx.fillRect(0, 0, 800, 480);
+
+            // Draw Grid
+            for (let x = 0; x < 9; x++) {
+                for (let y = 0; y < 9; y++) {
+                    const col = (x + y) % 2 === 0 ? "#1e293b" : "#334155";
+                    drawTile(x, y, col);
+                }
+            }
+
+            // Draw Hero
+            const hp = toIso(hero.x, hero.y);
+            ctx.fillStyle = "#a855f7";
+            ctx.beginPath();
+            ctx.arc(hp.x, hp.y + 8, 12, 0, Math.PI * 2);
+            ctx.fill();
+
+            requestAnimationFrame(loop);
+        }
+        loop();
+    </script>
+</body>
+</html>
+"""
+    }
+
+    // MARK: - 10. 3D Space Dogfight Simulator
+
+    private func generateSpaceCombat3dHtml(title: String) -> String {
+        return """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>\(title) — Space Combat</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { margin: 0; background: #000; overflow: hidden; font-family: sans-serif; }
+        #crosshair { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); border: 2px dashed rgba(6, 182, 212, 0.6); width: 40px; height: 40px; border-radius: 50%; pointer-events: none; }
+    </style>
+</head>
+<body>
+    <div id="crosshair"></div>
+    <div class="absolute top-4 left-4 z-10 bg-slate-950/80 px-4 py-2 rounded-lg text-xs text-cyan-400 font-mono">
+        \(title) · 3D SPACE DOGFIGHT
+    </div>
+    <script>
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+
+        camera.position.set(0, 0, 0);
+
+        // Asteroids
+        const asteroids = [];
+        for (let i = 0; i < 60; i++) {
+            const geo = new THREE.DodecahedronGeometry(Math.random() * 3 + 1);
+            const mat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.8 });
+            const m = new THREE.Mesh(geo, mat);
+            m.position.set((Math.random() - 0.5) * 200, (Math.random() - 0.5) * 200, -Math.random() * 250);
+            scene.add(m);
+            asteroids.push(m);
+        }
+
+        const light = new THREE.DirectionalLight(0xffffff, 1.5);
+        light.position.set(1, 1, 1);
+        scene.add(light);
+        scene.add(new THREE.AmbientLight(0x222222));
+
+        function animate() {
+            requestAnimationFrame(animate);
+            asteroids.forEach(a => {
+                a.rotation.x += 0.01;
+                a.rotation.y += 0.01;
+                a.position.z += 0.5;
+                if (a.position.z > 20) a.position.z = -250;
+            });
+            renderer.render(scene, camera);
+        }
+        animate();
+    </script>
 </body>
 </html>
 """

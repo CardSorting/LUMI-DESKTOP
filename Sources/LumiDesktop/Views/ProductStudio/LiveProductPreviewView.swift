@@ -330,9 +330,13 @@ private struct WebViewRepresentable: NSViewRepresentable {
 
     func makeNSView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
-        let userContent = WKUserContentController()
+        let prefs = WKWebpagePreferences()
+        prefs.allowsContentJavaScript = true
+        config.defaultWebpagePreferences = prefs
+        config.preferences.setValue(true, forKey: "allowFileAccessFromFileURLs")
+        config.setValue(true, forKey: "allowUniversalAccessFromFileURLs")
 
-        // Message handler for clicks & errors
+        let userContent = WKUserContentController()
         userContent.add(context.coordinator, name: "lumiInspector")
         userContent.add(context.coordinator, name: "lumiError")
         config.userContentController = userContent

@@ -21,7 +21,7 @@ public struct Session: Identifiable, Hashable, Codable {
         updatedAt: Date = Date(),
         isPinned: Bool = false,
         activeModelId: String = LumiModel.defaultModel.id,
-        workspaceDirectory: String = "/Users/bozoegg/Desktop/LUMI-NEW",
+        workspaceDirectory: String = NpmEngineSyncService.shared.managedEngineDirectory,
         parentSessionId: String? = nil,
         lastFrameIndex: Int = 0
     ) {

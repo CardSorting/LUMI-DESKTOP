@@ -44,9 +44,9 @@ public struct SidebarHeaderView: View {
                     .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
                     .tracking(0.6)
 
-                Text("STUDIO CORE")
+                Text("GAME STUDIO")
                     .font(.system(size: 8.5, weight: .bold, design: .monospaced))
-                    .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+                    .foregroundColor(LumiTheme.chatGptGreen)
                     .tracking(0.8)
             }
         }

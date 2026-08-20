@@ -1,9 +1,9 @@
 import Foundation
 
 public enum ProductDifficultyLevel: String, Codable, CaseIterable {
-    case beginner = "Beginner-Friendly"
-    case intermediate = "Intermediate"
-    case advanced = "Pro Architecture"
+    case beginner = "Casual / Arcade"
+    case intermediate = "Midcore / Physics"
+    case advanced = "Hardcore / 3D & WASM"
 
     public var badgeColorHex: String {
         switch self {
@@ -14,92 +14,97 @@ public enum ProductDifficultyLevel: String, Codable, CaseIterable {
     }
 }
 
+/// Sovereign Game Archetypes supported by LUMI AI Game Studio.
 public enum ProductArchetype: String, Codable, CaseIterable {
-    // Game Development Frameworks
-    case raylibCpp = "Raylib 5.0 & C++ WASM"
     case phaserGame = "Phaser 3 Arcade Game"
-    case godotWeb = "Godot 4 WebGL Engine"
-    case kaboomGame = "Kaboom.js 2D Retro Game"
+    case game3d = "Three.js 3D & Physics Simulation"
+    case kaboomGame = "Kaboom.js 2D Retro Pixel Game"
     case pixiJs = "Pixi.js 2D WebGL Engine"
     case babylon3d = "Babylon.js 3D PBR Engine"
-    case game3d = "Three.js 3D & Physics Simulation"
-    case arcade2d = "2D Arcade Game & Synth Audio"
-
-    // Web & Full-Stack Apps
-    case fullStackWeb = "Full-Stack Web & SaaS"
-    case reactApp = "React 18 & Next.js App"
-    case vueApp = "Vue 3 & Nuxt App"
-
-    // Data, AI & Relational DBs
-    case pythonDataScience = "Python & Pyodide Data Lab"
-    case localAiMl = "Transformers.js Local AI/ML"
-    case sqliteDatabase = "SQLite WASM Relational DB"
-    case dataDashboard = "Data & BI Analytics Dashboard"
-
-    // Microservices & APIs
-    case graphQLApi = "GraphQL & Apollo Microservice"
-    case apiService = "REST API & Webhook Service"
-    case automationBot = "Automation Bot & Scraper"
-    case desktopTool = "Native macOS Desktop App"
+    case raylibCpp = "Raylib 5.0 & C++ WASM"
+    case godotWeb = "Godot 4 WebGL Engine"
+    case arcade2d = "2D Arcade & WebAudio Synth"
+    case isometricRpg = "2D Isometric RPG Engine"
+    case spaceCombat3d = "3D Space Dogfight Simulator"
 
     public var systemIcon: String {
         switch self {
-        case .raylibCpp: return "gamecontroller.fill"
         case .phaserGame: return "sparkles.tv.fill"
-        case .godotWeb: return "cube.transparent.fill"
+        case .game3d: return "cube.transparent"
         case .kaboomGame: return "play.rectangle.on.rectangle.fill"
         case .pixiJs: return "wand.and.stars"
         case .babylon3d: return "cube.fill"
-        case .game3d: return "cube.transparent"
+        case .raylibCpp: return "gamecontroller.fill"
+        case .godotWeb: return "cube.transparent.fill"
         case .arcade2d: return "gamecontroller"
-        case .fullStackWeb: return "globe.desk"
-        case .reactApp: return "atom"
-        case .vueApp: return "v.circle.fill"
-        case .pythonDataScience: return "terminal.fill"
-        case .localAiMl: return "brain.head.profile"
-        case .sqliteDatabase: return "cylinder.split.1x2.fill"
-        case .graphQLApi: return "hexagon.fill"
-        case .apiService: return "network"
-        case .dataDashboard: return "chart.bar.xaxis"
-        case .automationBot: return "bolt.horizontal.fill"
-        case .desktopTool: return "macwindow"
+        case .isometricRpg: return "shield.lefthalf.filled"
+        case .spaceCombat3d: return "airplane"
         }
     }
 
     public var isGameEngine: Bool {
+        return true
+    }
+
+    public var gameGenre: String {
         switch self {
-        case .raylibCpp, .phaserGame, .godotWeb, .kaboomGame, .pixiJs, .babylon3d, .game3d, .arcade2d:
-            return true
-        default:
-            return false
+        case .phaserGame: return "2D Action Platformer"
+        case .game3d: return "3D Interactive Simulation"
+        case .kaboomGame: return "Retro 16-Bit Arcade"
+        case .pixiJs: return "High-FPS Bullet Hell"
+        case .babylon3d: return "3D PBR Arena"
+        case .raylibCpp: return "C++ WASM Native Game"
+        case .godotWeb: return "Godot 4 WebGL Node Graph"
+        case .arcade2d: return "Chiptune Audio Defender"
+        case .isometricRpg: return "Isometric Dungeon Crawler"
+        case .spaceCombat3d: return "3D Space Combat Dogfight"
+        }
+    }
+
+    public var recommendedEngine: String {
+        switch self {
+        case .phaserGame: return "Phaser 3.60"
+        case .game3d: return "Three.js r128"
+        case .kaboomGame: return "Kaboom.js v3000"
+        case .pixiJs: return "Pixi.js v7.3"
+        case .babylon3d: return "Babylon.js 6.0"
+        case .raylibCpp: return "Raylib 5.0 (C++)"
+        case .godotWeb: return "Godot 4.2 Web"
+        case .arcade2d: return "Canvas2D + WebAudio"
+        case .isometricRpg: return "Isometric Canvas Engine"
+        case .spaceCombat3d: return "Three.js Dogfight Engine"
         }
     }
 
     public var defaultDifficulty: ProductDifficultyLevel {
         switch self {
-        case .arcade2d, .kaboomGame, .reactApp:
+        case .arcade2d, .kaboomGame:
             return .beginner
-        case .phaserGame, .pixiJs, .pythonDataScience, .sqliteDatabase, .vueApp, .fullStackWeb, .dataDashboard:
+        case .phaserGame, .pixiJs, .isometricRpg:
             return .intermediate
-        case .raylibCpp, .godotWeb, .babylon3d, .game3d, .localAiMl, .graphQLApi, .apiService, .automationBot, .desktopTool:
+        case .raylibCpp, .godotWeb, .babylon3d, .game3d, .spaceCombat3d:
             return .advanced
         }
+    }
+
+    public var targetFps: Int {
+        return 60
     }
 }
 
 public struct TechStackSpec: Hashable, Codable {
-    public var runtimeLanguage: String // "C++ 20 / WASM", "JavaScript / TypeScript", "Python 3.11 (Pyodide WASM)", "SQL"
-    public var primaryFramework: String // "Raylib 5.0", "Phaser 3", "Godot 4", "React 18", "Vue 3", "Three.js"
-    public var stylingSystem: String // "Tailwind CSS", "Custom WebGL Shaders", "Canvas Renderers"
-    public var databaseEngine: String // "SQLite WASM (In-Memory / Export)", "BroccoliDB", "REST Local Mock"
-    public var wasmModules: [String] // ["raylib.wasm", "pyodide.asm.wasm", "sql-wasm.wasm", "ort-wasm.wasm"]
+    public var runtimeLanguage: String // "JavaScript / TypeScript", "C++ 20 / WASM", "GDScript / WASM"
+    public var primaryFramework: String // "Phaser 3", "Three.js", "Kaboom.js", "Raylib 5.0", "Godot 4"
+    public var stylingSystem: String // "Custom WebGL Shaders & Canvas", "GLSL Shaders"
+    public var databaseEngine: String // "Local Highscores State", "BroccoliDB Highscores"
+    public var wasmModules: [String] // ["raylib_app.wasm", "godot.wasm"]
     public var difficulty: ProductDifficultyLevel
 
     public init(
-        runtimeLanguage: String = "JavaScript / TypeScript (ESM)",
-        primaryFramework: String = "React 18 + Tailwind",
-        stylingSystem: String = "Tailwind CSS v3",
-        databaseEngine: String = "SQLite WASM",
+        runtimeLanguage: String = "JavaScript / WebGL (ESM)",
+        primaryFramework: String = "Phaser 3.60 Arcade Physics",
+        stylingSystem: String = "Custom WebGL Shaders & Canvas",
+        databaseEngine: String = "Local Highscores State Store",
         wasmModules: [String] = [],
         difficulty: ProductDifficultyLevel = .beginner
     ) {
@@ -113,17 +118,17 @@ public struct TechStackSpec: Hashable, Codable {
 }
 
 public enum DevicePreviewFrame: String, Codable, CaseIterable {
-    case desktop = "Desktop (100%)"
+    case fullscreen = "Fullscreen"
+    case desktop = "Arcade Cabinet (Desktop)"
     case tablet = "iPad (768px)"
     case mobile = "iPhone (375px)"
-    case fullscreen = "Fullscreen"
 
     public var icon: String {
         switch self {
+        case .fullscreen: return "arrow.up.left.and.arrow.down.right"
         case .desktop: return "macbook"
         case .tablet: return "ipad"
         case .mobile: return "iphone"
-        case .fullscreen: return "arrow.up.left.and.arrow.down.right"
         }
     }
 }
@@ -162,7 +167,7 @@ public struct DatabaseTableSpec: Identifiable, Hashable, Codable {
     }
 }
 
-/// Represents a software product project generated and hosted in the headless sandbox.
+/// Represents a game project generated and hosted in the headless sandbox.
 public struct ProductProject: Identifiable, Hashable, Codable {
     public let id: String
     public var name: String
@@ -178,6 +183,9 @@ public struct ProductProject: Identifiable, Hashable, Codable {
     public var databaseTables: [DatabaseTableSpec]
     public var currentVersion: Int
     public var isServerRunning: Bool
+    public var targetFps: Int
+    public var gameplayDescription: String
+    public var isPreset: Bool
     public var createdAt: Date
     public var updatedAt: Date
 
@@ -185,17 +193,20 @@ public struct ProductProject: Identifiable, Hashable, Codable {
         id: String = UUID().uuidString,
         name: String,
         slug: String,
-        archetype: ProductArchetype = .fullStackWeb,
+        archetype: ProductArchetype = .phaserGame,
         techStack: TechStackSpec? = nil,
         sandboxDirectory: String = "",
         localServerPort: Int = 39201,
         localServerUrl: String = "http://localhost:39201",
         lanServerUrl: String = "",
-        deviceFrame: DevicePreviewFrame = .desktop,
+        deviceFrame: DevicePreviewFrame = .fullscreen,
         endpoints: [ApiEndpointSpec] = [],
         databaseTables: [DatabaseTableSpec] = [],
         currentVersion: Int = 1,
         isServerRunning: Bool = true,
+        targetFps: Int = 60,
+        gameplayDescription: String = "",
+        isPreset: Bool = false,
         createdAt: Date = Date(),
         updatedAt: Date = Date()
     ) {
@@ -213,6 +224,9 @@ public struct ProductProject: Identifiable, Hashable, Codable {
         self.databaseTables = databaseTables
         self.currentVersion = currentVersion
         self.isServerRunning = isServerRunning
+        self.targetFps = targetFps
+        self.gameplayDescription = gameplayDescription.isEmpty ? archetype.gameGenre : gameplayDescription
+        self.isPreset = isPreset
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }

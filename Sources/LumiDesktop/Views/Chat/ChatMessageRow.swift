@@ -10,6 +10,8 @@ public struct ChatMessageRow: View {
     let onRegenerate: (() -> Void)?
     let onOpenCanvas: ((CanvasArtifact) -> Void)?
     let onEditPrompt: ((String) -> Void)?
+    var onSelectPrompt: ((String) -> Void)? = nil
+    var onOpenLivePreview: (() -> Void)? = nil
 
     @Environment(\.colorScheme) private var colorScheme
     @State private var isHovered: Bool = false
@@ -89,51 +91,68 @@ public struct ChatMessageRow: View {
                         reasoningBox(thought: thought)
                     }
 
-                    // Tool Execution Cards
-                    if !message.toolCalls.isEmpty {
-                        VStack(spacing: 4) {
-                            ForEach($message.toolCalls) { $tool in
-                                ToolCallCardView(tool: $tool)
-                            }
-                        }
-                    }
-
                     // Primary Markdown Content or Streaming Indicator
                     if message.isStreaming && message.content.isEmpty {
-                        HStack(spacing: 6) {
-                            Circle()
-                                .fill(LumiTheme.chatGptGreen)
-                                .frame(width: 7, height: 7)
-                            Text("Thinking and preparing response...")
+                        HStack(spacing: 8) {
+                            ProgressView()
+                                .scaleEffect(0.6)
+                            Text("Synthesizing game mechanics...")
                                 .font(.system(size: 13, weight: .medium))
                                 .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
                         }
-                        .padding(.vertical, 4)
-                    } else {
+                        .padding(.vertical, 6)
+                    } else if !message.content.isEmpty {
                         MarkdownContentView(message.content)
                     }
 
-                    // Detected Code Canvas Popout Card
-                    if let detectedCode = extractCodeBlock(from: message.content), let onOpenCanvas = onOpenCanvas {
-                        Button(action: { onOpenCanvas(detectedCode) }) {
-                            HStack(spacing: 8) {
-                                Image(systemName: "macwindow.on.rectangle")
-                                    .font(.system(size: 12, weight: .semibold))
-                                    .foregroundColor(LumiTheme.chatGptGreen)
-                                Text("Open in Canvas Artifact Panel")
-                                    .font(.system(size: 12, weight: .medium))
-                                    .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
+                    // Claude-Style Interactive Artifact Card
+                    if let artifact = resolveArtifact(from: message), let onOpenCanvas = onOpenCanvas {
+                        Button(action: { onOpenCanvas(artifact) }) {
+                            HStack(spacing: 12) {
+                                ZStack {
+                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                        .fill(LumiTheme.chatGptGreen.opacity(0.18))
+                                        .frame(width: 38, height: 38)
+                                    Image(systemName: "gamecontroller.fill")
+                                        .font(.system(size: 16, weight: .bold))
+                                        .foregroundColor(LumiTheme.chatGptGreen)
+                                }
+
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(artifact.title)
+                                        .font(.system(size: 13, weight: .bold))
+                                        .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
+                                    Text("Interactive 60 FPS Game · Click to open Artifacts ➔")
+                                        .font(.system(size: 11))
+                                        .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
+                                }
+
                                 Spacer()
-                                Image(systemName: "arrow.up.forward.app")
-                                    .font(.system(size: 11))
-                                    .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+
+                                HStack(spacing: 4) {
+                                    Text("Preview & Code")
+                                        .font(.system(size: 11, weight: .semibold))
+                                        .foregroundColor(LumiTheme.chatGptGreen)
+                                    Image(systemName: "chevron.right")
+                                        .font(.system(size: 10, weight: .bold))
+                                        .foregroundColor(LumiTheme.chatGptGreen)
+                                }
+                                .padding(.horizontal, 9)
+                                .padding(.vertical, 5)
+                                .background(Capsule().fill(LumiTheme.chatGptGreen.opacity(0.12)))
                             }
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 8)
-                            .appleGlassCard(cornerRadius: 10, isHovered: false, accentColor: LumiTheme.chatGptGreen)
+                            .padding(10)
+                            .background(
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .fill(colorScheme == .dark ? Color.white.opacity(0.04) : Color.black.opacity(0.03))
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .stroke(LumiTheme.chatGptGreen.opacity(0.3), lineWidth: 0.8)
+                            )
                         }
                         .buttonStyle(.plain)
-                        .padding(.top, 4)
+                        .padding(.top, 6)
                     }
                 }
             }
@@ -319,6 +338,30 @@ public struct ChatMessageRow: View {
         }
     }
 
+    private func resolveArtifact(from msg: ChatMessage) -> CanvasArtifact? {
+        if let previewUrl = msg.previewUrl, let proj = UniversalSandboxEngine.shared.allProjects.first(where: { $0.localServerUrl == previewUrl || previewUrl.contains(String($0.localServerPort)) }) {
+            let code = (try? String(contentsOfFile: "\(proj.sandboxDirectory)/index.html", encoding: .utf8)) ?? ""
+            return CanvasArtifact(
+                title: proj.name,
+                language: "html",
+                content: code,
+                previewUrl: proj.localServerUrl,
+                localServerPort: proj.localServerPort
+            )
+        }
+        if let proj = UniversalSandboxEngine.shared.activeProject, msg.role == .assistant && !msg.isStreaming && (msg.content.contains("synthesized") || msg.content.contains("game") || msg.content.contains("Pong") || msg.previewUrl != nil) {
+            let code = (try? String(contentsOfFile: "\(proj.sandboxDirectory)/index.html", encoding: .utf8)) ?? ""
+            return CanvasArtifact(
+                title: proj.name,
+                language: "html",
+                content: code,
+                previewUrl: proj.localServerUrl,
+                localServerPort: proj.localServerPort
+            )
+        }
+        return extractCodeBlock(from: msg.content)
+    }
+
     private func extractCodeBlock(from text: String) -> CanvasArtifact? {
         guard let startRange = text.range(of: "```") else { return nil }
         let remainder = text[startRange.upperBound...]
@@ -331,7 +374,7 @@ public struct ChatMessageRow: View {
         if codeBody.count > 20 {
             return CanvasArtifact(
                 title: lang.isEmpty ? "Code Snippet" : "\(lang.capitalized) Source",
-                language: lang.isEmpty ? "swift" : lang,
+                language: lang.isEmpty ? "html" : lang,
                 content: codeBody
             )
         }

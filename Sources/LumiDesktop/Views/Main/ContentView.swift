@@ -15,7 +15,7 @@ public struct ContentView: View {
     @State private var isStudioOpen: Bool = false
     @State private var activeArtifact: CanvasArtifact? = nil
     @State private var isArchitectMode: Bool = false
-    @State private var selectedPersona: AssistantPersona = .general
+    @State private var selectedPersona: AssistantPersona = .gameDirector
 
     @State private var showCommandPalette: Bool = false
     @State private var showOnboarding: Bool = false
@@ -95,9 +95,9 @@ public struct ContentView: View {
             .keyboardShortcut("v", modifiers: [.command, .shift])
             .opacity(0)
             Button("") {
-                selectedDestination = (selectedDestination == .projectsGallery ? .chat : .projectsGallery)
+                selectedDestination = (selectedDestination == .gameArcade ? .chat : .gameArcade)
             }
-            .keyboardShortcut("p", modifiers: [.command, .shift])
+            .keyboardShortcut("a", modifiers: [.command, .shift])
             .opacity(0)
         }
         // Onboarding Modal
@@ -115,8 +115,8 @@ public struct ContentView: View {
                     if cmd == "NEW_CHAT" {
                         createNewChat()
                         selectedDestination = .chat
-                    } else if cmd == "PROJECTS_GALLERY" {
-                        selectedDestination = .projectsGallery
+                    } else if cmd == "PROJECTS_GALLERY" || cmd == "GAME_ARCADE" || cmd == "GAME_WIZARD" {
+                        selectedDestination = .gameArcade
                     } else if cmd == "VOICE_ROOM" || cmd == "/voice" {
                         selectedDestination = .voiceRoom
                     } else if cmd == "MODELS_CATALOG" || cmd == "/models" {
@@ -146,12 +146,20 @@ public struct ContentView: View {
             ProviderModelGridSettingsView()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-        case .projectsGallery:
-            ProjectGridPaginationView(
+        case .gameArcade:
+            GameArcadeGalleryView(
                 sandboxEngine: sandboxEngine,
-                onSelectProject: { _ in
-                    isStudioOpen = true
+                onPlayGame: { _ in
+                    // Remains in Game Arcade's full-screen live game player
+                },
+                onRemixInChat: { game in
                     selectedDestination = .chat
+                    if let curr = currentSession {
+                        let id = curr.id
+                        Task {
+                            await bridge.sendTurn(prompt: "Let's remix and modify \(game.name). Let's enhance gameplay, add new mechanics, and polish visual effects!", sessionId: id)
+                        }
+                    }
                 },
                 onClose: {
                     selectedDestination = .chat
@@ -206,7 +214,8 @@ public struct ContentView: View {
                     },
                     onUpdateSession: { updated in
                         storage.updateSession(updated)
-                    }
+                    },
+                    onNewChat: createNewChat
                 )
             } else {
                 VStack(spacing: 12) {
@@ -233,7 +242,20 @@ public struct ContentView: View {
     }
 
     private var currentSession: Session? {
-        storage.sessions.first(where: { $0.id == selectedSessionId })
+        if let found = storage.sessions.first(where: { $0.id == selectedSessionId }) {
+            return found
+        }
+        if let first = storage.sessions.first {
+            DispatchQueue.main.async {
+                self.selectedSessionId = first.id
+            }
+            return first
+        }
+        let created = storage.createNewSession()
+        DispatchQueue.main.async {
+            self.selectedSessionId = created.id
+        }
+        return created
     }
 
     private func createNewChat() {

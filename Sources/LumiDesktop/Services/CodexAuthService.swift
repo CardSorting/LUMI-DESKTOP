@@ -82,4 +82,38 @@ public final class CodexAuthService: ObservableObject {
             self.profile = .guest
         }
     }
+
+    /// Triggers OpenAI Codex PKCE OAuth login in the browser via the synced engine CLI.
+    public func startBrowserLogin() {
+        let engineLocation = LumiProcessRunner.shared.resolveEngineLocation()
+        var args = engineLocation.entrypointArguments
+        args.append("login")
+
+        Task {
+            _ = try? await LumiProcessRunner.shared.runLumiCommand(
+                workingDirectory: engineLocation.workingDirectory,
+                arguments: args
+            )
+            await MainActor.run {
+                self.refreshStatus()
+            }
+        }
+    }
+
+    /// Signs out and removes cached OpenAI Codex credentials.
+    public func logout() {
+        let engineLocation = LumiProcessRunner.shared.resolveEngineLocation()
+        var args = engineLocation.entrypointArguments
+        args.append("logout")
+
+        Task {
+            _ = try? await LumiProcessRunner.shared.runLumiCommand(
+                workingDirectory: engineLocation.workingDirectory,
+                arguments: args
+            )
+            await MainActor.run {
+                self.refreshStatus()
+            }
+        }
+    }
 }

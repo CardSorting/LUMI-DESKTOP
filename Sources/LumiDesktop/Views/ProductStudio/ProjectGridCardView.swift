@@ -1,7 +1,7 @@
 import SwiftUI
 import AppKit
 
-/// Minimalist, flattened project card with clean typography and streamlined actions.
+/// Minimalist, high-energy Game Arcade Card with 60 FPS badges and 1-click play.
 public struct ProjectGridCardView: View {
     let project: ProductProject
     let isActive: Bool
@@ -14,52 +14,60 @@ public struct ProjectGridCardView: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            // Header Row: Icon + Name + Active / Port Indicator
+            // Header Row: Game Icon + Title + 60 FPS Badge
             HStack(spacing: 8) {
                 Image(systemName: project.archetype.systemIcon)
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(isActive ? LumiTheme.chatGptGreen : LumiTheme.textSecondary(for: colorScheme))
 
                 Text(project.name)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: 13, weight: .bold))
                     .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
                     .lineLimit(1)
 
                 Spacer()
 
-                if isActive {
-                    HStack(spacing: 4) {
-                        Circle()
-                            .fill(LumiTheme.chatGptGreen)
-                            .frame(width: 6, height: 6)
-                        Text("Active")
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundColor(LumiTheme.chatGptGreen)
-                    }
-                } else {
-                    Text(":\(project.localServerPort)")
-                        .font(.system(size: 11, weight: .regular, design: .monospaced))
-                        .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+                HStack(spacing: 4) {
+                    Circle()
+                        .fill(isActive ? LumiTheme.chatGptGreen : LumiTheme.chatGptGreen.opacity(0.8))
+                        .frame(width: 5, height: 5)
+                    Text("\(project.targetFps) FPS")
+                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .foregroundColor(isActive ? LumiTheme.chatGptGreen : LumiTheme.textSecondary(for: colorScheme))
                 }
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2)
+                .background(
+                    Capsule().fill(isActive ? LumiTheme.chatGptGreen.opacity(0.15) : Color.white.opacity(0.04))
+                )
             }
 
-            // Subtitle: Primary Tech Framework
-            Text(project.techStack.primaryFramework)
-                .font(.system(size: 12))
-                .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
-                .lineLimit(1)
+            // Subtitle: Game Engine & Genre
+            HStack(spacing: 6) {
+                Text(project.archetype.gameGenre)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
+
+                Text("·")
+                    .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+
+                Text(project.techStack.primaryFramework)
+                    .font(.system(size: 11, weight: .regular))
+                    .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+                    .lineLimit(1)
+            }
 
             Spacer(minLength: 4)
 
             // Bottom Actions Bar
             HStack(spacing: 6) {
-                // Primary Action Button
+                // Play Game Action Button
                 Button(action: onSelect) {
                     HStack(spacing: 4) {
-                        Image(systemName: isActive ? "checkmark" : (project.archetype.isGameEngine ? "play.fill" : "arrow.right"))
-                            .font(.system(size: 10, weight: .semibold))
-                        Text(isActive ? "Loaded" : (project.archetype.isGameEngine ? "Play" : "Open"))
-                            .font(.system(size: 11, weight: .semibold))
+                        Image(systemName: isActive ? "checkmark.circle.fill" : "play.fill")
+                            .font(.system(size: 10, weight: .bold))
+                        Text(isActive ? "Playing" : "Play Game")
+                            .font(.system(size: 11, weight: .bold))
                     }
                     .foregroundColor(isActive ? LumiTheme.chatGptGreen : (colorScheme == .dark ? Color.white : Color.black))
                     .frame(maxWidth: .infinity)
@@ -73,14 +81,14 @@ public struct ProjectGridCardView: View {
 
                 // Secondary Icon Actions
                 Button(action: openInBrowser) {
-                    Image(systemName: "globe")
+                    Image(systemName: "safari")
                         .font(.system(size: 11))
                         .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
                         .frame(width: 26, height: 26)
                         .background(RoundedRectangle(cornerRadius: 6).fill(colorScheme == .dark ? Color.white.opacity(0.05) : Color.black.opacity(0.04)))
                 }
                 .buttonStyle(.plain)
-                .help("Open in Browser (http://localhost:\(project.localServerPort))")
+                .help("Play in Safari / Chrome (http://localhost:\(project.localServerPort))")
 
                 Button(action: revealInFinder) {
                     Image(systemName: "folder")
@@ -90,7 +98,7 @@ public struct ProjectGridCardView: View {
                         .background(RoundedRectangle(cornerRadius: 6).fill(colorScheme == .dark ? Color.white.opacity(0.05) : Color.black.opacity(0.04)))
                 }
                 .buttonStyle(.plain)
-                .help("Reveal in Finder")
+                .help("Reveal Game Code in Finder")
 
                 Button(action: copyUrl) {
                     Image(systemName: showCopiedAlert ? "checkmark" : "doc.on.doc")
@@ -100,7 +108,7 @@ public struct ProjectGridCardView: View {
                         .background(RoundedRectangle(cornerRadius: 6).fill(colorScheme == .dark ? Color.white.opacity(0.05) : Color.black.opacity(0.04)))
                 }
                 .buttonStyle(.plain)
-                .help("Copy URL")
+                .help("Copy Game Server URL")
 
                 Button(action: onDelete) {
                     Image(systemName: "trash")
@@ -110,7 +118,7 @@ public struct ProjectGridCardView: View {
                         .background(RoundedRectangle(cornerRadius: 6).fill(Color.red.opacity(0.08)))
                 }
                 .buttonStyle(.plain)
-                .help("Delete Project")
+                .help("Delete Game")
             }
         }
         .padding(12)

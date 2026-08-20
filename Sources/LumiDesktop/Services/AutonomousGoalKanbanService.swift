@@ -1,7 +1,8 @@
 import Foundation
 import SwiftUI
 
-/// Autonomous Goal & Kanban Orchestration Service driven by LUMI's DeterministicGoalEngine and DeterministicKanbanEngine.
+/// Autonomous Goal & Kanban Orchestration Service for LUMI AI Game Studio,
+/// driven by DeterministicGoalEngine and DeterministicKanbanEngine.
 @MainActor
 public final class AutonomousGoalKanbanService: ObservableObject {
     public static let shared = AutonomousGoalKanbanService()
@@ -11,11 +12,10 @@ public final class AutonomousGoalKanbanService: ObservableObject {
     @Published public var isOrchestrating: Bool = false
 
     private init() {
-        // Seed initial mission for demonstration
         bootstrapInitialMission()
     }
 
-    /// Autonomously decomposes a user product prompt into a structured Goal Mission & Kanban Task DAG.
+    /// Autonomously decomposes a game prompt into a structured Game Goal Mission & Kanban Task DAG.
     public func decomposeProductPrompt(_ prompt: String) {
         let trimmed = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
@@ -26,83 +26,95 @@ public final class AutonomousGoalKanbanService: ObservableObject {
             .replacingOccurrences(of: "[^a-z0-9]", with: "-", options: .regularExpression)
             .trimmingCharacters(in: CharacterSet(charactersIn: "-"))
 
-        let title = trimmed.components(separatedBy: .punctuationCharacters).first ?? "Autonomous Product Build"
+        let title = trimmed.components(separatedBy: .punctuationCharacters).first ?? "Autonomous Game Build"
 
         let mission = GoalMission(
             title: title.capitalized,
-            summary: "Autonomously building, testing, and verifying '\(trimmed)' inside headless sandbox.",
-            completionPercentage: 0.15,
+            summary: "Autonomously constructing, balancing, and verifying '\(trimmed)' inside LUMI AI Game Studio sandbox.",
+            completionPercentage: 0.20,
             activeMilestoneIndex: 0,
             milestones: [
-                "Scaffold & Data Architecture",
-                "UI Components & Responsive Layout",
-                "State Machine & Backend Logic",
-                "Autonomous QA & Gate Evaluation",
-                "Live Hot-Reload Verification"
+                "Game Engine & Render Loop",
+                "Player Controller & Kinematics",
+                "Collision Physics & Spawning",
+                "WebAudio Sound & Particle VFX",
+                "60 FPS Gate & Playable Release"
             ],
-            velocityScore: 1240.0
+            velocityScore: 1850.0
         )
 
         let initialTasks = [
             KanbanTask(
-                title: "Synthesize Project Architecture",
-                detail: "Scaffold clean modern application files and state management in ~/LumiSandbox/\(slug)",
+                title: "Initialize Game Engine & Viewport",
+                detail: "Scaffold 60 FPS canvas, render loop, and responsive resolution in ~/LumiSandbox/\(slug)",
                 swimlane: .completed,
-                assignedRole: "Systems Architect",
+                assignedRole: "Game Engine Architect",
                 estimatedMinutes: 2,
-                gateCriteria: ["Valid Directory", "Package Manifest"],
+                gateCriteria: ["WebGL2 / Canvas Initialized", "60 FPS Target Locked"],
                 isGatePassed: true,
                 priority: 1
             ),
             KanbanTask(
-                title: "Build Core UI & Components",
-                detail: "Assemble responsive layout, glassmorphic styling, and interactive controls",
+                title: "Synthesize Player Controller & Controls",
+                detail: "Implement WASD, arrow keys, touch D-pad overlay, and gamepad API integration",
                 swimlane: .inProgress,
-                assignedRole: "UI/UX Designer",
-                estimatedMinutes: 5,
-                gateCriteria: ["Zero Layout Shift", "Dark/Light Mode"],
+                assignedRole: "Game Director",
+                estimatedMinutes: 4,
+                gateCriteria: ["Zero Input Latency", "Multi-Touch Support", "Gamepad Detected"],
                 isGatePassed: false,
                 priority: 2
             ),
             KanbanTask(
-                title: "Implement Reactive Logic & Database",
-                detail: "Wire data persistence, local storage, and real-time state transitions",
+                title: "Build Spawning & Collision Physics Engine",
+                detail: "Assemble bounding-box / circle collision solver, enemy waves, and collectible items",
                 swimlane: .backlog,
-                assignedRole: "Full-Stack Engineer",
-                estimatedMinutes: 4,
-                gateCriteria: ["State Mutation Integrity", "Zero Null References"],
+                assignedRole: "Game Engine Architect",
+                estimatedMinutes: 5,
+                gateCriteria: ["Collision Accuracy 100%", "Zero Entity Leaks"],
                 isGatePassed: false,
                 priority: 3
             ),
             KanbanTask(
-                title: "Autonomous QA & Click Simulation",
-                detail: "Headless WebKit perception pass: verify buttons, forms, and responsive breakpoints",
+                title: "Synthesize WebAudio SFX & Particle VFX",
+                detail: "Generate procedural chip-tune sound effects (laser, jump, coin, explosion) and particle emitters",
                 swimlane: .backlog,
-                assignedRole: "QA Auditor",
+                assignedRole: "Sound & Level Designer",
                 estimatedMinutes: 3,
-                gateCriteria: ["100% Assertion Pass Rate", "Zero Console Errors"],
+                gateCriteria: ["WebAudio Context Active", "Zero External Audio Lag"],
                 isGatePassed: false,
                 priority: 4
+            ),
+            KanbanTask(
+                title: "Headless Game QA & 60 FPS Verification",
+                detail: "Run automated stress simulation: verify high score persistence, frame stability, and HUD rendering",
+                swimlane: .backlog,
+                assignedRole: "Game QA Auditor",
+                estimatedMinutes: 2,
+                gateCriteria: ["Consistent 60 FPS", "Zero Canvas Runtime Errors"],
+                isGatePassed: false,
+                priority: 5
             )
         ]
 
         self.activeMission = mission
         self.tasks = initialTasks
 
-        // Simulate autonomous progression
+        // Simulate autonomous game sprint progression
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
             self.advanceTask(index: 1, to: .qaVerification)
-            self.activeMission?.completionPercentage = 0.50
+            self.activeMission?.completionPercentage = 0.45
+            self.activeMission?.activeMilestoneIndex = 1
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
             self.advanceTask(index: 1, to: .completed)
             self.advanceTask(index: 2, to: .inProgress)
-            self.activeMission?.completionPercentage = 0.75
+            self.activeMission?.completionPercentage = 0.70
             self.activeMission?.activeMilestoneIndex = 2
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 3.8) {
             self.advanceTask(index: 2, to: .completed)
             self.advanceTask(index: 3, to: .completed)
+            self.advanceTask(index: 4, to: .completed)
             self.activeMission?.completionPercentage = 1.0
             self.activeMission?.activeMilestoneIndex = 4
             self.isOrchestrating = false
@@ -126,39 +138,39 @@ public final class AutonomousGoalKanbanService: ObservableObject {
 
     private func bootstrapInitialMission() {
         let initialMission = GoalMission(
-            title: "Universal Product Foundry",
-            summary: "Autonomous Goal & Kanban Orchestration ready to produce any software product.",
+            title: "LUMI AI Game Studio Substrate",
+            summary: "Autonomous Game Goal & Kanban Orchestration ready to synthesize 2D/3D games from Voice & Chat prompts.",
             completionPercentage: 1.0,
             activeMilestoneIndex: 4,
             milestones: [
-                "Goal Deconstruction Kernel",
-                "Autonomous Task DAG",
-                "Deterministic Gate Evaluation",
-                "Live Sandbox Hot-Reload",
-                "System Online"
+                "Game Engine Substrates Online",
+                "Autonomous Game DAG Kernel",
+                "WebAudio Synthesizer Ready",
+                "Live 60 FPS Sandbox Verification",
+                "Studio Ready for Voice & Chat"
             ],
-            velocityScore: 8506.0
+            velocityScore: 9240.0
         )
 
         self.activeMission = initialMission
         self.tasks = [
             KanbanTask(
-                title: "Initialize Goal & Kanban Substrates",
-                detail: "Decomposed multi-agent mission into deterministic DAG on BroccoliDB",
+                title: "Initialize AI Game Studio Substrates",
+                detail: "Decomposed multi-engine game generation into deterministic task DAG on BroccoliDB",
                 swimlane: .completed,
-                assignedRole: "Systems Architect",
+                assignedRole: "Game Engine Architect",
                 estimatedMinutes: 1,
-                gateCriteria: ["BroccoliDB Initialized", "Fast-Path Frame Validated"],
+                gateCriteria: ["Phaser / Three.js / WASM Ready", "BroccoliDB Highscores Substrate Active"],
                 isGatePassed: true,
                 priority: 1
             ),
             KanbanTask(
-                title: "Autonomous Studio Engine Online",
-                detail: "Universal multi-archetype stages ready for Web, Games, APIs, Dashboards, and Native Apps",
+                title: "Voice & Chat Game Dispatcher Online",
+                detail: "Autonomous game synthesis stages ready for Phaser, Kaboom, Three.js 3D, Pixi, Babylon, and Raylib C++",
                 swimlane: .completed,
-                assignedRole: "Full-Stack Engineer",
+                assignedRole: "Game Director",
                 estimatedMinutes: 1,
-                gateCriteria: ["Local Server Ready", "Bonjour LAN Broadcasting Active"],
+                gateCriteria: ["Live Game Viewport Ready", "LAN Mobile QR Active"],
                 isGatePassed: true,
                 priority: 2
             )

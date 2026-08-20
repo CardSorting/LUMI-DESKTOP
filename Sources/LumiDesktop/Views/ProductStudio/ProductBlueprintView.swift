@@ -1,13 +1,13 @@
 import SwiftUI
 
-/// Visual flowchart node map representing all application screens and user flows.
+/// Visual Game Blueprint representing Game Loop architecture, Entity Component System, Physics, and Audio.
 public struct ProductBlueprintView: View {
     let projectName: String
     @Environment(\.colorScheme) private var colorScheme
     @State private var selectedScreenIndex: Int = 0
     @State private var scaffoldNotification: String? = nil
 
-    private struct ScreenBlueprint: Identifiable {
+    private struct GameModuleBlueprint: Identifiable {
         let id = UUID()
         let name: String
         let icon: String
@@ -17,45 +17,45 @@ public struct ProductBlueprintView: View {
         let statusColor: Color
     }
 
-    private let screenBlueprints: [ScreenBlueprint] = [
-        ScreenBlueprint(
-            name: "Splash / Onboarding",
-            icon: "sparkles",
-            subtitle: "Brand introduction, feature highlight carousel & permission gate",
-            components: ["HeroTitle", "FeatureCarousel", "GetStartedCTA", "OAuthButtons"],
-            status: "Ready · Tested",
+    private let gameBlueprints: [GameModuleBlueprint] = [
+        GameModuleBlueprint(
+            name: "60 FPS Game Loop & Render Tick",
+            icon: "gauge.with.needle.fill",
+            subtitle: "Fixed delta-time step, requestAnimationFrame ticker & canvas clear buffer",
+            components: ["FixedTimeStep", "DeltaTimer", "CanvasRenderer", "ViewportScaler"],
+            status: "60 FPS Active",
             statusColor: LumiTheme.chatGptGreen
         ),
-        ScreenBlueprint(
-            name: "Authentication Gate",
-            icon: "lock.shield",
-            subtitle: "OAuth 2.0 PKCE token handshake & biometric biometric passkey login",
-            components: ["PasskeyAuthHUD", "MagicLinkInput", "SocialLogins", "SecurityBadge"],
-            status: "Ready · Tested",
+        GameModuleBlueprint(
+            name: "Player Input & Controller Substrate",
+            icon: "gamecontroller.fill",
+            subtitle: "WASD, Arrow keys, Touch D-Pad overlay, and HTML5 Gamepad API polling",
+            components: ["KeyboardListener", "TouchVirtualDPad", "GamepadPoller", "ActionDispatcher"],
+            status: "Zero-Latency Input",
             statusColor: LumiTheme.chatGptGreen
         ),
-        ScreenBlueprint(
-            name: "Main Workspace Dashboard",
-            icon: "macwindow",
-            subtitle: "Primary interactive hub with live canvas, stats ticker & chat dock",
-            components: ["StatsTicker", "CanvasStage", "TurnTimeline", "ActionRibbon"],
-            status: "Live in Sandbox",
+        GameModuleBlueprint(
+            name: "Physics Engine & Collision Solver",
+            icon: "cube.transparent.fill",
+            subtitle: "Kinematic velocity, gravity acceleration, AABB bounding boxes & particle collisions",
+            components: ["GravitySolver", "AABBCollision", "SpawningManager", "EntityPool"],
+            status: "Physics Online",
             statusColor: LumiTheme.lumiElectric
         ),
-        ScreenBlueprint(
-            name: "Detail Inspector Drawer",
-            icon: "sidebar.right",
-            subtitle: "Deep element property editor & deterministic snapshot rollback",
-            components: ["TimelineScrubber", "FactExplorer", "TelemetryCard", "DiffViewer"],
-            status: "Synthesized",
+        GameModuleBlueprint(
+            name: "WebAudio Procedural Synthesizer",
+            icon: "waveform.path",
+            subtitle: "Real-time chiptune oscillator generation (laser, jump, coin, explosion, ambient)",
+            components: ["AudioContextManager", "LaserChirpOscillator", "ExplosionNoiseGen", "BGMArpeggiator"],
+            status: "Synthesized In-Memory",
             statusColor: LumiTheme.lumiAmber
         ),
-        ScreenBlueprint(
-            name: "Settings & Integrations",
-            icon: "gearshape.2",
-            subtitle: "API keys, model selection, local server ports & export formats",
-            components: ["ModelMatrix", "PortSelector", "ExportPills", "ProfileBadge"],
-            status: "Ready · Tested",
+        GameModuleBlueprint(
+            name: "Score, Waves & Highscore State",
+            icon: "trophy.fill",
+            subtitle: "HUD stats, wave multiplier, health bar, game-over trigger & localStorage highscores",
+            components: ["HUDOverlay", "WaveProgression", "HealthTracker", "HighscoreVault"],
+            status: "Persistence Ready",
             statusColor: LumiTheme.chatGptGreen
         )
     ]
@@ -69,13 +69,13 @@ public struct ProductBlueprintView: View {
                         Image(systemName: "point.filled.topleft.down.curvedto.point.bottomright.up")
                             .font(.system(size: 15, weight: .bold))
                             .foregroundColor(LumiTheme.chatGptGreen)
-                        Text("Application Blueprint & User Journey")
+                        Text("Game Architecture & Engine Blueprint")
                             .font(.system(size: 14, weight: .bold))
                             .foregroundColor(LumiTheme.textPrimary(for: colorScheme))
                     }
                     Spacer()
-                    Text("5 Flow Nodes · 100% Coverage")
-                        .font(.system(size: 11, weight: .medium, design: .monospaced))
+                    Text("5 Core Subsystems · 60 FPS Target")
+                        .font(.system(size: 11, weight: .bold, design: .monospaced))
                         .foregroundColor(LumiTheme.chatGptGreen)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
@@ -93,19 +93,19 @@ public struct ProductBlueprintView: View {
 
                 // Visual Flow Graph
                 VStack(spacing: 12) {
-                    ForEach(Array(screenBlueprints.enumerated()), id: \.offset) { index, node in
+                    ForEach(Array(gameBlueprints.enumerated()), id: \.offset) { index, node in
                         VStack(spacing: 8) {
                             HStack(alignment: .top, spacing: 14) {
                                 Circle()
                                     .fill(LumiTheme.chatGptGreen.opacity(0.15))
-                                    .frame(width: 36, height: 36)
+                                    .frame(width: 32, height: 32)
                                     .overlay(
                                         Image(systemName: node.icon)
-                                            .font(.system(size: 15, weight: .semibold))
+                                            .font(.system(size: 13, weight: .bold))
                                             .foregroundColor(LumiTheme.chatGptGreen)
                                     )
 
-                                VStack(alignment: .leading, spacing: 4) {
+                                VStack(alignment: .leading, spacing: 3) {
                                     HStack {
                                         Text(node.name)
                                             .font(.system(size: 13, weight: .bold))
@@ -114,82 +114,53 @@ public struct ProductBlueprintView: View {
                                         Spacer()
 
                                         Text(node.status)
-                                            .font(.system(size: 9.5, weight: .semibold, design: .monospaced))
+                                            .font(.system(size: 10, weight: .bold))
                                             .foregroundColor(node.statusColor)
                                             .padding(.horizontal, 6)
                                             .padding(.vertical, 2)
                                             .background(Capsule().fill(node.statusColor.opacity(0.12)))
-
-                                        Text("Screen #\(index + 1)")
-                                            .font(.system(size: 9.5, design: .monospaced))
-                                            .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
                                     }
 
                                     Text(node.subtitle)
-                                        .font(.system(size: 11.5))
+                                        .font(.system(size: 11))
                                         .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
 
-                                    // Component Pills
-                                    HStack(spacing: 6) {
+                                    HStack(spacing: 4) {
                                         ForEach(node.components, id: \.self) { comp in
-                                            Text("<\(comp) />")
+                                            Text(comp)
                                                 .font(.system(size: 9.5, weight: .medium, design: .monospaced))
-                                                .foregroundColor(LumiTheme.textSecondary(for: colorScheme))
-                                                .padding(.horizontal, 6)
+                                                .foregroundColor(LumiTheme.textTertiary(for: colorScheme))
+                                                .padding(.horizontal, 5)
                                                 .padding(.vertical, 2)
                                                 .background(
                                                     RoundedRectangle(cornerRadius: 4)
-                                                        .fill(colorScheme == .dark ? Color.white.opacity(0.06) : Color.black.opacity(0.04))
+                                                        .fill(colorScheme == .dark ? Color.white.opacity(0.04) : Color.black.opacity(0.03))
                                                 )
                                         }
-
-                                        Spacer()
-
-                                        Button(action: {
-                                            withAnimation(LumiTheme.quickSpring) {
-                                                scaffoldNotification = "Triggered optimization for \(node.name)"
-                                            }
-                                            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                                                withAnimation(LumiTheme.quickSpring) { scaffoldNotification = nil }
-                                            }
-                                        }) {
-                                            HStack(spacing: 3) {
-                                                Image(systemName: "sparkles")
-                                                Text("Refine")
-                                            }
-                                            .font(.system(size: 10, weight: .semibold))
-                                            .foregroundColor(LumiTheme.chatGptGreen)
-                                            .padding(.horizontal, 8)
-                                            .padding(.vertical, 3)
-                                            .background(Capsule().fill(LumiTheme.chatGptGreen.opacity(0.12)))
-                                        }
-                                        .buttonStyle(.plain)
                                     }
                                     .padding(.top, 4)
                                 }
                             }
                             .padding(14)
                             .background(
-                                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                    .fill(colorScheme == .dark ? Color(red: 0.14, green: 0.14, blue: 0.16) : Color.white)
+                                RoundedRectangle(cornerRadius: 10)
+                                    .fill(colorScheme == .dark ? Color(red: 0.13, green: 0.13, blue: 0.15) : Color.white)
                             )
                             .overlay(
-                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                RoundedRectangle(cornerRadius: 10)
                                     .stroke(LumiTheme.border(for: colorScheme), lineWidth: 0.8)
                             )
 
-                            if index < screenBlueprints.count - 1 {
+                            if index < gameBlueprints.count - 1 {
                                 Image(systemName: "arrow.down")
                                     .font(.system(size: 11, weight: .bold))
-                                    .foregroundColor(LumiTheme.chatGptGreen.opacity(0.5))
+                                    .foregroundColor(LumiTheme.chatGptGreen.opacity(0.6))
                             }
                         }
                     }
                 }
             }
-            .padding(18)
+            .padding(16)
         }
-        .background(colorScheme == .dark ? Color(red: 0.10, green: 0.10, blue: 0.12) : Color(white: 0.98))
     }
 }
-
